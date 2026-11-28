@@ -1,0 +1,93 @@
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'subtle' | 'outline';
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+const variants: Record<ButtonVariant, string> = {
+  primary: 'bg-accent text-accent-text hover:bg-accent-hover active:brightness-95 shadow-[0_6px_16px_-8px_var(--accent)]',
+  secondary: 'bg-surface-2 text-text hover:bg-surface-3',
+  subtle: 'bg-accent-soft text-accent hover:brightness-[0.97]',
+  outline: 'border border-border-strong bg-surface text-text hover:bg-surface-2',
+  ghost: 'text-text-2 hover:bg-surface-2 hover:text-text',
+  danger: 'bg-danger-soft text-danger hover:brightness-[0.97]',
+};
+
+const sizes: Record<ButtonSize, string> = {
+  sm: 'h-9 px-3.5 text-caption gap-1.5 rounded-[10px]',
+  md: 'h-11 px-4.5 text-body gap-2 rounded-[13px]',
+  lg: 'h-14 px-6 text-headline gap-2.5 rounded-2xl',
+};
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: ReactNode;
+  iconRight?: ReactNode;
+  loading?: boolean;
+  block?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'primary', size = 'md', icon, iconRight, loading, block, className, children, disabled, type = 'button', ...rest },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={disabled || loading}
+      className={cn(
+        'inline-flex shrink-0 select-none items-center justify-center font-semibold tracking-[-0.01em] transition-[background-color,transform,filter,color] duration-150 active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100',
+        variants[variant],
+        sizes[size],
+        block && 'w-full',
+        className,
+      )}
+      {...rest}
+    >
+      {loading ? <Loader2 className="size-[1.1em] animate-spin" aria-hidden /> : icon}
+      {children}
+      {iconRight}
+    </button>
+  );
+});
+
+export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  label: string;
+  variant?: 'ghost' | 'secondary' | 'primary' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const iconVariants = {
+  ghost: 'text-text-2 hover:bg-surface-2 hover:text-text',
+  secondary: 'bg-surface-2 text-text hover:bg-surface-3',
+  primary: 'bg-accent text-accent-text hover:bg-accent-hover',
+  danger: 'text-danger hover:bg-danger-soft',
+};
+
+const iconSizes = { sm: 'size-9 rounded-[10px]', md: 'size-11 rounded-[13px]', lg: 'size-14 rounded-2xl' };
+
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  { label, variant = 'ghost', size = 'md', className, children, type = 'button', ...rest },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={label}
+      title={label}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center transition-[background-color,transform,color] duration-150 active:scale-95 disabled:opacity-40',
+        iconVariants[variant],
+        iconSizes[size],
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+});

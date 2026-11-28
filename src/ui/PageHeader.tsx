@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/cn';
+import { IconButton } from './Button';
+
+/** Cabecera con título grande (estilo iOS) o compacta con botón atrás. */
+export function PageHeader({
+  title,
+  eyebrow,
+  subtitle,
+  actions,
+  back,
+  className,
+}: {
+  title: ReactNode;
+  eyebrow?: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  /** Ruta de retorno o `true` para volver en el historial. */
+  back?: string | boolean;
+  className?: string;
+}) {
+  const navigate = useNavigate();
+  const goBack = () => {
+    if (typeof back === 'string') navigate(back);
+    else if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  };
+  return (
+    <header className={cn('px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 lg:px-0 lg:pt-8', className)}>
+      {back ? (
+        <div className="-ml-2 mb-1 flex items-center justify-between">
+          <IconButton label="Volver" onClick={goBack}>
+            <ChevronLeft className="size-6" />
+          </IconButton>
+          <div className="flex items-center gap-1">{actions}</div>
+        </div>
+      ) : null}
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          {eyebrow ? <p className="mb-1 text-caption font-semibold text-text-2">{eyebrow}</p> : null}
+          <h1 className="text-display font-bold text-text">{title}</h1>
+          {subtitle ? <p className="mt-1.5 text-body text-text-2">{subtitle}</p> : null}
+        </div>
+        {!back && actions ? <div className="flex shrink-0 items-center gap-1 pb-1">{actions}</div> : null}
+      </div>
+    </header>
+  );
+}

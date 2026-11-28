@@ -1,0 +1,22 @@
+import { db } from '../database';
+
+export const appStateRepository = {
+  async get<T>(key: string): Promise<T | undefined> {
+    const row = await db.appState.get(key);
+    return row?.value as T | undefined;
+  },
+
+  async set<T>(key: string, value: T): Promise<void> {
+    await db.appState.put({ key, value });
+  },
+
+  async remove(key: string): Promise<void> {
+    await db.appState.delete(key);
+  },
+};
+
+export const APP_STATE_KEYS = {
+  seedVersion: 'seedVersion',
+  restTimer: 'restTimer',
+  lastBackupAt: 'lastBackupAt',
+} as const;

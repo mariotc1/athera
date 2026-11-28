@@ -1,0 +1,45 @@
+import { motion } from 'motion/react';
+import { Link, useLocation } from 'react-router-dom';
+import { cn } from '@/lib/cn';
+import { haptic } from '@/lib/haptics';
+import { NAV_ITEMS, isNavActive } from './navigation';
+
+export function BottomNav() {
+  const { pathname } = useLocation();
+  return (
+    <nav
+      aria-label="Navegación principal"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-bg-elevated/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden"
+    >
+      <ul className="mx-auto flex h-[62px] max-w-lg items-stretch px-2">
+        {NAV_ITEMS.map((item) => {
+          const active = isNavActive(item, pathname);
+          const Icon = item.icon;
+          return (
+            <li key={item.to} className="flex-1">
+              <Link
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => haptic('light')}
+                className={cn(
+                  'relative flex h-full flex-col items-center justify-center gap-[3px] text-[0.6875rem] font-semibold transition-colors',
+                  active ? 'text-accent' : 'text-text-3',
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="bottom-nav-pill"
+                    className="absolute top-1.5 h-8 w-14 rounded-full bg-accent-soft"
+                    transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                  />
+                ) : null}
+                <Icon className="relative size-[22px]" strokeWidth={active ? 2.3 : 1.9} aria-hidden />
+                <span className="relative">{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

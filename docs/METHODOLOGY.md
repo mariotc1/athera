@@ -1,0 +1,100 @@
+# Metodología de cálculo
+
+Todas las cifras de ATHÉRA se calculan a partir de datos registrados por el usuario. Las funciones
+son puras y están en `src/domain/` con sus tests.
+
+## Series
+
+- Solo cuentan las series **completadas**.
+- Tipos: calentamiento, efectiva (trabajo), drop set, al fallo.
+- **Las series de calentamiento nunca cuentan** como series de trabajo ni suman volumen.
+
+## Volumen (`workoutMetrics.ts`)
+
+Volumen = Σ peso (kg) × repeticiones de las series de trabajo, **solo** en ejercicios de peso y
+repeticiones. El cardio (distancia, tiempo) nunca se suma al volumen de fuerza.
+
+## 1RM estimado
+
+Fórmula de Epley: `peso × (1 + reps / 30)`, únicamente con series de 1 a 12 repeticiones. Se
+muestra siempre como **estimado** (línea discontinua en las gráficas) y nunca como máximo real.
+
+## Series efectivas (`analytics.ts`, configurable)
+
+| Serie | Clasificación |
+| --- | --- |
+| Calentamiento | No cuenta |
+| Al fallo | Efectiva |
+| RIR ≤ umbral (por defecto 3) | Efectiva |
+| RIR > umbral | De trabajo, no efectiva |
+| Sin RIR registrado | Esfuerzo desconocido: cuenta o no según la preferencia |
+
+## Atribución muscular
+
+Principal = 1 serie; secundario = factor configurable (0,5 por defecto). A nivel de grupo
+(p. ej. «Espalda») cada serie cuenta una sola vez aunque implique varios músculos del grupo.
+
+## Frecuencia
+
+Sesiones en las que el músculo fue **principal** con al menos una serie de trabajo.
+
+## Récords (`records.ts`)
+
+Peso máximo, más repeticiones con el mismo peso exacto, 1RM estimado y volumen en sesión. Para
+evitar falsos récords: solo series de trabajo, nunca la primera vez que se realiza un ejercicio, y
+«más repeticiones» exige haber usado antes ese mismo peso. Se recalculan cronológicamente tras
+borrar o importar.
+
+## Recuperación (`recovery.ts`)
+
+No existe una regla universal de 48 h. Ventana orientativa entre estímulos exigentes:
+
+```
+base (36 h pequeño · 48 h mediano · 60 h grande)
+× factor de series (0,75 – 1,3)
+× factor de RIR (1,15 si RIR ≤ 1 · 0,85 si RIR ≥ 4)
+× factor de energía (1,2 si 1/5 · 1,1 si 2/5)
+× multiplicador del usuario
+```
+
+Se comunica como estimación («intervalo corto», «intervalo amplio»), nunca como músculo
+«recuperado».
+
+## Conflictos de calendario (`scheduling.ts`)
+
+Al mover una sesión se evalúa cada fecha candidata: fecha pasada, día ocupado, solapamiento de
+grupos con series relevantes (≥ 3) dentro de la ventana estimada y concentración de 3+ días
+seguidos. Se sugieren las dos mejores fechas sin avisos.
+
+## Planificador (`planner/engine.ts`)
+
+Candidatos: estructuras (cuerpo completo, torso/pierna, empuje/tirón/pierna, dividida) × días
+elegidos dentro de los disponibles × desplazamientos. Puntuación base 100:
+
+| Penaliza | Recompensa |
+| --- | --- |
+| Grupo incluido sin estímulo (−20, −40 si prioritario) | Grupo 2+ veces/semana (+5, +12 si prioritario) |
+| Prioritario solo 1 vez (−10) | Descansos repartidos (+6) |
+| Mismo grupo intenso en días consecutivos (−8 / −18) | Sesión que aprovecha el tiempo (+2) |
+| 3+ días seguidos (−6) | |
+| Sesión más larga que el tiempo disponible (−15) | |
+| Reparto superior/inferior muy desigual (−10) | |
+
+Los ejercicios se eligen por equipamiento, preferencias, ejercicios/patrones a evitar y
+experiencia, compuestos primero, hasta llenar el tiempo disponible. Regenerar ofrece la siguiente
+mejor alternativa estructural. La duración se estima como calentamiento (5 min) + preparación por
+ejercicio + series × (45 s + descanso).
+
+## Rachas y logros
+
+Racha = semanas consecutivas con al menos N días activos (N configurable). Los descansos no la
+rompen y la semana en curso no la rompe mientras no termine. Los logros se evalúan sobre eventos
+reales y, una vez conseguidos, no se retiran.
+
+## Coach (`coach/rules.ts`)
+
+Reglas: recuperación frente a lo planificado hoy, energía baja repetida, trabajo intenso en días
+consecutivos, sesiones saltadas, tendencia de frecuencia, progresión/estancamiento por ejercicio,
+récords recientes, volumen semanal alto, grupos abandonados, tren superior/inferior y equilibrio
+empuje/tirón. Cada observación incluye su evidencia numérica. La interfaz `CoachProvider` permite
+añadir en el futuro un proveedor de IA con el mismo contrato.

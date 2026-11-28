@@ -1,0 +1,184 @@
+# ATHÉRA — Arquitectura técnica
+
+> Documento vivo. Describe las decisiones tomadas, el modelo de datos y el roadmap.
+> Última revisión: 2026-11-23.
+
+## 1. Estado inicial del repositorio
+
+El repositorio solo contenía `CLAUDE.MD` (especificación de producto). No había código,
+dependencias, assets ni historial git. Se construye desde cero.
+
+Entorno verificado: Node 25, npm 11, navegadores de Playwright instalados.
+
+## 2. Stack y decisiones
+
+| Área | Elección | Motivo / alternativas descartadas |
+| --- | --- | --- |
+| Build | Vite 8 + `@vitejs/plugin-react` | Estándar, salida estática para Vercel. |
+| Lenguaje | TypeScript 6.0 (`strict`) | TS 7 (nativo) aún no es compatible con `typescript-eslint` (< 6.1). |
+| UI | React 19 | — |
+| Estilos | Tailwind CSS 4 (configuración CSS-first) + tokens en variables CSS | Los tokens viven en `src/styles/tokens.css`; Tailwind los consume vía `@theme`. |
+| Componentes | Sistema propio en `src/ui` | shadcn/ui no se instala: sus primitivas imponen un estilo por defecto y añaden Radix. Las piezas que necesitamos (sheet, dialog, segmented, toast) son pequeñas y se adaptan mejor a la identidad. |
+| Iconos | `lucide-react` | — |
+| Routing | `react-router-dom` 7 (modo data router) | Necesario para fallback SPA y transiciones. |
+| Persistencia | Dexie 4 (IndexedDB) + `dexie-react-hooks` | `useLiveQuery` mantiene la UI reactiva a cambios de BD. |
+| Estado global | Zustand | Solo estado de UI efímero (tema resuelto, toasts, sheets). Los datos de dominio viven en IndexedDB, no se duplican en stores. |
+| Formularios | React Hook Form + Zod | Zod también valida importaciones. |
+| Gráficas | Recharts | — |
+| Animación | `motion` (Framer Motion) | Respeta `prefers-reduced-motion` mediante `MotionConfig reducedMotion="user"`. |
+| Fechas | date-fns (locale `es`) | Todas las fechas de calendario se guardan como clave local `yyyy-MM-dd`; los instantes como ISO UTC. |
+| PWA | `vite-plugin-pwa` (Workbox, `registerType: 'prompt'`) | Aviso de actualización controlado por el usuario. |
+| Tests | Vitest + RTL + `fake-indexeddb` + jsdom; Playwright (Chromium, viewport iPhone) | — |
+| Tipografía | Inter Variable autoalojada (`@fontsource-variable/inter`) | Funciona offline, sin Google Fonts. |
+
+### Ilustraciones
+
+- **Anatomía**: mapa SVG anterior/posterior con un `<path>` independiente por grupo muscular
+  (zonas de toque reales). Se construye un asset propio en `src/features/anatomy/assets`
+  para cubrir los 18 grupos que exige la especificación (incluidos deltoides lateral,
+  dorsales y abductores, que no existen en librerías MIT disponibles).
+- **Ejercicios**: no se usan fotos externas ni ilustraciones generadas. Las listas muestran el
+  icono del equipamiento (legible a 36–44 px) y la ficha de cada ejercicio muestra el mapa
+  anatómico propio con sus músculos principales y secundarios resaltados. Consistente, offline y
+  sin problemas de licencia. El modelo admite `imageRef` para imágenes licenciadas en el futuro.
+
+## 3. Capas
+
+```
+UI (features/*/components, pages)      ← solo presentación + hooks
+  │ usa
+Hooks de feature (features/*/hooks)    ← useLiveQuery + llamadas a servicios
+  │ usa
+Servicios de aplicación (src/services) ← orquestan casos de uso (completar entreno, mover sesión…)
+  │ usa                     │ usa
+Repositorios (src/db/repositories)   Dominio puro (src/domain) ← cálculos sin I/O, 100% testeados
+  │
+Dexie / IndexedDB (src/db/database.ts)
+```
+
+Reglas:
+- Los componentes nunca importan `db`. Solo hooks y servicios.
+- Toda la lógica de negocio (volumen, 1RM, récords, rachas, recuperación, coach, planificador)
+  es función pura en `src/domain`, sin dependencias de React ni Dexie.
+- Los servicios son la única capa que combina repositorios + dominio y la única que ejecuta
+  transacciones multi-tabla.
+
+## 4. Modelo de dominio
+
+### Identificadores de músculo (granularidad anatómica)
+
+`chest, front_delts, side_delts, rear_delts, biceps, triceps, forearms, upper_back, lats,
+traps, lower_back, abs, obliques, quads, hamstrings, glutes, adductors, abductors, calves`
+
+Los **grupos de entrenamiento** de la especificación (Pecho, Espalda, Hombros, Bíceps, Tríceps,
+Cuádriceps, Isquios, Glúteos, Gemelos, Antebrazos, Core, Cardio, Movilidad, Cuerpo completo,
+Descanso, Personalizado) se derivan de los músculos mediante un mapa en
+`src/domain/muscles.ts` (p. ej. `shoulders = front_delts + side_delts + rear_delts`).
+
+### Unidades
+
+Peso siempre almacenado en **kg**. La preferencia `kg | lb` solo afecta a entrada y
+presentación (`src/domain/units.ts`).
+
+## 5. Esquema IndexedDB (Dexie)
+
+Base de datos `athera`, versión 1. Las migraciones futuras se añaden como `db.version(n).upgrade()`
+y cada una tiene test en `src/db/__tests__/migrations.test.ts`.
+
+| Tabla | Clave / índices | Contenido |
+| --- | --- | --- |
+| `exercises` | `id`, `source`, `category`, `*primaryMuscles`, `*equipment`, `archived` | Biblioteca integrada (`source: 'library'`, sembrada y actualizada por `seedVersion`) y personalizados (`source: 'custom'`). Los personalizados se archivan, nunca se borran físicamente si tienen historial. |
+| `exerciseFavorites` | `exerciseId` | Favoritos (separado para sobrevivir a re-siembras de la biblioteca). |
+| `plans` | `id`, `isActive`, `isDemo` | Plan semanal (plantilla): nombre, tipo de split, origen (`manual`/`assistant`/`demo`), explicación del asistente. |
+| `sessionTemplates` | `id`, `planId`, `[planId+weekday]` | Sesión de la plantilla para un día (0 = lunes). Ejercicios planificados embebidos y ordenados. |
+| `weeklySchedules` | `weekStart` | Semana materializada (`yyyy-MM-dd` del lunes) y plan de origen. |
+| `scheduledSessions` | `id`, `date`, `weekStart`, `status`, `templateId`, `workoutId` | Sesión concreta en una fecha. Estado: `planned · in_progress · completed · moved · cancelled · skipped · abandoned`. Guarda `movedFrom/movedTo` y `customized`. |
+| `workouts` | `id`, `date`, `status`, `startedAt`, `scheduledSessionId` | Entreno real (`in_progress · completed · abandoned`), feedback, notas. |
+| `workoutExercises` | `id`, `workoutId`, `exerciseId` | Ejercicio dentro de un entreno con **snapshot** (nombre, músculos, categoría, tipo, equipo) y métricas de cardio. |
+| `exerciseSets` | `id`, `workoutId`, `workoutExerciseId`, `exerciseId`, `[exerciseId+completedAt]` | Serie: tipo (`warmup · working · drop · failure`), peso kg, reps, RIR, RPE, completada, timestamp. |
+| `personalRecords` | `id`, `exerciseId`, `type`, `workoutId`, `achievedAt` | Récords detectados (peso máx., reps a un peso, e1RM, volumen sesión). Recalculables desde historial. |
+| `bodyMeasurements` | `id`, `date`, `kind` | Peso, % grasa, perímetros y medidas personalizadas. |
+| `goals` | `id`, `active` | Objetivos semanales (sesiones de fuerza, cardio, por grupo muscular, días activos). |
+| `achievements` | `id` | Logros desbloqueados con fecha y evidencia. Definiciones en código. |
+| `preferences` | `id` (singleton `'user'`) | Perfil, unidades, tema, descansos, metodología de series efectivas, peso de músculos secundarios, heurísticas de recuperación, widgets de inicio, perfil del asistente. |
+| `appState` | `key` | Estado técnico: `seedVersion`, temporizador de descanso (timestamps), última copia de seguridad. |
+
+### Ciclo plantilla → semana
+
+1. El usuario edita el **plan** (plantilla lunes-domingo).
+2. Al consultar una semana, `scheduleService.ensureWeek(weekStart)` la materializa en
+   `scheduledSessions` si no existe.
+3. Cambios en la plantilla se propagan a sesiones de hoy en adelante que sigan `planned` y no
+   estén `customized`. Las sesiones pasadas, iniciadas o editadas manualmente no se tocan.
+4. Mover/cancelar/saltar actúa sobre la sesión concreta y siempre pide confirmación.
+5. El asistente guarda su propuesta como un `plan` normal + `sessionTemplates`: es editable
+   exactamente igual que un plan manual.
+
+### Entreno activo y resiliencia
+
+- Cada acción (añadir serie, editar peso, completar) se escribe inmediatamente en IndexedDB.
+- Solo puede haber un `workout` en `in_progress`; al arrancar la app se detecta y se ofrece reanudar.
+- El temporizador de descanso guarda `{endsAt, pausedRemainingMs}`; el tiempo restante se calcula
+  con `Date.now()`, nunca acumulando ticks.
+- Al completar: transacción que cierra el entreno, actualiza la sesión programada, detecta
+  récords y evalúa logros.
+
+## 6. Metodologías documentadas (configurables)
+
+- **Volumen**: Σ peso × reps de series completadas `working | drop | failure`. Nunca se mezcla con cardio.
+- **e1RM**: Epley `w × (1 + reps/30)`, solo para series de 1–12 reps; etiquetado siempre como *estimado*.
+- **Series efectivas**: series no de calentamiento completadas con RIR ≤ umbral (por defecto 3) o
+  marcadas al fallo. Las de RIR desconocido se cuentan aparte y, según preferencia, se incluyen o no.
+- **Atribución muscular**: primario = 1 serie, secundario = factor configurable (por defecto 0,5).
+- **Recuperación**: ventana estimada por tamaño muscular (pequeño 36 h, mediano 48 h, grande 60 h)
+  × factor por series × factor por RIR × factor por fatiga reportada. Siempre se comunica como estimación.
+- **Racha**: semanas consecutivas cumpliendo el objetivo semanal de días activos (no premia entrenar a diario).
+
+## 7. Estructura de carpetas
+
+```
+src/
+  app/            App, router, layouts (AppShell, BottomNav, SideNav), providers, ErrorBoundary
+  ui/             Sistema de diseño (Button, Card, Sheet, Dialog, Segmented, Toast, Field…)
+  styles/         tokens.css, globals
+  i18n/           es.ts (etiquetas de dominio), formatos y locale
+  domain/         tipos y lógica pura: units, dates, muscles, volume, oneRepMax, records,
+                  effectiveSets, frequency, recovery, streaks, achievements, scheduling,
+                  progression, planner/, coach/, backup/
+  db/             database.ts (esquema + migraciones), seed/, repositories/
+  services/       casos de uso: workoutService, scheduleService, planService, backupService…
+  stores/         zustand (ui, toasts)
+  lib/            haptics, sonido, utilidades
+  features/
+    onboarding/ home/ planner/ assistant/ library/ workout/ history/
+    progress/ anatomy/ coach/ profile/ measurements/ achievements/ data/
+tests/e2e/        Playwright
+docs/             ARCHITECTURE.md, DATABASE.md, METHODOLOGY.md
+```
+
+## 8. Estado
+
+Todas las fases del roadmap están implementadas y validadas (typecheck, lint, tests unitarios,
+de integración y e2e, build de producción e inspección visual en iPhone 15 Pro y escritorio).
+
+## 9. Roadmap y dependencias
+
+```
+F1 Fundación ──► F2 Biblioteca ──► F3 Planificador ──► F4 Entreno activo ──► F5 Historial
+   (tokens, UI,     (seed, búsqueda,   (plantilla, semana,  (series, descanso,    (calendario,
+    router, PWA,     custom, favoritos) mover/cancelar)      reanudar, resumen)    detalle)
+    Dexie, repos)                           │                       │
+                                            ▼                       ▼
+                                   F7 Asistente planificación   F6 Analítica + récords
+                                                                    │
+                                                    ┌───────────────┼──────────────┐
+                                                    ▼               ▼              ▼
+                                               F8 Anatomía      F9 Coach     F10 Gamificación
+                                                                                   │
+                                       F11 Perfil, medidas, import/export, onboarding final
+                                                                                   │
+                                       F12 Validación: e2e, revisión visual móvil/escritorio, docs
+```
+
+Cada fase termina con: `typecheck` + `lint` + tests unitarios/integración de la fase + `build`
++ inspección en navegador (viewport iPhone 15 y escritorio). No se avanza con fallos.

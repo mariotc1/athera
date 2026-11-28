@@ -1,0 +1,108 @@
+import { Check } from 'lucide-react';
+import { motion } from 'motion/react';
+import type { ExerciseSet, ExerciseType, WeightUnit } from '@/domain/types';
+import { kgToUnit, roundForDisplay, unitToKg } from '@/domain/units';
+import { t } from '@/i18n/es';
+import { cn } from '@/lib/cn';
+import { NumericCell } from './NumericCell';
+
+const RIR_OPTIONS = [0, 1, 2, 3, 4, 5];
+
+function setLabel(set: ExerciseSet, index: number): string {
+  if (set.type === 'warmup') return 'C';
+  return `${index}${t.setTypesShort[set.type]}`;
+}
+
+export function SetRow({
+  set,
+  index,
+  type,
+  unit,
+  onChange,
+  onToggle,
+  onOpenDetail,
+}: {
+  set: ExerciseSet;
+  /** Número de serie entre las de trabajo (1, 2, 3…). */
+  index: number;
+  type: ExerciseType;
+  unit: WeightUnit;
+  onChange: (changes: Partial<ExerciseSet>) => void;
+  onToggle: () => void;
+  onOpenDetail: () => void;
+}) {
+  const weight = set.weightKg === null ? null : roundForDisplay(kgToUnit(set.weightKg, unit), unit);
+  const toKg = (v: number | null) => (v === null ? null : unitToKg(v, unit));
+  const canComplete = type === 'duration' ? !!set.durationSec : type === 'bodyweight_reps' ? !!set.reps : !!set.reps && set.weightKg !== null;
+
+  return (
+    <motion.div
+      layout="position"
+      className={cn(
+        'grid grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px] items-center gap-1.5 rounded-2xl px-1.5 py-1 transition-colors',
+        set.completed && 'bg-success-soft',
+      )}
+    >
+      <button
+        type="button"
+        onClick={onOpenDetail}
+        aria-label={`Serie ${setLabel(set, index)}: tipo ${t.setTypes[set.type]}. Abrir detalles`}
+        className={cn(
+          'tabular flex h-11 items-center justify-center rounded-xl text-caption font-bold',
+          set.type === 'warmup' ? 'text-warning' : set.type === 'working' ? 'text-text-2' : 'text-accent',
+        )}
+      >
+        {setLabel(set, index)}
+      </button>
+
+      {type === 'duration' ? (
+        <div className="col-span-2">
+          <NumericCell label="Segundos" value={set.durationSec} decimals={false} completed={set.completed} onCommit={(v) => onChange({ durationSec: v })} placeholder="seg" />
+        </div>
+      ) : (
+        <>
+          <NumericCell
+            label={type === 'bodyweight_reps' ? `Lastre (${unit})` : `Peso (${unit})`}
+            value={weight}
+            completed={set.completed}
+            placeholder={type === 'bodyweight_reps' ? '+0' : unit}
+            onCommit={(v) => onChange({ weightKg: toKg(v) })}
+          />
+          <NumericCell label="Repeticiones" value={set.reps} decimals={false} max={500} completed={set.completed} onCommit={(v) => onChange({ reps: v })} placeholder="reps" />
+        </>
+      )}
+
+      <select
+        aria-label="Repeticiones en reserva (RIR)"
+        value={set.rir ?? ''}
+        onChange={(e) => onChange({ rir: e.target.value === '' ? null : Number(e.target.value) })}
+        className={cn(
+          'tabular h-11 w-full appearance-none rounded-xl border text-center text-[0.9375rem] font-semibold focus:border-accent focus:outline-none',
+          set.completed ? 'border-transparent bg-transparent' : 'border-border bg-surface-2',
+          set.rir === null ? 'text-text-3' : 'text-text',
+        )}
+      >
+        <option value="">RIR</option>
+        {RIR_OPTIONS.map((r) => (
+          <option key={r} value={r}>
+            {r === 5 ? '5+' : r}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-pressed={set.completed}
+        aria-label={set.completed ? 'Marcar serie como pendiente' : 'Completar serie'}
+        disabled={!set.completed && !canComplete}
+        className={cn(
+          'flex size-11 items-center justify-center rounded-xl transition-[background-color,transform] active:scale-90',
+          set.completed ? 'bg-success text-white' : canComplete ? 'bg-surface-3 text-text-2' : 'bg-surface-2 text-text-3 opacity-60',
+        )}
+      >
+        <Check className="size-5" strokeWidth={3} />
+      </button>
+    </motion.div>
+  );
+}

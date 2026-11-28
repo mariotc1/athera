@@ -1,0 +1,166 @@
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { CalendarX2, History, Moon } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { buildDailyActivity } from '@/domain/activity';
+import { todayKey } from '@/domain/dates';
+import { MUSCULAR_GROUPS } from '@/domain/muscles';
+import type { DateKey, TrainingGroup } from '@/domain/types';
+import { t } from '@/i18n/es';
+import { capitalize, formatDateKey } from '@/lib/format';
+import { historyService } from '@/services/historyService';
+import { Button, Card, EmptyState, Field, PageHeader, PageSkeleton, SectionTitle, Segmented, Select } from '@/ui';
+import { usePreferences } from '@/features/profile/hooks/usePreferences';
+import { SessionStatusBadge } from '@/features/planner/components/SessionStatusBadge';
+import { MonthCalendar } from './components/MonthCalendar';
+import { WorkoutCard } from './components/WorkoutCard';
+
+type TypeFilter = 'all' | 'strength' | 'cardio';
+type StatusFilter = 'completed' | 'abandoned' | 'all';
+
+export default function HistoryPage() {
+  const data = useLiveQuery(() => historyService.loadAll(), []);
+  const prefs = usePreferences();
+  const today = todayKey();
+  const [params] = useSearchParams();
+  const initialDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('fecha') ?? '') ? params.get('fecha')! : today;
+  const [ym, setYm] = useState(() => ({ y: Number(initialDate.slice(0, 4)), m: Number(initialDate.slice(5, 7)) }));
+  const [selected, setSelected] = useState<DateKey | null>(initialDate);
+  const [type, setType] = useState<TypeFilter>('all');
+  const [group, setGroup] = useState<TrainingGroup | ''>('');
+  const [exerciseId, setExerciseId] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('completed');
+  const [limit, setLimit] = useState(30);
+
+  const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
+  const summaries = useMemo(() => (data ? historyService.summarize(data) : []), [data]);
+
+  const exerciseOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of summaries) s.exerciseIds.forEach((id, i) => map.set(id, s.exerciseNames[i] ?? id));
+    return [...map].sort((a, b) => a[1].localeCompare(b[1], 'es'));
+  }, [summaries]);
+
+  const filtered = summaries.filter((s) => {
+    if (status !== 'all' && s.workout.status !== status) return false;
+    if (type === 'cardio' && s.totals.cardioSeconds === 0) return false;
+    if (type === 'strength' && s.totals.workingSets === 0) return false;
+    if (group && !s.groups.includes(group)) return false;
+    if (exerciseId && !s.exerciseIds.includes(exerciseId)) return false;
+    return true;
+  });
+
+  if (!data) return <PageSkeleton />;
+  const unit = prefs?.weightUnit ?? 'kg';
+  const daySummaries = selected ? summaries.filter((s) => s.workout.date === selected) : [];
+  const daySessions = selected ? data.sessions.filter((s) => s.date === selected && s.status !== 'completed' && s.status !== 'in_progress') : [];
+
+  const byMonth = new Map<string, typeof filtered>();
+  for (const s of filtered.slice(0, limit)) {
+    const k = s.workout.date.slice(0, 7);
+    byMonth.set(k, [...(byMonth.get(k) ?? []), s]);
+  }
+
+  return (
+    <div>
+      <PageHeader back="/progreso" title="Historial" />
+      <div className="grid gap-5 px-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
+        <div className="space-y-5 lg:sticky lg:top-8">
+          <Card className="p-4">
+            <MonthCalendar year={ym.y} month={ym.m} onMonthChange={(y, m) => setYm({ y, m })} activity={activity} selected={selected} onSelect={setSelected} today={today} />
+          </Card>
+          {selected ? (
+            <section aria-live="polite">
+              <SectionTitle>{capitalize(formatDateKey(selected))}</SectionTitle>
+              <div className="space-y-2">
+                {daySummaries.map((s) => (
+                  <WorkoutCard key={s.workout.id} summary={s} unit={unit} />
+                ))}
+                {daySessions.map((s) => (
+                  <Link key={s.id} to={`/plan/sesion/${s.id}`} className="flex items-center justify-between gap-3 rounded-[18px] border border-dashed border-border px-4 py-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-text">{s.name}</span>
+                      <span className="block text-caption text-text-3">Sesión planificada</span>
+                    </span>
+                    <SessionStatusBadge status={s.status} overdue={s.status === 'planned' && s.date < today} />
+                  </Link>
+                ))}
+                {daySummaries.length === 0 && daySessions.length === 0 ? (
+                  <div className="flex items-center gap-2.5 rounded-[18px] border border-dashed border-border px-4 py-3.5 text-caption text-text-3">
+                    <Moon className="size-4" aria-hidden /> {selected > today ? 'Sin actividad registrada (fecha futura)' : 'Sin actividad · día de descanso'}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+        </div>
+
+        <section className="space-y-4">
+          <SectionTitle>Actividad</SectionTitle>
+          <Segmented
+            options={[
+              { value: 'all', label: 'Todo' },
+              { value: 'strength', label: 'Fuerza' },
+              { value: 'cardio', label: 'Cardio' },
+            ]}
+            value={type}
+            onChange={setType}
+            size="sm"
+            ariaLabel="Tipo de actividad"
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Field label="Grupo" htmlFor="h-group">
+              <Select id="h-group" value={group} onChange={(e) => setGroup(e.target.value as TrainingGroup | '')}>
+                <option value="">Todos</option>
+                {MUSCULAR_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {t.groups[g]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Estado" htmlFor="h-status">
+              <Select id="h-status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
+                <option value="completed">Completados</option>
+                <option value="abandoned">Abandonados</option>
+                <option value="all">Todos</option>
+              </Select>
+            </Field>
+            <Field label="Ejercicio" htmlFor="h-ex" className="col-span-2">
+              <Select id="h-ex" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
+                <option value="">Todos los ejercicios</option>
+                {exerciseOptions.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          {summaries.length === 0 ? (
+            <EmptyState icon={<History className="size-6" />} title="Tu historial está vacío" description="Cuando completes tu primer entrenamiento aparecerá aquí, con todas sus series." />
+          ) : filtered.length === 0 ? (
+            <EmptyState icon={<CalendarX2 className="size-6" />} title="Sin resultados" description="Ningún entrenamiento coincide con los filtros." />
+          ) : (
+            [...byMonth].map(([month, list]) => (
+              <div key={month}>
+                <p className="mb-2 px-1 text-caption font-bold text-text-2">{capitalize(formatDateKey(`${month}-01`, "MMMM 'de' yyyy"))}</p>
+                <div className="space-y-2">
+                  {list.map((s) => (
+                    <WorkoutCard key={s.workout.id} summary={s} unit={unit} />
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
+          {filtered.length > limit ? (
+            <Button variant="secondary" block onClick={() => setLimit(limit + 30)}>
+              Mostrar más ({filtered.length - limit} restantes)
+            </Button>
+          ) : null}
+        </section>
+      </div>
+    </div>
+  );
+}
