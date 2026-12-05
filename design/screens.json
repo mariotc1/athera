@@ -140,6 +140,20 @@
     }
   },
   {
+    "id": "plan-duplicate-sheet",
+    "title": "Duplicar sesión",
+    "flow": "Día a día",
+    "description": "Elegir otro día para una copia de la sesión.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2140
+    }
+  },
+  {
     "id": "plan-editor",
     "title": "Editar sesión",
     "flow": "Día a día",
@@ -193,6 +207,20 @@
     "full": {
       "width": 786,
       "height": 1928
+    }
+  },
+  {
+    "id": "library-form",
+    "title": "Nuevo ejercicio",
+    "flow": "Biblioteca",
+    "description": "Crear un ejercicio propio con nombre, registro y categoría.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 13106
     }
   },
   {
@@ -389,6 +417,34 @@
     "full": {
       "width": 786,
       "height": 2230
+    }
+  },
+  {
+    "id": "profile-install-guide",
+    "title": "Instalar ATHÉRA",
+    "flow": "Perfil",
+    "description": "Instrucciones honestas de instalación en iPhone y iPad.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1854
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1854
     }
   },
   {

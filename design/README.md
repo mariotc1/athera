@@ -22,7 +22,7 @@ Abre `design/board.html` en cualquier navegador. Es autónomo y no necesita serv
 Incluye:
 
 - Portada y sistema de tokens.
-- 37 pantallas reales organizadas en 7 flujos: Primeros pasos, Día a día, Entrenar, Biblioteca, Progreso, Perfil y Asistente.
+- 41 pantallas reales organizadas en 7 flujos: Primeros pasos, Día a día, Entrenar, Biblioteca, Progreso, Perfil y Asistente.
 - Pasos de cada flujo, títulos y notas de uso.
 - Instrucciones de importación a Figma.
 
