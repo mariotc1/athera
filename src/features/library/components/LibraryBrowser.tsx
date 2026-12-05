@@ -102,15 +102,18 @@ export function LibraryBrowser({
           </button>
         </div>
         <Segmented options={SCOPES} value={scope} onChange={setScope} size="sm" ariaLabel="Colección" />
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={group === null} onClick={() => setGroup(null)}>
-            Todos
-          </Chip>
-          {GROUP_FILTERS.map((g) => (
-            <Chip key={g} selected={group === g} onClick={() => setGroup(group === g ? null : g)}>
-              {t.groups[g]}
+        <div className="relative -mx-4 lg:mx-0">
+          <div className="scrollbar-none flex gap-2 overflow-x-auto px-4 pr-10 lg:flex-wrap lg:px-0 lg:pr-0">
+            <Chip selected={group === null} onClick={() => setGroup(null)}>
+              Todos
             </Chip>
-          ))}
+            {GROUP_FILTERS.map((g) => (
+              <Chip key={g} selected={group === g} onClick={() => setGroup(group === g ? null : g)}>
+                {t.groups[g]}
+              </Chip>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-bg to-transparent lg:hidden" aria-hidden />
         </div>
       </div>
 

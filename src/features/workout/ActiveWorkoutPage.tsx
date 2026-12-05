@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { workoutTotals } from '@/domain/workoutMetrics';
 import type { Exercise } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
-import { formatClock, formatInstant } from '@/lib/format';
+import { formatClock } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { workoutService, WorkoutInProgressError } from '@/services/workoutService';
 import { gamificationService } from '@/services/gamificationService';
@@ -155,13 +155,7 @@ export default function ActiveWorkoutPage() {
           </IconButton>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[0.72rem] font-semibold tracking-[0.08em] text-text-3 uppercase">Entrenamiento en curso</p>
-            <div className="flex items-baseline gap-2">
-              <p className="truncate text-body font-semibold text-text">{workout.name}</p>
-              <span className="text-text-3">·</span>
-              <p className="tabular text-body font-bold text-accent" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
-                {formatClock(elapsed)}
-              </p>
-            </div>
+            <p className="truncate text-body font-semibold text-text">{workout.name}</p>
           </div>
           <IconButton label="Más opciones" onClick={() => setMenuOpen(true)}>
             <MoreHorizontal className="size-5" />
@@ -174,7 +168,13 @@ export default function ActiveWorkoutPage() {
           <ProgressBar value={progressValue} max={Math.max(1, progressMax)} tone={progressMax > 0 && progressValue === progressMax ? 'success' : 'accent'} label="Progreso del entrenamiento" />
           <div className="mt-2 flex items-center justify-between gap-3 text-[0.72rem] font-semibold text-text-3">
             <span className="tabular">{doneSets}/{totalSets} series completadas</span>
-            <span className="tabular">{totals.completedExercises}/{exercises.length} ejercicios · inicio {formatInstant(workout.startedAt)}</span>
+            <span className="flex items-center gap-1.5">
+              <span className="tabular font-bold text-accent" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
+                {formatClock(elapsed)}
+              </span>
+              <span aria-hidden>·</span>
+              <span className="tabular">{totals.completedExercises}/{exercises.length} ejercicios</span>
+            </span>
           </div>
         </div>
       </header>
