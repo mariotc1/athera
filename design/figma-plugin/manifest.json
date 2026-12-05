@@ -1,9 +1,12 @@
 {
   "name": "ATHÉRA Screens Importer",
+  "id": "1702485930164827391",
   "api": "1.0.0",
   "main": "code.js",
   "ui": "ui.html",
-  "editorType": [
-    "figma"
-  ]
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
 }
