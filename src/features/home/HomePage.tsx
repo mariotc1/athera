@@ -8,7 +8,6 @@ import type { HomeWidget, ScheduledSession } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { capitalize, formatDateKey, formatInt, formatVolume } from '@/lib/format';
 import { Badge, Button, Card, CardHeader, Metric, PageSkeleton, ProgressBar, ProgressRing, SectionTitle } from '@/ui';
-import { LogoMark } from '@/ui/Logo';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useActivePlan, useWeekSessions } from '@/features/planner/hooks/usePlanner';
 import { WeekStrip } from '@/features/planner/components/WeekHeader';
@@ -60,15 +59,13 @@ export default function HomePage() {
 
   return (
     <div>
-      <header className="flex items-end justify-between gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-5 lg:px-0 lg:pt-8">
-        <div className="min-w-0">
-          <p className="text-caption font-semibold text-text-2">{capitalize(formatDateKey(today))}</p>
-          <h1 className="mt-1 truncate text-display font-bold text-text">
-            {greeting()}
-            {name}
-          </h1>
-        </div>
-        <LogoMark className="mb-1 size-9 lg:hidden" />
+      <header className="px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 lg:px-0 lg:pt-10 lg:pb-8">
+        <p className="text-[0.72rem] font-semibold tracking-[0.12em] text-text-3 uppercase">{capitalize(formatDateKey(today))}</p>
+        <h1 className="mt-2 text-[2rem] leading-[1.05] font-bold tracking-[-0.04em] text-text lg:text-[2.5rem]">
+          {greeting()}
+          <span className="text-text-2">{name}</span>
+        </h1>
+        <p className="mt-2 text-body text-text-2">Enfócate en la sesión de hoy. El resto ya está organizado.</p>
       </header>
       <div className="grid gap-4 px-4 lg:grid-cols-2 lg:items-start lg:px-0">
         {widgets.map((w) => (
@@ -86,15 +83,25 @@ function TodayCard({ sessions, hasPlan, inProgressName, onStart }: { sessions: S
   const navigate = useNavigate();
   if (inProgressName) {
     return (
-      <Card className="overflow-hidden border-accent/40 p-5">
-        <Badge tone="accent" icon={<Play className="size-3 fill-current" />}>
-          En curso
-        </Badge>
-        <h2 className="mt-3 text-title font-bold text-text">{inProgressName}</h2>
-        <p className="mt-1 text-caption text-text-2">Tus series están guardadas. Continúa donde lo dejaste.</p>
-        <Button size="lg" block className="mt-5" icon={<Play className="size-5 fill-current" />} onClick={() => navigate('/entrenamiento')}>
-          Reanudar entrenamiento
-        </Button>
+      <Card className="relative overflow-hidden border-accent/30 bg-surface p-5 lg:p-7">
+        <div aria-hidden className="pointer-events-none absolute -top-20 right-0 size-72 rounded-full bg-[radial-gradient(circle_at_center,var(--accent-glow),transparent_68%)]" />
+        <div className="relative">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-[0.72rem] font-bold tracking-[0.08em] text-accent uppercase">
+              <span className="size-1.5 animate-pulse rounded-full bg-accent" />
+              En curso
+            </span>
+          </div>
+          <p className="mt-5 text-[0.72rem] font-semibold tracking-[0.12em] text-text-3 uppercase">Tu sesión</p>
+          <h2 className="mt-2 text-[2rem] leading-[1.05] font-bold tracking-[-0.035em] text-text lg:text-[2.4rem]">{inProgressName}</h2>
+          <p className="mt-3 max-w-md text-body text-text-2">Tus series están guardadas. Vuelve donde lo dejaste.</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button size="lg" className="sm:min-w-[240px]" icon={<Play className="size-5 fill-current" />} onClick={() => navigate('/entrenamiento')}>
+              Reanudar entrenamiento
+            </Button>
+            <p className="text-caption text-text-3">Sin perder nada.</p>
+          </div>
+        </div>
       </Card>
     );
   }
@@ -105,33 +112,37 @@ function TodayCard({ sessions, hasPlan, inProgressName, onStart }: { sessions: S
 
   if (main) {
     return (
-      <Card className="relative overflow-hidden p-5">
-        <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-56 rounded-full bg-accent/10 blur-2xl" />
+      <Card className="relative overflow-hidden border-accent/20 p-5 lg:p-7">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-[radial-gradient(circle_at_center,var(--accent-glow),transparent_68%)]" />
+        <div aria-hidden className="pointer-events-none absolute right-6 bottom-0 hidden text-[10rem] leading-none font-black tracking-[-0.06em] text-text/[0.03] select-none lg:block">
+          GO
+        </div>
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="accent">Hoy</Badge>
             {main.isDemo ? <Badge tone="outline">Ejemplo</Badge> : null}
             {pending.length > 1 ? <Badge>+{pending.length - 1} más</Badge> : null}
           </div>
-          <h2 className="mt-3 text-[1.75rem] leading-tight font-bold tracking-[-0.03em] text-text">{main.name}</h2>
-          {main.groups.length ? <p className="mt-1 text-body text-text-2">{main.groups.map((g) => t.groups[g]).join(' · ')}</p> : null}
-          <div className="mt-4 flex gap-5 text-caption text-text-2">
-            <span className="flex items-center gap-1.5">
-              <Dumbbell className="size-4" aria-hidden />
+          <p className="mt-5 text-[0.72rem] font-semibold tracking-[0.12em] text-text-3 uppercase">Sesión lista</p>
+          <h2 className="mt-2 max-w-2xl text-[2rem] leading-[1.04] font-bold tracking-[-0.04em] text-text lg:text-[2.8rem]">{main.name}</h2>
+          {main.groups.length ? <p className="mt-3 text-body text-text-2">{main.groups.map((g) => t.groups[g]).join(' · ')}</p> : null}
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-caption text-text-2">
+            <span className="flex items-center gap-2">
+              <Dumbbell className="size-4 text-accent" aria-hidden />
               {main.exercises.length ? `${main.exercises.length} ejercicios` : t.sessionKinds[main.kind]}
             </span>
             {main.estimatedMin ? (
-              <span className="flex items-center gap-1.5">
-                <Clock className="size-4" aria-hidden />~{main.estimatedMin} min
+              <span className="flex items-center gap-2">
+                <Clock className="size-4 text-accent" aria-hidden />~{main.estimatedMin} min
               </span>
             ) : null}
           </div>
-          <div className="mt-5 flex gap-2">
-            <Button size="lg" className="flex-1 px-4 whitespace-nowrap" icon={<Play className="size-5 fill-current" />} onClick={() => navigate(`/entrenamiento?sesion=${main.id}`)}>
-              Comenzar entrenamiento
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button size="lg" className="sm:min-w-[240px]" icon={<Play className="size-5 fill-current" />} onClick={() => navigate(`/entrenamiento?sesion=${main.id}`)}>
+              Empezar entrenamiento
             </Button>
-            <Button size="lg" variant="secondary" className="w-14 px-0" aria-label="Ver sesión" onClick={() => navigate(`/plan/sesion/${main.id}`)}>
-              <ChevronRight className="size-5" />
+            <Button size="lg" variant="ghost" icon={<ChevronRight className="size-5" />} onClick={() => navigate(`/plan/sesion/${main.id}`)}>
+              Ver sesión
             </Button>
           </div>
         </div>
@@ -141,22 +152,25 @@ function TodayCard({ sessions, hasPlan, inProgressName, onStart }: { sessions: S
 
   if (done.length) {
     return (
-      <Card className="p-5">
-        <div className="flex items-center gap-3">
-          <CheckCircle2 className="size-8 shrink-0 text-success" aria-hidden />
+      <Card className="p-5 lg:p-7">
+        <div className="flex items-start gap-4">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-success-soft text-success ring-1 ring-success/15">
+            <CheckCircle2 className="size-6" aria-hidden />
+          </span>
           <div className="min-w-0">
-            <h2 className="text-headline font-bold text-text">Entrenamiento de hoy completado</h2>
-            <p className="truncate text-caption text-text-2">{done.map((s) => s.name).join(', ')}</p>
+            <p className="text-[0.72rem] font-semibold tracking-[0.12em] text-text-3 uppercase">Hecho por hoy</p>
+            <h2 className="mt-2 text-title font-bold tracking-[-0.02em] text-text">Entrenamiento completado</h2>
+            <p className="mt-1 truncate text-body text-text-2">{done.map((s) => s.name).join(', ')}</p>
           </div>
         </div>
-        <div className="mt-4 flex gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
           {done[0]?.workoutId ? (
-            <Button variant="secondary" className="flex-1" onClick={() => navigate(`/historial/${done[0]!.workoutId}`)}>
+            <Button variant="secondary" onClick={() => navigate(`/historial/${done[0]!.workoutId}`)}>
               Ver resumen
             </Button>
           ) : null}
           <Button variant="ghost" onClick={onStart}>
-            Entrenar más
+            Entrenar algo más
           </Button>
         </div>
       </Card>
@@ -164,26 +178,42 @@ function TodayCard({ sessions, hasPlan, inProgressName, onStart }: { sessions: S
   }
 
   return (
-    <Card className="p-5">
-      <div className="flex items-center gap-3">
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-surface-2 text-text-2">
-          <Moon className="size-5" aria-hidden />
-        </span>
-        <div>
-          <h2 className="text-headline font-bold text-text">{hasPlan ? 'Hoy es día de descanso' : 'Nada planificado para hoy'}</h2>
-          <p className="text-caption text-text-2">{hasPlan ? 'Descansar también es parte del plan.' : 'Organiza tu semana o entrena libremente.'}</p>
+    <Card className="relative overflow-hidden p-5 lg:p-7">
+      <div aria-hidden className="pointer-events-none absolute top-0 right-0 size-64 rounded-full bg-[radial-gradient(circle_at_center,var(--accent-glow),transparent_70%)]" />
+      <div className="relative">
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-surface-2 text-text-2 ring-1 ring-border/60">
+            <Moon className="size-5" aria-hidden />
+          </span>
+          <div>
+            <p className="text-[0.72rem] font-semibold tracking-[0.12em] text-text-3 uppercase">{hasPlan ? 'Recuperación' : 'Sin plan'}</p>
+            <h2 className="mt-1 text-title font-bold tracking-[-0.02em] text-text">{hasPlan ? 'Hoy toca descansar' : 'No hay nada planificado'}</h2>
+          </div>
         </div>
-      </div>
-      <div className="mt-5 grid gap-2 sm:grid-cols-3">
-        <Button variant={hasPlan ? 'secondary' : 'primary'} icon={<Play className="size-4" />} onClick={onStart}>
-          Entrenamiento libre
-        </Button>
-        <Button variant="secondary" icon={<CalendarPlus className="size-4" />} onClick={() => navigate(`/plan/editor?date=${todayKey()}`)}>
-          Crear sesión hoy
-        </Button>
-        <Button variant="secondary" icon={<WandSparkles className="size-4" />} onClick={() => navigate(hasPlan ? '/plan' : '/plan/asistente')}>
-          {hasPlan ? 'Ver la semana' : 'Planificar la semana'}
-        </Button>
+        <p className="mt-4 max-w-lg text-body text-text-2">
+          {hasPlan
+            ? 'Descansar también suma. Si tienes energía, puedes hacer una sesión libre sin romper tu plan.'
+            : 'Crea una sesión rápida o deja que el asistente te monte la semana.'}
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button size="lg" variant={hasPlan ? 'secondary' : 'primary'} icon={<Play className="size-4" />} onClick={onStart}>
+            Entrenamiento libre
+          </Button>
+          {!hasPlan ? (
+            <Button size="lg" variant="secondary" icon={<WandSparkles className="size-4" />} onClick={() => navigate('/plan/asistente')}>
+              Planificar mi semana
+            </Button>
+          ) : (
+            <button type="button" onClick={() => navigate('/plan')} className="inline-flex items-center gap-1.5 px-1 text-caption font-semibold text-text-2 hover:text-text">
+              Ver mi semana <ChevronRight className="size-4" />
+            </button>
+          )}
+        </div>
+        {!hasPlan ? (
+          <button type="button" onClick={() => navigate(`/plan/editor?date=${todayKey()}`)} className="mt-4 inline-flex items-center gap-1.5 px-1 text-caption font-semibold text-text-3 hover:text-text-2">
+            <CalendarPlus className="size-4" /> Crear sesión para hoy
+          </button>
+        ) : null}
       </div>
     </Card>
   );
@@ -194,17 +224,17 @@ function WeekCard({ weekStart, sessions }: { weekStart: string; sessions: Schedu
   const active = sessions.filter((s) => ['planned', 'in_progress', 'completed'].includes(s.status));
   const done = active.filter((s) => s.status === 'completed').length;
   return (
-    <Card className="p-4">
+    <Card className="p-4 lg:p-5">
       <CardHeader
         title="Tu semana"
         subtitle={active.length ? `${done} de ${active.length} sesiones completadas` : 'Sin sesiones planificadas'}
         action={
-          <Link to="/plan" className="text-caption font-semibold text-accent">
-            Plan
+          <Link to="/plan" className="-mx-1 inline-flex min-h-10 items-center rounded-lg px-1 text-caption font-semibold text-accent">
+            Ver plan
           </Link>
         }
       />
-      {active.length ? <ProgressBar className="mt-3" value={done} max={active.length} tone={done === active.length ? 'success' : 'accent'} label="Sesiones completadas esta semana" /> : null}
+      {active.length ? <ProgressBar className="mt-4" value={done} max={active.length} tone={done === active.length ? 'success' : 'accent'} label="Sesiones completadas esta semana" /> : null}
       <div className="mt-4">
         <WeekStrip weekStart={weekStart} sessions={sessions} onSelect={() => navigate('/plan')} />
       </div>
@@ -217,25 +247,25 @@ function StreakCard() {
   const goals = useGoalProgress();
   if (!streak || !goals) return null;
   return (
-    <Card className="p-4">
+    <Card className="p-4 lg:p-5">
       <div className="flex items-center gap-4">
-        <ProgressRing value={streak.thisWeekActiveDays} max={streak.target} size={68} tone={streak.thisWeekActiveDays >= streak.target ? 'success' : 'accent'} label="Días activos esta semana">
+        <ProgressRing value={streak.thisWeekActiveDays} max={streak.target} size={72} tone={streak.thisWeekActiveDays >= streak.target ? 'success' : 'accent'} label="Días activos esta semana">
           <span className="tabular text-headline font-bold text-text">
             {streak.thisWeekActiveDays}/{streak.target}
           </span>
         </ProgressRing>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-caption font-semibold text-text-2">
-            <Flame className="size-4 text-warning" aria-hidden /> Racha semanal
+            <Flame className="size-4 text-warning" aria-hidden /> Constancia semanal
           </p>
           <p className="tabular text-title font-bold text-text">
             {streak.current} {streak.current === 1 ? 'semana' : 'semanas'}
           </p>
-          <p className="text-caption text-text-3">Semanas seguidas con al menos {streak.target} días activos. Mejor: {streak.best}.</p>
+          <p className="mt-0.5 text-caption text-text-3">Objetivo: {streak.target} días activos. Mejor racha: {streak.best}.</p>
         </div>
       </div>
       {goals.progress.length ? (
-        <ul className="mt-4 space-y-2.5 border-t border-border pt-4">
+        <ul className="mt-4 space-y-3 border-t border-border/70 pt-4">
           {goals.progress.map((g) => (
             <li key={g.goal.id}>
               <div className="flex items-center justify-between text-caption">
@@ -251,7 +281,7 @@ function StreakCard() {
           ))}
         </ul>
       ) : (
-        <Link to="/perfil/objetivos" className="mt-3 block text-caption font-semibold text-accent">
+        <Link to="/perfil/objetivos" className="mt-2 inline-flex min-h-10 items-center text-caption font-semibold text-accent">
           Define objetivos semanales →
         </Link>
       )}
@@ -261,13 +291,13 @@ function StreakCard() {
 
 function UpcomingCard({ sessions }: { sessions: ScheduledSession[] }) {
   return (
-    <Card className="p-4">
+    <Card className="p-4 lg:p-5">
       <CardHeader title="Próximas sesiones" />
       {sessions.length ? (
-        <ul className="mt-3 divide-y divide-border">
+        <ul className="mt-3 divide-y divide-border/70">
           {sessions.map((s) => (
             <li key={s.id}>
-              <Link to={`/plan/sesion/${s.id}`} className="flex items-center gap-3 py-2.5">
+              <Link to={`/plan/sesion/${s.id}`} className="flex items-center gap-3 py-3 transition-colors hover:text-text">
                 <span className="w-12 shrink-0 text-center">
                   <span className="block text-micro font-semibold text-text-3 uppercase">{formatDateKey(s.date, 'EEE')}</span>
                   <span className="tabular block text-headline font-bold text-text">{formatDateKey(s.date, 'd')}</span>
@@ -282,7 +312,7 @@ function UpcomingCard({ sessions }: { sessions: ScheduledSession[] }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-caption text-text-3">No hay más sesiones planificadas en los próximos días.</p>
+        <p className="mt-3 text-caption text-text-3">No hay más sesiones planificadas en los próximos días.</p>
       )}
     </Card>
   );
@@ -299,19 +329,19 @@ function SummaryCard() {
   }, [data, today]);
   if (!summary || !prefs) return null;
   return (
-    <Card className="p-4">
+    <Card className="p-4 lg:p-5">
       <CardHeader
         title="Últimos 7 días"
         action={
-          <Link to="/progreso" className="text-caption font-semibold text-accent">
-            Progreso
+          <Link to="/progreso" className="-mx-1 inline-flex min-h-10 items-center rounded-lg px-1 text-caption font-semibold text-accent">
+            Ver progreso
           </Link>
         }
       />
       {summary.sessions === 0 ? (
-        <p className="mt-2 text-caption text-text-3">Sin entrenamientos registrados en los últimos 7 días.</p>
+        <p className="mt-3 text-caption text-text-3">Aún no hay entrenamientos registrados en los últimos 7 días.</p>
       ) : (
-        <div className="mt-3 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid grid-cols-3 gap-3">
           <Metric size="sm" label="Sesiones" value={summary.sessions} />
           <Metric size="sm" label="Series" value={formatInt(summary.workingSets)} />
           <Metric size="sm" label="Volumen" value={summary.volumeKg ? formatVolume(summary.volumeKg, prefs.weightUnit) : '—'} />
@@ -328,7 +358,7 @@ function CoachCard() {
     <section>
       <SectionTitle
         action={
-          <Link to="/coach" className="text-caption font-semibold text-accent">
+          <Link to="/coach" className="-mx-1 inline-flex min-h-10 items-center rounded-lg px-1 text-caption font-semibold text-accent">
             Ver todo
           </Link>
         }

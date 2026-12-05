@@ -60,7 +60,7 @@ export function ExercisePicker({
                 Nuevo
               </Button>
               <Button
-                block
+                className="min-w-0 flex-1"
                 disabled={selected.length === 0}
                 onClick={() => {
                   onConfirm(selected);

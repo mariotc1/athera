@@ -7,7 +7,7 @@ import { capitalize, formatDateKey } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { IconButton } from '@/ui';
 
-const HEAT = ['', 'bg-[var(--heat-1)]', 'bg-[var(--heat-2)]', 'bg-[var(--heat-3)] text-white', 'bg-[var(--heat-4)] text-white dark:text-[var(--bg)]'];
+const HEAT = ['', 'bg-[var(--heat-1)]', 'bg-[var(--heat-2)]', 'bg-[var(--heat-3)] text-white', 'bg-[var(--heat-4)] text-white dark:text-[#12160d]'];
 
 export function MonthCalendar({
   year,

@@ -148,32 +148,34 @@ export default function ActiveWorkoutPage() {
 
   return (
     <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-bg-elevated/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 py-2">
+      <header className="sticky top-0 z-30 border-b border-border/50 bg-bg/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 py-2.5">
           <IconButton label="Minimizar (el entrenamiento sigue en curso)" onClick={() => navigate('/')}>
             <ChevronDown className="size-6" />
           </IconButton>
-          <div className="min-w-0 flex-1 text-center">
-            <p className="truncate text-caption font-semibold text-text-2">{workout.name}</p>
-            <p className="tabular text-headline leading-tight font-bold text-text" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
-              {formatClock(elapsed)}
-            </p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[0.72rem] font-semibold tracking-[0.08em] text-text-3 uppercase">Entrenamiento en curso</p>
+            <div className="flex items-baseline gap-2">
+              <p className="truncate text-body font-semibold text-text">{workout.name}</p>
+              <span className="text-text-3">·</span>
+              <p className="tabular text-body font-bold text-accent" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
+                {formatClock(elapsed)}
+              </p>
+            </div>
           </div>
           <IconButton label="Más opciones" onClick={() => setMenuOpen(true)}>
             <MoreHorizontal className="size-5" />
           </IconButton>
-          <Button size="sm" onClick={() => setFinishing(true)} className="px-3.5">
+          <Button size="sm" onClick={() => setFinishing(true)} className="px-4">
             Finalizar
           </Button>
         </div>
-        <div className="mx-auto max-w-2xl px-4 pb-2.5">
+        <div className="mx-auto max-w-2xl px-4 pb-3">
           <ProgressBar value={progressValue} max={Math.max(1, progressMax)} tone={progressMax > 0 && progressValue === progressMax ? 'success' : 'accent'} label="Progreso del entrenamiento" />
-          <p className="tabular mt-1.5 flex justify-between text-micro font-semibold text-text-3">
-            <span>Inicio {formatInstant(workout.startedAt)}</span>
-            <span>
-              {doneSets}/{totalSets} series · {totals.completedExercises}/{exercises.length} ejercicios
-            </span>
-          </p>
+          <div className="mt-2 flex items-center justify-between gap-3 text-[0.72rem] font-semibold text-text-3">
+            <span className="tabular">{doneSets}/{totalSets} series completadas</span>
+            <span className="tabular">{totals.completedExercises}/{exercises.length} ejercicios · inicio {formatInstant(workout.startedAt)}</span>
+          </div>
         </div>
       </header>
 

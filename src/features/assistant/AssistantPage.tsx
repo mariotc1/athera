@@ -146,7 +146,7 @@ function Assistant({ initial, library }: { initial: PlanningProfile; library: Ex
             type="button"
             aria-pressed={profile.availableDays.includes(d)}
             onClick={() => toggleDay(d)}
-            className={cn('flex h-14 flex-col items-center justify-center rounded-2xl border text-caption font-bold', profile.availableDays.includes(d) ? 'border-accent bg-accent text-white' : 'border-border bg-surface text-text-2')}
+            className={cn('flex h-14 flex-col items-center justify-center rounded-2xl border text-caption font-bold', profile.availableDays.includes(d) ? 'border-accent bg-accent text-accent-text' : 'border-border bg-surface text-text-2')}
           >
             {t.weekdaysShort[d]}
           </button>

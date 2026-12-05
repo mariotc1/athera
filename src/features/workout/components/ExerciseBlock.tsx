@@ -82,7 +82,10 @@ export function ExerciseBlock({
   return (
     <section
       id={`we-${we.id}`}
-      className={cn('scroll-mt-28 rounded-[24px] border bg-surface transition-[border-color,box-shadow]', expanded ? 'border-accent/40 shadow-raised' : 'border-border shadow-card')}
+      className={cn(
+        'scroll-mt-28 rounded-[24px] border bg-surface transition-[border-color,box-shadow,background-color]',
+        expanded ? 'border-accent/35 shadow-raised ring-1 ring-accent/10' : 'border-border/70 shadow-card',
+      )}
     >
       <div className="flex items-center gap-3 p-3.5 pb-3">
         <button type="button" onClick={onToggleExpand} aria-expanded={expanded} className="flex min-w-0 flex-1 items-center gap-3 text-left">
@@ -109,20 +112,20 @@ export function ExerciseBlock({
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }} className="overflow-hidden">
             <div className="space-y-3 px-2.5 pb-3">
               {prevSummary || target ? (
-                <div className="mx-1 flex items-start gap-2 rounded-2xl bg-surface-2 px-3 py-2.5">
+                <div className="mx-1 flex items-start gap-2 rounded-2xl bg-surface-2/80 px-3 py-2.5 ring-1 ring-border/50">
                   <History className="mt-0.5 size-4 shrink-0 text-text-3" aria-hidden />
                   <div className="min-w-0 flex-1 text-caption">
                     {prevSummary ? (
                       <p className="text-text-2">
-                        <span className="font-semibold text-text">Última vez</span> ({formatDateKey(prev!.date, 'd MMM')}): <span className="tabular">{prevSummary}</span>
+                        <span className="font-semibold text-text">Última vez</span> <span className="text-text-3">({formatDateKey(prev!.date, 'd MMM')})</span> · <span className="tabular">{prevSummary}</span>
                       </p>
                     ) : null}
-                    {target ? <p className="text-text-3">{target}</p> : null}
+                    {target ? <p className={cn('text-text-3', prevSummary && 'mt-0.5')}>{target}</p> : null}
                   </div>
                   {prevSummary ? (
                     <button
                       type="button"
-                      className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-caption font-semibold text-accent active:bg-accent-soft"
+                      className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-caption font-semibold text-accent hover:bg-accent-soft active:bg-accent-soft"
                       onClick={async () => {
                         const n = await workoutService.copyPrevious(we.id);
                         if (n) toast.success('Series de la última vez copiadas');

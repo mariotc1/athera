@@ -41,7 +41,7 @@ export function ErrorScreen({ error, onRetry, inline }: { error: unknown; onRetr
             Reintentar
           </button>
         ) : null}
-        <button type="button" className="h-11 rounded-[13px] bg-accent px-4 font-semibold text-white" onClick={() => window.location.reload()}>
+        <button type="button" className="h-11 rounded-[13px] bg-accent px-4 font-semibold text-accent-text" onClick={() => window.location.reload()}>
           Recargar
         </button>
       </div>

@@ -63,7 +63,7 @@ export function FinishWorkoutSheet({
                 type="button"
                 aria-pressed={fb.energy === e.v}
                 onClick={() => setFb({ ...fb, energy: fb.energy === e.v ? undefined : e.v })}
-                className={`flex h-14 flex-col items-center justify-center rounded-xl border text-[0.6875rem] font-semibold ${fb.energy === e.v ? 'border-accent bg-accent text-white' : 'border-border bg-surface text-text-2'}`}
+                className={`flex h-14 flex-col items-center justify-center rounded-xl border text-[0.6875rem] font-semibold ${fb.energy === e.v ? 'border-accent bg-accent text-accent-text' : 'border-border bg-surface text-text-2'}`}
               >
                 <span className="text-headline font-bold">{e.v}</span>
                 {e.label}
@@ -79,7 +79,7 @@ export function FinishWorkoutSheet({
                 type="button"
                 aria-pressed={fb.difficulty === v}
                 onClick={() => setFb({ ...fb, difficulty: fb.difficulty === v ? undefined : v })}
-                className={`tabular h-11 rounded-lg border text-caption font-bold ${fb.difficulty === v ? 'border-accent bg-accent text-white' : 'border-border bg-surface text-text-2'}`}
+                className={`tabular h-11 rounded-lg border text-caption font-bold ${fb.difficulty === v ? 'border-accent bg-accent text-accent-text' : 'border-border bg-surface text-text-2'}`}
               >
                 {v}
               </button>

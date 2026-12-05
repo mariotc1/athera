@@ -160,7 +160,7 @@ export default function SessionEditorPage() {
               ) : null}
               {templateWeekday !== null ? (
                 <Field label="Día de la semana">
-                  <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">
+                  <div className="flex flex-wrap gap-2">
                     {t.weekdaysShort.map((d, i) => (
                       <Chip key={d} selected={templateWeekday === i} onClick={() => setWeekday(i as Weekday)}>
                         {d}

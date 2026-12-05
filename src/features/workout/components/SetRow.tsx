@@ -39,8 +39,8 @@ export function SetRow({
     <motion.div
       layout="position"
       className={cn(
-        'grid grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px] items-center gap-1.5 rounded-2xl px-1.5 py-1 transition-colors',
-        set.completed && 'bg-success-soft',
+        'grid grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px] items-center gap-1.5 rounded-2xl px-1.5 py-1.5 transition-colors',
+        set.completed ? 'bg-success-soft/80 ring-1 ring-success/10' : 'hover:bg-surface-2/40',
       )}
     >
       <button
@@ -77,8 +77,8 @@ export function SetRow({
         value={set.rir ?? ''}
         onChange={(e) => onChange({ rir: e.target.value === '' ? null : Number(e.target.value) })}
         className={cn(
-          'tabular h-11 w-full appearance-none rounded-xl border text-center text-[0.9375rem] font-semibold focus:border-accent focus:outline-none',
-          set.completed ? 'border-transparent bg-transparent' : 'border-border bg-surface-2',
+          'tabular h-11 w-full appearance-none rounded-xl border text-center text-[0.9375rem] font-semibold transition-colors focus:border-accent focus:outline-none',
+          set.completed ? 'border-transparent bg-transparent' : 'border-border/80 bg-surface-2/70',
           set.rir === null ? 'text-text-3' : 'text-text',
         )}
       >
@@ -97,11 +97,15 @@ export function SetRow({
         aria-label={set.completed ? 'Marcar serie como pendiente' : 'Completar serie'}
         disabled={!set.completed && !canComplete}
         className={cn(
-          'flex size-11 items-center justify-center rounded-xl transition-[background-color,transform] active:scale-90',
-          set.completed ? 'bg-success text-white' : canComplete ? 'bg-surface-3 text-text-2' : 'bg-surface-2 text-text-3 opacity-60',
+          'flex size-11 items-center justify-center rounded-xl border transition-[background-color,transform,color,border-color] active:scale-90',
+          set.completed
+            ? 'border-success bg-success text-white shadow-[0_6px_16px_-8px_rgba(74,222,128,0.6)]'
+            : canComplete
+              ? 'border-accent/30 bg-accent-soft text-accent hover:bg-accent hover:text-accent-text'
+              : 'border-border/60 bg-surface-2 text-text-3 opacity-55',
         )}
       >
-        <Check className="size-5" strokeWidth={3} />
+        <Check className="size-5" strokeWidth={2.6} />
       </button>
     </motion.div>
   );

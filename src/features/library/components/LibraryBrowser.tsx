@@ -97,12 +97,12 @@ export function LibraryBrowser({
           >
             <SlidersHorizontal className="size-4.5" />
             {activeFilters ? (
-              <span className="absolute -top-1 -right-1 flex size-4.5 items-center justify-center rounded-full bg-accent text-[0.625rem] font-bold text-white">{activeFilters}</span>
+              <span className="absolute -top-1 -right-1 flex size-4.5 items-center justify-center rounded-full bg-accent text-[0.625rem] font-bold text-accent-text">{activeFilters}</span>
             ) : null}
           </button>
         </div>
         <Segmented options={SCOPES} value={scope} onChange={setScope} size="sm" ariaLabel="Colección" />
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+        <div className="flex flex-wrap gap-2">
           <Chip selected={group === null} onClick={() => setGroup(null)}>
             Todos
           </Chip>
@@ -147,10 +147,10 @@ export function LibraryBrowser({
         title="Filtros"
         footer={
           <div className="flex gap-2">
-            <Button variant="secondary" block onClick={() => { setEquipment([]); setGroup(null); }}>
+            <Button variant="secondary" onClick={() => { setEquipment([]); setGroup(null); }}>
               Limpiar
             </Button>
-            <Button block onClick={() => setFiltersOpen(false)}>
+            <Button className="min-w-0 flex-1" onClick={() => setFiltersOpen(false)}>
               Ver resultados
             </Button>
           </div>

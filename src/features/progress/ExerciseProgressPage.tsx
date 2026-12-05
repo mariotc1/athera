@@ -133,7 +133,7 @@ export default function ExerciseProgressPage() {
           </>
         )}
         {exercise ? (
-          <Link to={`/ejercicios/${id}`} className="block text-center text-caption font-semibold text-accent">
+          <Link to={`/ejercicios/${id}`} className="inline-flex min-h-10 w-full items-center justify-center text-caption font-semibold text-accent">
             Ver técnica del ejercicio
           </Link>
         ) : null}
