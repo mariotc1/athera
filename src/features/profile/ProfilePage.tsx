@@ -25,7 +25,7 @@ export default function ProfilePage() {
       <PageHeader title="Perfil" />
       <div className="space-y-6 px-4 lg:max-w-2xl lg:px-0">
         <Card className="flex items-center gap-4 p-4">
-          <span className="flex size-16 items-center justify-center rounded-full bg-accent text-title font-bold text-white">{initial}</span>
+          <span className="flex size-16 items-center justify-center rounded-full bg-accent text-title font-bold text-accent-text">{initial}</span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-headline font-bold text-text">{prefs.displayName || 'Sin nombre'}</p>
             <p className="text-caption text-text-2">

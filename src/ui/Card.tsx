@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-[22px] border border-border bg-surface shadow-card', className)} {...rest} />;
+  return <div className={cn('rounded-[24px] border border-border/80 bg-surface shadow-card', className)} {...rest} />;
 }
 
 export function CardHeader({
@@ -81,7 +81,7 @@ export function ListRow({
 export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn('mb-2.5 flex items-end justify-between gap-3 px-1', className)}>
-      <h2 className="text-micro font-semibold uppercase tracking-[0.08em] text-text-3">{children}</h2>
+      <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-text-3">{children}</h2>
       {action}
     </div>
   );

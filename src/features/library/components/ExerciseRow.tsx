@@ -38,7 +38,7 @@ export function ExerciseRow({
         <span
           className={cn(
             'flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
-            selected ? 'border-accent bg-accent text-white' : 'border-border-strong',
+            selected ? 'border-accent bg-accent text-accent-text' : 'border-border-strong',
           )}
           aria-hidden
         >

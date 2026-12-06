@@ -6,18 +6,18 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'subt
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-text hover:bg-accent-hover active:brightness-95 shadow-[0_6px_16px_-8px_var(--accent)]',
-  secondary: 'bg-surface-2 text-text hover:bg-surface-3',
-  subtle: 'bg-accent-soft text-accent hover:brightness-[0.97]',
-  outline: 'border border-border-strong bg-surface text-text hover:bg-surface-2',
+  primary: 'bg-accent text-accent-text hover:bg-accent-hover active:brightness-95 shadow-[0_10px_28px_-10px_var(--accent-glow)]',
+  secondary: 'bg-surface-2 text-text hover:bg-surface-3 border border-border/60',
+  subtle: 'bg-accent-soft text-accent hover:brightness-[1.03]',
+  outline: 'border border-border-strong bg-transparent text-text hover:bg-surface-2',
   ghost: 'text-text-2 hover:bg-surface-2 hover:text-text',
-  danger: 'bg-danger-soft text-danger hover:brightness-[0.97]',
+  danger: 'bg-danger-soft text-danger hover:brightness-[1.03]',
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3.5 text-caption gap-1.5 rounded-[10px]',
-  md: 'h-11 px-4.5 text-body gap-2 rounded-[13px]',
-  lg: 'h-14 px-6 text-headline gap-2.5 rounded-2xl',
+  sm: 'h-9 px-3.5 text-caption gap-1.5 rounded-xl',
+  md: 'h-11 px-4.5 text-body gap-2 rounded-[14px]',
+  lg: 'h-14 px-6 text-headline gap-2.5 rounded-[18px]',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -62,12 +62,12 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
 
 const iconVariants = {
   ghost: 'text-text-2 hover:bg-surface-2 hover:text-text',
-  secondary: 'bg-surface-2 text-text hover:bg-surface-3',
+  secondary: 'bg-surface-2 text-text hover:bg-surface-3 border border-border/60',
   primary: 'bg-accent text-accent-text hover:bg-accent-hover',
   danger: 'text-danger hover:bg-danger-soft',
 };
 
-const iconSizes = { sm: 'size-9 rounded-[10px]', md: 'size-11 rounded-[13px]', lg: 'size-14 rounded-2xl' };
+const iconSizes = { sm: 'size-9 rounded-xl', md: 'size-11 rounded-[14px]', lg: 'size-14 rounded-[18px]' };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, variant = 'ghost', size = 'md', className, children, type = 'button', ...rest },

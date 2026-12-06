@@ -8,13 +8,16 @@ import type { ReactNode } from 'react';
 export function SideNav({ footer }: { footer?: ReactNode }) {
   const { pathname } = useLocation();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-border bg-bg-elevated px-4 py-6 lg:flex">
-      <Link to="/" className="mb-8 flex items-center gap-2.5 px-2">
-        <LogoMark className="size-8" />
-        <Wordmark />
+    <aside className="sticky top-0 hidden h-dvh w-[252px] shrink-0 flex-col border-r border-border/70 bg-bg-elevated px-4 py-7 lg:flex">
+      <Link to="/" className="mb-10 flex items-center gap-3 px-2">
+        <LogoMark className="size-9" />
+        <div className="min-w-0">
+          <Wordmark />
+          <p className="mt-0.5 text-[0.6875rem] font-medium tracking-[0.06em] text-text-3">Train with purpose</p>
+        </div>
       </Link>
       <nav aria-label="Navegación principal" className="flex-1">
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item, pathname);
             const Icon = item.icon;
@@ -31,7 +34,7 @@ export function SideNav({ footer }: { footer?: ReactNode }) {
                   {active ? (
                     <motion.span
                       layoutId="side-nav-pill"
-                      className="absolute inset-0 rounded-xl bg-accent-soft"
+                      className="absolute inset-0 rounded-xl bg-accent-soft ring-1 ring-accent/15"
                       transition={{ type: 'spring', stiffness: 520, damping: 40 }}
                     />
                   ) : null}
@@ -43,8 +46,10 @@ export function SideNav({ footer }: { footer?: ReactNode }) {
           })}
         </ul>
       </nav>
-      {footer}
-      <p className="mt-4 px-2 text-micro text-text-3">Train with purpose.</p>
+      <div className="mt-4 space-y-4">
+        {footer}
+        <p className="px-2 text-micro text-text-3">Datos locales. Sin cuenta. Sin ruido.</p>
+      </div>
     </aside>
   );
 }

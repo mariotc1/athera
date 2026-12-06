@@ -51,7 +51,7 @@ export default function MeasurementsPage() {
     <div>
       <PageHeader back title="Medidas corporales" subtitle="Registro manual. ATHÉRA no estima composición corporal." actions={<Button size="sm" variant="subtle" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>Añadir</Button>} />
       <div className="space-y-5 px-4 lg:max-w-2xl lg:px-0">
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div className="flex flex-wrap gap-2">
           {KINDS.map((k) => (
             <Chip key={k} selected={kind === k} onClick={() => { setKind(k); setCustomLabel(null); }}>
               {t.measurements[k]}

@@ -1,0 +1,576 @@
+[
+  {
+    "id": "onboarding-welcome",
+    "title": "Bienvenida",
+    "flow": "Primeros pasos",
+    "description": "Promesa de producto y privacidad local antes de crear el perfil.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-profile",
+    "title": "Sobre ti",
+    "flow": "Primeros pasos",
+    "description": "Nombre, experiencia y unidad de peso en una sola pantalla.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-goals",
+    "title": "Tus objetivos",
+    "flow": "Primeros pasos",
+    "description": "Objetivos múltiples para personalizar el plan y el coach.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-plan",
+    "title": "Tu plan inicial",
+    "flow": "Primeros pasos",
+    "description": "Elegir entre el asistente guiado o explorar con un plan de ejemplo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home",
+    "title": "Inicio",
+    "flow": "Día a día",
+    "description": "Resumen del día, sesión pendiente y constancia semanal.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2584
+    }
+  },
+  {
+    "id": "home-start-sheet",
+    "title": "Empezar a entrenar",
+    "flow": "Entrenar",
+    "description": "Elegir sesión de hoy, entrenamiento libre o cardio.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2584
+    }
+  },
+  {
+    "id": "plan",
+    "title": "Plan",
+    "flow": "Día a día",
+    "description": "Semana actual, sesiones y análisis de carga planificada.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 3408
+    }
+  },
+  {
+    "id": "plan-weekly",
+    "title": "Plan semanal",
+    "flow": "Día a día",
+    "description": "Plantilla semanal reutilizable y planes guardados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 3198
+    }
+  },
+  {
+    "id": "plan-session",
+    "title": "Detalle de sesión",
+    "flow": "Día a día",
+    "description": "Ejercicios, series objetivo y acciones para mover o duplicar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2140
+    }
+  },
+  {
+    "id": "plan-move-sheet",
+    "title": "Mover sesión",
+    "flow": "Día a día",
+    "description": "Fechas alternativas con conflictos y avisos de recuperación.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2140
+    }
+  },
+  {
+    "id": "plan-duplicate-sheet",
+    "title": "Duplicar sesión",
+    "flow": "Día a día",
+    "description": "Elegir otro día para una copia de la sesión.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2140
+    }
+  },
+  {
+    "id": "plan-editor",
+    "title": "Editar sesión",
+    "flow": "Día a día",
+    "description": "Edición de nombre, tipo, grupos, ejercicios y duración.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2848
+    }
+  },
+  {
+    "id": "library",
+    "title": "Ejercicios",
+    "flow": "Biblioteca",
+    "description": "Búsqueda, colecciones y filtros rápidos por grupo muscular.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 13106
+    }
+  },
+  {
+    "id": "library-filters",
+    "title": "Filtros de ejercicios",
+    "flow": "Biblioteca",
+    "description": "Equipamiento y grupo muscular en una hoja inferior.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 13106
+    }
+  },
+  {
+    "id": "exercise-detail",
+    "title": "Detalle de ejercicio",
+    "flow": "Biblioteca",
+    "description": "Técnica, músculos, equipamiento y acceso al historial.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1928
+    }
+  },
+  {
+    "id": "library-form",
+    "title": "Nuevo ejercicio",
+    "flow": "Biblioteca",
+    "description": "Crear un ejercicio propio con nombre, registro y categoría.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 13106
+    }
+  },
+  {
+    "id": "progress",
+    "title": "Progreso",
+    "flow": "Progreso",
+    "description": "Fuerza, volumen, constancia y mapa de actividad.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 4162
+    }
+  },
+  {
+    "id": "progress-anatomy",
+    "title": "Anatomía",
+    "flow": "Progreso",
+    "description": "Series efectivas por músculo sobre una figura interactiva.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2696
+    }
+  },
+  {
+    "id": "history-detail",
+    "title": "Detalle de entrenamiento",
+    "flow": "Progreso",
+    "description": "Resumen real de series, volumen, energía y notas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "history",
+    "title": "Historial",
+    "flow": "Progreso",
+    "description": "Calendario, filtros y entrenamientos completados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2202
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Coach",
+    "flow": "Progreso",
+    "description": "Observaciones locales con evidencia y prioridades de entrenamiento.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1774
+    }
+  },
+  {
+    "id": "profile",
+    "title": "Perfil",
+    "flow": "Perfil",
+    "description": "Identidad, racha, logros y accesos de configuración.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1854
+    }
+  },
+  {
+    "id": "profile-goals",
+    "title": "Objetivos semanales",
+    "flow": "Perfil",
+    "description": "Objetivos de fuerza, cardio o grupo muscular con progreso.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1960
+    }
+  },
+  {
+    "id": "profile-goals-sheet",
+    "title": "Nuevo objetivo",
+    "flow": "Perfil",
+    "description": "Crear un objetivo semanal en tres campos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1960
+    }
+  },
+  {
+    "id": "profile-achievements",
+    "title": "Logros",
+    "flow": "Perfil",
+    "description": "Hitos conseguidos y objetivos por desbloquear.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 3868
+    }
+  },
+  {
+    "id": "profile-measurements",
+    "title": "Medidas corporales",
+    "flow": "Perfil",
+    "description": "Evolución de peso y perímetros con gráfica.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1824
+    }
+  },
+  {
+    "id": "profile-measurement-sheet",
+    "title": "Añadir medida",
+    "flow": "Perfil",
+    "description": "Registro manual con fecha y valor.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1824
+    }
+  },
+  {
+    "id": "profile-settings",
+    "title": "Ajustes",
+    "flow": "Perfil",
+    "description": "Perfil, unidades, metodología y pantalla de inicio.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 3946
+    }
+  },
+  {
+    "id": "profile-data",
+    "title": "Datos",
+    "flow": "Perfil",
+    "description": "Copia de seguridad, restauración y almacenamiento local.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 2230
+    }
+  },
+  {
+    "id": "profile-install-guide",
+    "title": "Instalar ATHÉRA",
+    "flow": "Perfil",
+    "description": "Instrucciones honestas de instalación en iPhone y iPad.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1854
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1854
+    }
+  },
+  {
+    "id": "assistant-step1",
+    "title": "Asistente · Días",
+    "flow": "Asistente",
+    "description": "Días disponibles y frecuencia semanal.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1752
+    }
+  },
+  {
+    "id": "assistant-step4",
+    "title": "Asistente · Grupos",
+    "flow": "Asistente",
+    "description": "Grupos a trabajar y prioridades opcionales.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1752
+    }
+  },
+  {
+    "id": "assistant-step7",
+    "title": "Asistente · Preferencias",
+    "flow": "Asistente",
+    "description": "Preferencias, ejercicios a evitar y restricciones.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1752
+    }
+  },
+  {
+    "id": "workout-summary",
+    "title": "Resumen del entrenamiento",
+    "flow": "Entrenar",
+    "description": "Cierre del entrenamiento con métricas y comparación.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1800
+    }
+  },
+  {
+    "id": "active-empty",
+    "title": "Entrenamiento libre",
+    "flow": "Entrenar",
+    "description": "Entrenamiento vacío con acceso directo a añadir ejercicios.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-picker",
+    "title": "Añadir ejercicios",
+    "flow": "Entrenar",
+    "description": "Selector con búsqueda y selección múltiple; acciones siempre visibles.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-sets",
+    "title": "Entrenamiento en curso",
+    "flow": "Entrenar",
+    "description": "Serie completada, progreso del entreno y descanso activo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "finish-sheet",
+    "title": "Finalizar entrenamiento",
+    "flow": "Entrenar",
+    "description": "Valoración opcional y aviso de series sin completar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  }
+]

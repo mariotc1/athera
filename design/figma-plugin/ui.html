@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <style>
+    body { font: 13px/1.45 Inter, system-ui, sans-serif; margin: 16px; color: #111; }
+    h1 { font-size: 14px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; color: #555; }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; }
+    input { width: 100%; font: inherit; }
+    button { width: 100%; margin-top: 14px; padding: 10px 12px; border: 0; border-radius: 8px; background: #121410; color: #f2f3ef; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    .status { margin-top: 10px; font-size: 12px; color: #555; white-space: pre-wrap; }
+    code { background: #f1f1ee; padding: 1px 4px; border-radius: 4px; }
+  </style>
+  <h1>Importar pantallas de ATHÉRA</h1>
+  <p>Carga el manifest y las imágenes optimizadas. El plugin crea una portada, el sistema de diseño y una fila por cada flujo con todas las pantallas.</p>
+  <label>1. Manifest <code>design/screens.json</code></label>
+  <input id="manifest" type="file" accept=".json,application/json" />
+  <label>2. Imágenes <code>design/screens-figma</code></label>
+  <input id="images" type="file" accept="image/jpeg,image/png" multiple webkitdirectory directory />
+  <button id="run" disabled>Crear frames en Figma</button>
+  <div class="status" id="status">Carga el manifest y las imágenes.</div>
+  <script>
+    const manifestInput = document.getElementById('manifest');
+    const imagesInput = document.getElementById('images');
+    const run = document.getElementById('run');
+    const status = document.getElementById('status');
+    let manifest = null;
+    let files = [];
+
+    function update() { run.disabled = !(manifest && files.length); }
+    function readBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    manifestInput.addEventListener('change', async () => {
+      const f = manifestInput.files[0];
+      if (!f) return;
+      manifest = JSON.parse(await f.text());
+      status.textContent = `Manifest: ${manifest.length} pantallas.`;
+      update();
+    });
+
+    imagesInput.addEventListener('change', () => {
+      files = [...imagesInput.files].filter(f => /\.(jpg|jpeg|png)$/i.test(f.name));
+      status.textContent = `Manifest: ${manifest ? manifest.length : 0} pantallas. Imágenes: ${files.length}.`;
+      update();
+    });
+
+    run.addEventListener('click', async () => {
+      run.disabled = true;
+      status.textContent = 'Leyendo imágenes…';
+      const images = [];
+      for (const screen of manifest) {
+        const file = files.find(f => f.name === `${screen.id}.jpg` || f.name === `${screen.id}.png`);
+        if (!file) { status.textContent += `\nFalta: ${screen.id}.jpg`; continue; }
+        images.push({ ...screen, base64: await readBase64(file) });
+      }
+      status.textContent = `Enviando ${images.length} pantallas a Figma…`;
+      parent.postMessage({ pluginMessage: { type: 'import', images } }, '*');
+    });
+
+    window.onmessage = (e) => {
+      const msg = e.data.pluginMessage;
+      if (!msg) return;
+      if (msg.type === 'done') { status.textContent = `Listo: ${msg.count} frames creados.`; run.disabled = false; }
+      if (msg.type === 'error') { status.textContent = `Error: ${msg.message}`; run.disabled = false; }
+    };
+  </script>
+</html>

@@ -85,7 +85,7 @@ export function MoveSessionSheet({ session, open, onClose, onMoved }: { session:
                     onClick={() => setSelected(o.date)}
                     className={cn('flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors', active ? 'border-accent bg-accent-soft' : 'border-border bg-surface active:bg-surface-2')}
                   >
-                    <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2', active ? 'border-accent bg-accent text-white' : 'border-border-strong')}>
+                    <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2', active ? 'border-accent bg-accent text-accent-text' : 'border-border-strong')}>
                       {active ? <Check className="size-3" strokeWidth={3} /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
