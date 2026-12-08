@@ -9,6 +9,18 @@ son puras y están en `src/domain/` con sus tests.
 - Tipos: calentamiento, efectiva (trabajo), drop set, al fallo.
 - **Las series de calentamiento nunca cuentan** como series de trabajo ni suman volumen.
 
+### Sugerencias al registrar (`setSuggestion.ts`)
+
+Las series de un entreno nuevo empiezan vacías. Cada campo vacío muestra en gris una sugerencia:
+
+1. la serie anterior del mismo tipo en el entreno actual (si acabas de subir a 62,5 kg, manda eso);
+2. si no hay, la serie equivalente de la última vez (misma posición y tipo, o la última de ese tipo).
+
+Los calentamientos solo se sugieren a partir de calentamientos. La sugerencia solo se guarda si el
+usuario completa la serie sin escribir; escribir la sustituye. Antes se precargaban los valores y se
+propagaban al teclear, lo que copiaba cifras intermedias (el «6» de «60») a las series siguientes y
+no distinguía lo introducido de lo heredado.
+
 ## Volumen (`workoutMetrics.ts`)
 
 Volumen = Σ peso (kg) × repeticiones de las series de trabajo, **solo** en ejercicios de peso y

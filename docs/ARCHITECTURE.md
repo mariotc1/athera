@@ -136,8 +136,13 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
 - **Plan**: selector de día (`DayPicker`) + agenda del día (`DayAgenda`) en lugar de la semana en
   vertical. La agenda incluye los entrenos completados fuera del plan (`useWeekFreeWorkouts`), que
   también marcan el día en el inicio.
-- **Progreso**: cifra principal (volumen) con variación frente al periodo anterior y una gráfica
-  semanal con selector de medida (un eje, una lectura).
+- **Progreso**: tres vistas de la misma pestaña (`ProgressShell`): Resumen (`/progreso`), Cuerpo
+  (`/progreso/anatomia`) e Historial (`/historial`). El resumen muestra una cifra protagonista con su
+  variación frente al periodo anterior; volumen, sesiones, series y tiempo se eligen tocando su
+  casilla y la gráfica semanal cambia con ellos, así cada dato aparece una sola vez. En móvil el
+  detalle de un músculo se abre en una hoja y los filtros del historial también.
+- **Entreno activo**: las series nacen vacías y muestran en gris la sugerencia de
+  `suggestSetValues` (ver METHODOLOGY); completar una serie vacía la aplica.
 - **Coach**: titular de Atlas (`coachHeadline`), filtros por tema y recuperación en rejilla.
 - `HeroGlow` (halo superior) y las superficies `bg-surface/70` con borde son el lenguaje común de
   las pantallas principales.
