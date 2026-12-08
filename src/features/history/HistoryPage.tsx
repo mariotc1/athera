@@ -1,19 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarX2, History, Moon } from 'lucide-react';
+import { CalendarX2, History, Moon, SlidersHorizontal } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { buildDailyActivity } from '@/domain/activity';
 import { todayKey } from '@/domain/dates';
 import { MUSCULAR_GROUPS } from '@/domain/muscles';
 import type { DateKey, TrainingGroup } from '@/domain/types';
 import { t } from '@/i18n/es';
+import { cn } from '@/lib/cn';
 import { capitalize, formatDateKey } from '@/lib/format';
 import { historyService } from '@/services/historyService';
-import { Button, Card, EmptyState, Field, PageHeader, PageSkeleton, SectionTitle, Segmented, Select } from '@/ui';
+import { Button, EmptyState, Field, PageSkeleton, SectionTitle, Segmented, Select, Sheet } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { SessionStatusBadge } from '@/features/planner/components/SessionStatusBadge';
 import { MonthCalendar } from './components/MonthCalendar';
 import { WorkoutCard } from './components/WorkoutCard';
+import { ProgressShell } from '@/features/progress/components/ProgressShell';
 
 type TypeFilter = 'all' | 'strength' | 'cardio';
 type StatusFilter = 'completed' | 'abandoned' | 'all';
@@ -23,14 +25,17 @@ export default function HistoryPage() {
   const prefs = usePreferences();
   const today = todayKey();
   const [params] = useSearchParams();
-  const initialDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('fecha') ?? '') ? params.get('fecha')! : today;
+  // Sin fecha en la URL no se abre ningún día: la lista ya muestra lo último y el día se ve al tocarlo.
+  const linked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('fecha') ?? '') ? params.get('fecha')! : null;
+  const initialDate = linked ?? today;
   const [ym, setYm] = useState(() => ({ y: Number(initialDate.slice(0, 4)), m: Number(initialDate.slice(5, 7)) }));
-  const [selected, setSelected] = useState<DateKey | null>(initialDate);
+  const [selected, setSelected] = useState<DateKey | null>(linked);
   const [type, setType] = useState<TypeFilter>('all');
   const [group, setGroup] = useState<TrainingGroup | ''>('');
   const [exerciseId, setExerciseId] = useState('');
   const [status, setStatus] = useState<StatusFilter>('completed');
   const [limit, setLimit] = useState(30);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
   const summaries = useMemo(() => (data ? historyService.summarize(data) : []), [data]);
@@ -51,6 +56,7 @@ export default function HistoryPage() {
   });
 
   if (!data) return <PageSkeleton />;
+  const activeFilters = [group !== '', exerciseId !== '', status !== 'completed'].filter(Boolean).length;
   const unit = prefs?.weightUnit ?? 'kg';
   const daySummaries = selected ? summaries.filter((s) => s.workout.date === selected) : [];
   const daySessions = selected ? data.sessions.filter((s) => s.date === selected && s.status !== 'completed' && s.status !== 'in_progress') : [];
@@ -62,13 +68,12 @@ export default function HistoryPage() {
   }
 
   return (
-    <div>
-      <PageHeader back="/progreso" title="Historial" />
-      <div className="grid gap-5 px-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
+    <ProgressShell view="history">
+      <div className="grid gap-5 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
         <div className="space-y-5 lg:sticky lg:top-8">
-          <Card className="p-4">
-            <MonthCalendar year={ym.y} month={ym.m} onMonthChange={(y, m) => setYm({ y, m })} activity={activity} selected={selected} onSelect={setSelected} today={today} />
-          </Card>
+          <div className="rounded-[24px] border border-border bg-surface/70 p-4">
+            <MonthCalendar year={ym.y} month={ym.m} onMonthChange={(y, m) => setYm({ y, m })} activity={activity} selected={selected} onSelect={(d) => setSelected(d === selected ? null : d)} today={today} />
+          </div>
           {selected ? (
             <section aria-live="polite">
               <SectionTitle>{capitalize(formatDateKey(selected))}</SectionTitle>
@@ -96,46 +101,31 @@ export default function HistoryPage() {
         </div>
 
         <section className="space-y-4">
-          <SectionTitle>Actividad</SectionTitle>
-          <Segmented
-            options={[
-              { value: 'all', label: 'Todo' },
-              { value: 'strength', label: 'Fuerza' },
-              { value: 'cardio', label: 'Cardio' },
-            ]}
-            value={type}
-            onChange={setType}
-            size="sm"
-            ariaLabel="Tipo de actividad"
-          />
-          <div className="grid grid-cols-2 gap-2.5">
-            <Field label="Grupo" htmlFor="h-group">
-              <Select id="h-group" value={group} onChange={(e) => setGroup(e.target.value as TrainingGroup | '')}>
-                <option value="">Todos</option>
-                {MUSCULAR_GROUPS.map((g) => (
-                  <option key={g} value={g}>
-                    {t.groups[g]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Estado" htmlFor="h-status">
-              <Select id="h-status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-                <option value="completed">Completados</option>
-                <option value="abandoned">Abandonados</option>
-                <option value="all">Todos</option>
-              </Select>
-            </Field>
-            <Field label="Ejercicio" htmlFor="h-ex" className="col-span-2">
-              <Select id="h-ex" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
-                <option value="">Todos los ejercicios</option>
-                {exerciseOptions.map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+          <SectionTitle>Entrenamientos</SectionTitle>
+          <div className="flex gap-2">
+            <Segmented
+              options={[
+                { value: 'all', label: 'Todo' },
+                { value: 'strength', label: 'Fuerza' },
+                { value: 'cardio', label: 'Cardio' },
+              ]}
+              value={type}
+              onChange={setType}
+              size="sm"
+              ariaLabel="Tipo de actividad"
+            />
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              aria-label={activeFilters ? `Filtros (${activeFilters} activos)` : 'Filtros'}
+              className={cn(
+                'flex h-9 shrink-0 items-center gap-1.5 rounded-[13px] px-3 text-[0.75rem] font-semibold',
+                activeFilters ? 'bg-accent text-accent-text' : 'bg-surface-2 text-text-2',
+              )}
+            >
+              <SlidersHorizontal className="size-4" aria-hidden />
+              {activeFilters ? activeFilters : 'Filtros'}
+            </button>
           </div>
 
           {summaries.length === 0 ? (
@@ -161,6 +151,61 @@ export default function HistoryPage() {
           ) : null}
         </section>
       </div>
-    </div>
+
+      <Sheet
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        title="Filtrar historial"
+        footer={
+          <div className="flex gap-2">
+            {activeFilters ? (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setGroup('');
+                  setExerciseId('');
+                  setStatus('completed');
+                }}
+              >
+                Limpiar
+              </Button>
+            ) : null}
+            <Button block onClick={() => setFiltersOpen(false)}>
+              Ver {filtered.length} {filtered.length === 1 ? 'entreno' : 'entrenos'}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <Field label="Grupo muscular" htmlFor="h-group">
+            <Select id="h-group" value={group} onChange={(e) => setGroup(e.target.value as TrainingGroup | '')}>
+              <option value="">Todos</option>
+              {MUSCULAR_GROUPS.map((g) => (
+                <option key={g} value={g}>
+                  {t.groups[g]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Ejercicio" htmlFor="h-ex">
+            <Select id="h-ex" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
+              <option value="">Todos los ejercicios</option>
+              {exerciseOptions.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Estado" htmlFor="h-status">
+            <Select id="h-status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
+              <option value="completed">Completados</option>
+              <option value="abandoned">Abandonados</option>
+              <option value="all">Todos</option>
+            </Select>
+          </Field>
+        </div>
+      </Sheet>
+    </ProgressShell>
   );
 }
