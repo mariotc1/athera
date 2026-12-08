@@ -91,6 +91,31 @@ Racha = semanas consecutivas con al menos N días activos (N configurable). Los 
 rompen y la semana en curso no la rompe mientras no termine. Los logros se evalúan sobre eventos
 reales y, una vez conseguidos, no se retiran.
 
+## Anillos de la semana (`weekRings.ts`)
+
+Tres anillos lunes-domingo, solo con entrenos completados:
+
+- **Días**: días con algún entreno frente al objetivo semanal de días (el mismo de la racha).
+- **Series**: series de trabajo (sin calentamientos) frente a las planificadas en las sesiones activas
+  de la semana (las de cardio por tiempo no cuentan). Sin plan, la referencia es la media de las
+  4 semanas anteriores con actividad; sin historial no hay objetivo y el anillo queda vacío.
+- **Minutos**: duración registrada frente a la estimada de las sesiones de la semana; sin plan,
+  días objetivo × minutos por sesión del perfil. Nunca se inventa un objetivo.
+
+## Atlas en el inicio (`atlasBrief.ts`)
+
+Una sola frase, con prioridad fija: (1) si hoy hay sesión y algún ejercicio tiene historial, la
+mejor serie de trabajo de la última vez como referencia; (2) el aviso más relevante del coach;
+(3) reconocimiento del entreno de hoy con sus series reales; (4) contexto (próxima sesión). Cada
+mensaje enlaza a su origen y, cuando procede, muestra la evidencia.
+
+## Entrenos registrados a posteriori
+
+Un entreno de un día anterior se registra con `loggedAfter: true`: empieza a las 18:00 locales de
+ese día, la duración la indica el usuario y no se arranca el temporizador de descanso. Los récords
+se detectan frente a los entrenos anteriores a esa fecha; los entrenos posteriores ya guardados no
+se reevalúan (sí al recalcular récords desde el historial).
+
 ## Coach (`coach/rules.ts`)
 
 Reglas: recuperación frente a lo planificado hoy, energía baja repetida, trabajo intenso en días

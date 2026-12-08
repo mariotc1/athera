@@ -22,7 +22,7 @@ Abre `design/board.html` en cualquier navegador. Es autónomo y no necesita serv
 Incluye:
 
 - Portada y sistema de tokens.
-- 50 pantallas reales organizadas en 7 flujos: Primeros pasos, Día a día, Entrenar, Biblioteca, Progreso, Perfil y Asistente.
+- 55 pantallas reales organizadas en 7 flujos: Primeros pasos, Día a día, Entrenar, Biblioteca, Progreso, Perfil y Asistente.
 - Pasos de cada flujo, títulos y notas de uso.
 - Instrucciones de importación a Figma.
 
@@ -48,6 +48,7 @@ El plugin crea:
 ```bash
 npm run build && npx vite preview --port 4174   # en otra terminal
 node design/capture-onboarding.mjs              # recaptura «Primeros pasos» y actualiza screens.json
+node design/capture-home.mjs                    # recaptura el inicio y el registro a posteriori («Día a día»)
 node design/build-board.mjs                     # tablero HTML
 node design/build-figma-auto.mjs                # figma-plugin-auto/code.js con todas las pantallas embebidas
 ```
