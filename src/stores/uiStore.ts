@@ -27,11 +27,16 @@ interface UiState {
   dismissToast: (id: string) => void;
   requestConfirm: (req: Omit<ConfirmRequest, 'resolve'>) => Promise<boolean>;
   resolveConfirm: (ok: boolean) => void;
+  /** Destino elegido al terminar el onboarding; lo consume `OnboardingGate`. */
+  postOnboardingPath: string | null;
+  setPostOnboardingPath: (path: string | null) => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
   toasts: [],
   confirm: null,
+  postOnboardingPath: null,
+  setPostOnboardingPath: (path) => set({ postOnboardingPath: path }),
   pushToast: (toast) => {
     const id = createId();
     set((s) => ({ toasts: [...s.toasts.slice(-2), { ...toast, id }] }));

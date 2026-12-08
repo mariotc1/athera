@@ -16,7 +16,7 @@ export function BottomNav() {
           const active = isNavActive(item, pathname);
           const Icon = item.icon;
           return (
-            <li key={item.to} className="flex-1">
+            <li key={item.to} className="flex-1" data-tour={item.tourId}>
               <Link
                 to={item.to}
                 aria-current={active ? 'page' : undefined}

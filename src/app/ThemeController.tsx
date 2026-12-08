@@ -13,7 +13,7 @@ export function ThemeController() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolved;
-    const color = resolved === 'dark' ? '#080a09' : '#f7f7f4';
+    const color = resolved === 'dark' ? '#000000' : '#f7f7f4';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
     try {
       // Solo una conveniencia para evitar el parpadeo inicial; la preferencia real vive en IndexedDB.
