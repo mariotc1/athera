@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useId, type KeyboardEvent } from 'react';
 import type { MuscleId } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { BACK_MUSCLES, FRONT_MUSCLES, SILHOUETTE_HALF, VIEWBOX } from './assets/bodyMap';
@@ -19,6 +19,7 @@ export function BodyMap({
   label,
   className,
   interactive = true,
+  glow,
 }: {
   view: 'front' | 'back';
   fill: MuscleFill;
@@ -27,7 +28,10 @@ export function BodyMap({
   label?: string;
   className?: string;
   interactive?: boolean;
+  /** Músculos que brillan (estado destacado). */
+  glow?: (muscle: MuscleId) => boolean;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const muscles = view === 'front' ? FRONT_MUSCLES : BACK_MUSCLES;
   const onKey = (e: KeyboardEvent, m: MuscleId) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -37,7 +41,20 @@ export function BodyMap({
   };
   return (
     <svg viewBox={VIEWBOX} className={className} role={interactive ? 'group' : 'img'} aria-label={label ?? (view === 'front' ? 'Vista anterior' : 'Vista posterior')}>
-      <g fill="var(--body-base)" stroke="var(--body-stroke)" strokeWidth="1" pointerEvents="none">
+      <defs>
+        <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: 'var(--body-base)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--body-base)', stopOpacity: 0.55 }} />
+        </linearGradient>
+        <filter id={`glow-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g fill={`url(#skin-${uid})`} stroke="var(--body-stroke)" strokeWidth="1" pointerEvents="none">
         <path d={SILHOUETTE_HALF} />
         <path d={SILHOUETTE_HALF} transform={MIRROR} />
       </g>
@@ -59,10 +76,12 @@ export function BodyMap({
             aria-pressed={interactive ? isSel : undefined}
             onClick={interactive ? () => onSelect?.(muscle) : undefined}
             onKeyDown={interactive ? (e) => onKey(e, muscle) : undefined}
-            className={interactive ? 'cursor-pointer outline-none [&:focus-visible>path]:stroke-[var(--accent)] [&:hover>path]:brightness-95' : undefined}
+            className={interactive ? 'cursor-pointer outline-none [&:focus-visible_path]:stroke-[var(--accent)]' : undefined}
           >
-            <path {...common} />
-            <path {...common} transform={MIRROR} />
+            <g filter={glow?.(muscle) ? `url(#glow-${uid})` : undefined}>
+              <path {...common} />
+              <path {...common} transform={MIRROR} />
+            </g>
           </g>
         );
       })}

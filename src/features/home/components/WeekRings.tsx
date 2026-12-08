@@ -10,8 +10,8 @@ const META: Record<RingKey, { label: string; unit: string; color: string; source
   minutes: { label: 'Minutos', unit: 'min', color: 'var(--ring-minutes)', source: { plan: 'tu plan', profile: 'tu perfil' } },
 };
 
-const SIZE = 152;
-const STROKE = 14;
+const SIZE = 136;
+const STROKE = 13;
 const GAP = 4;
 
 function Track({ ring, index }: { ring: Ring; index: number }) {
@@ -50,7 +50,7 @@ export function WeekRings({ rings }: { rings: Ring[] }) {
           <Track key={ring.key} ring={ring} index={i} />
         ))}
       </svg>
-      <ul className="min-w-0 flex-1 space-y-3.5">
+      <ul className="min-w-0 flex-1 space-y-2.5">
         {rings.map((ring) => {
           const meta = META[ring.key];
           return (

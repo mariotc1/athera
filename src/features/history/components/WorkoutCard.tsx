@@ -15,7 +15,7 @@ export function WorkoutCard({ summary, unit }: { summary: WorkoutSummary; unit: 
     totals.cardioDistanceKm ? `${totals.cardioDistanceKm} km` : null,
   ].filter(Boolean);
   return (
-    <Link to={`/historial/${workout.id}`} className="flex items-center gap-3 rounded-[18px] border border-border bg-surface p-3.5 active:bg-surface-2">
+    <Link to={`/historial/${workout.id}`} className="flex items-center gap-3 rounded-[20px] border border-border bg-surface/70 p-3.5 active:bg-surface-2">
       <div className="flex w-11 shrink-0 flex-col items-center rounded-xl bg-surface-2 py-1.5">
         <span className="text-micro font-semibold text-text-3 uppercase">{formatDateKey(workout.date, 'MMM')}</span>
         <span className="tabular text-headline leading-tight font-bold text-text">{formatDateKey(workout.date, 'd')}</span>

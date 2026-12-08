@@ -3,6 +3,7 @@ import { exerciseRepository, recordRepository, scheduleRepository, workoutReposi
 import { dateKeyOfInstant, instantOnDate, todayKey } from '@/domain/dates';
 import { groupsFromSnapshots, inferSessionKind } from '@/domain/planning';
 import { detectRecords, recomputeAllRecords } from '@/domain/records';
+import { fillFromSuggestion, suggestSetValues } from '@/domain/setSuggestion';
 import { isWorkingSet } from '@/domain/workoutMetrics';
 import type {
   CardioMetrics,
@@ -69,14 +70,13 @@ async function previousPerformance(exerciseId: string, excludeWorkoutId?: string
   return null;
 }
 
-/** Series iniciales de un ejercicio: copian peso y repeticiones de la última vez (sin completar). */
-function initialSets(we: WorkoutExercise, count: number, prev: PreviousPerformance | null): ExerciseSet[] {
+/**
+ * Series iniciales de un ejercicio, vacías: los valores de la última vez se muestran como
+ * sugerencia (ver `suggestSetValues`) en lugar de guardarse como si ya se hubieran introducido.
+ */
+function initialSets(we: WorkoutExercise, count: number): ExerciseSet[] {
   if (we.snapshot.type === 'cardio') return [];
-  const prevWorking = prev?.sets.filter((s) => s.type !== 'warmup') ?? [];
-  return Array.from({ length: Math.max(1, count) }, (_, i) => {
-    const p = prevWorking[i] ?? prevWorking[prevWorking.length - 1];
-    return emptySet(we, i, p ? { weightKg: p.weightKg, reps: p.reps, durationSec: p.durationSec } : undefined);
-  });
+  return Array.from({ length: Math.max(1, count) }, (_, i) => emptySet(we, i));
 }
 
 async function buildExercise(workoutId: string, ex: Exercise, order: number, planned?: PlannedExercise): Promise<{ we: WorkoutExercise; sets: ExerciseSet[] }> {
@@ -94,8 +94,7 @@ async function buildExercise(workoutId: string, ex: Exercise, order: number, pla
     cardio: ex.type === 'cardio' ? { durationSec: planned?.durationMin ? planned.durationMin * 60 : undefined } : undefined,
     createdAt: nowIso(),
   };
-  const prev = await previousPerformance(ex.id, workoutId);
-  const sets = initialSets(we, planned?.sets ?? 3, prev);
+  const sets = initialSets(we, planned?.sets ?? 3);
   if (ex.type === 'duration' && planned?.durationMin) for (const s of sets) s.durationSec ??= Math.round(planned.durationMin * 60);
   return { we, sets };
 }
@@ -240,7 +239,7 @@ export const workoutService = {
     if (!we) throw new Error('Ejercicio no encontrado');
     const sets = await workoutRepository.listSetsOfWorkoutExercise(workoutExerciseId);
     const last = sets[sets.length - 1];
-    const set = emptySet(we, (last?.order ?? -1) + 1, last ? { weightKg: last.weightKg, reps: last.reps, durationSec: last.durationSec } : undefined);
+    const set = emptySet(we, (last?.order ?? -1) + 1);
     await workoutRepository.putSet(set);
     return set;
   },
@@ -249,26 +248,17 @@ export const workoutService = {
     return workoutRepository.updateSet(setId, changes);
   },
 
-  /**
-   * Actualiza una serie y rellena con el mismo valor las series POSTERIORES pendientes que aún no
-   * tienen ese dato. Así basta con escribir el peso una vez para todo el ejercicio.
-   */
-  async updateSetAndPropagate(setId: string, changes: Partial<Pick<ExerciseSet, 'weightKg' | 'reps' | 'durationSec'>>): Promise<void> {
-    await db.transaction('rw', db.exerciseSets, async () => {
-      const set = await workoutRepository.getSet(setId);
-      if (!set) return;
-      await workoutRepository.updateSet(setId, changes);
-      const later = (await workoutRepository.listSetsOfWorkoutExercise(set.workoutExerciseId)).filter((s) => s.order > set.order && !s.completed && s.type === set.type);
-      for (const s of later) {
-        const fill: Partial<ExerciseSet> = {};
-        for (const k of Object.keys(changes) as (keyof typeof changes)[]) if (s[k] === null && changes[k] !== null) fill[k] = changes[k];
-        if (Object.keys(fill).length) await workoutRepository.updateSet(s.id, fill);
-      }
-    });
-  },
-
+  /** Completa o reabre una serie. Al completarla, los campos vacíos toman el valor sugerido. */
   async setCompleted(setId: string, completed: boolean): Promise<void> {
-    await workoutRepository.updateSet(setId, { completed, completedAt: completed ? nowIso() : null });
+    const set = await workoutRepository.getSet(setId);
+    if (!set) return;
+    let fill = {};
+    if (completed) {
+      const siblings = await workoutRepository.listSetsOfWorkoutExercise(set.workoutExerciseId);
+      const prev = await previousPerformance(set.exerciseId, set.workoutId);
+      fill = fillFromSuggestion(set, suggestSetValues(set, siblings, prev?.sets));
+    }
+    await workoutRepository.updateSet(setId, { ...fill, completed, completedAt: completed ? nowIso() : null });
   },
 
   deleteSet(setId: string): Promise<void> {

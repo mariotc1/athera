@@ -60,9 +60,10 @@ export async function openPhone() {
       const pending = page.getByRole('button', { name: 'Completar serie', exact: true });
       if ((await pending.count()) === 0) break;
       const next = pending.first();
-      if (await next.isDisabled()) {
-        // Serie vacía: el botón cuelga directamente de su fila; escribe como lo haría el usuario.
-        const row = next.locator('xpath=..');
+      // El botón cuelga directamente de su fila. Las series vacías se escriben como lo haría el
+      // usuario (si no, se completarían con la sugerencia de la última vez).
+      const row = next.locator('xpath=..');
+      if ((await row.getByLabel('Peso (kg)', { exact: true }).inputValue()) === '') {
         await row.getByLabel('Peso (kg)', { exact: true }).click();
         await page.keyboard.type(String(weight));
         await row.getByLabel('Repeticiones', { exact: true }).click();

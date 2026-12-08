@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Copy, History, Info, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { suggestSetValues } from '@/domain/setSuggestion';
 import { describeSet } from '@/domain/workoutMetrics';
 import type { ExerciseSet, WeightUnit, WorkoutExercise } from '@/domain/types';
 import { t } from '@/i18n/es';
@@ -77,10 +78,8 @@ export function ExerciseBlock({
   };
 
   const prevSummary = prev?.sets.length ? prev.sets.map((s) => (s.type === 'warmup' ? `C ${describeSet(s, we.snapshot, fmt)}` : describeSet(s, we.snapshot, fmt))).join(' · ') : null;
-  const target =
-    we.plannedSets && !isCardio
-      ? `Objetivo: ${we.plannedSets} × ${we.plannedRepsMin && we.plannedRepsMax ? (we.plannedRepsMin === we.plannedRepsMax ? we.plannedRepsMin : `${we.plannedRepsMin}–${we.plannedRepsMax}`) : '—'}`
-      : null;
+  const repsRange = we.plannedRepsMin && we.plannedRepsMax ? (we.plannedRepsMin === we.plannedRepsMax ? String(we.plannedRepsMin) : `${we.plannedRepsMin}–${we.plannedRepsMax}`) : null;
+  const target = we.plannedSets && !isCardio ? `Objetivo: ${we.plannedSets} × ${repsRange ?? '—'}` : null;
 
   return (
     <section
@@ -167,12 +166,9 @@ export function ExerciseBlock({
                         index={n}
                         type={we.snapshot.type}
                         unit={unit}
-                        onChange={(changes) => {
-                          const { weightKg, reps, durationSec, ...rest } = changes;
-                          const values = Object.fromEntries(Object.entries({ weightKg, reps, durationSec }).filter(([, v]) => v !== undefined));
-                          if (Object.keys(values).length) void workoutService.updateSetAndPropagate(s.id, values);
-                          if (Object.keys(rest).length) void workoutService.updateSet(s.id, rest);
-                        }}
+                        suggestion={suggestSetValues(s, sets, prev?.sets)}
+                        repsHint={repsRange ?? undefined}
+                        onChange={(changes) => void workoutService.updateSet(s.id, changes)}
                         onToggle={() => void toggle(s)}
                         onOpenDetail={() => setDetailId(s.id)}
                       />

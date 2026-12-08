@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Pencil, StickyNote, Trash2 } from 'lucide-react';
+import { ChevronRight, Pencil, StickyNote, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { describeSet, estimatedOneRepMax, workoutTotals } from '@/domain/workoutMetrics';
+import { describeSet, workoutTotals } from '@/domain/workoutMetrics';
+import type { ExerciseSet } from '@/domain/types';
 import { groupsFromSnapshots } from '@/domain/planning';
 import { isPartial } from '@/domain/activity';
 import { completedExerciseIds } from '@/domain/workoutMetrics';
 import { t } from '@/i18n/es';
-import { capitalize, formatDateKey, formatDuration, formatInstant, formatInt, formatPace, formatVolume, formatWeight } from '@/lib/format';
+import { capitalize, formatDateKey, formatDuration, formatDurationShort, formatInstant, formatInt, formatPace, formatVolume, formatWeight } from '@/lib/format';
 import { workoutService } from '@/services/workoutService';
 import { confirmAction, toast } from '@/stores/uiStore';
-import { Badge, Button, Card, EmptyState, Field, IconButton, MetricCard, PageHeader, PageSkeleton, SectionTitle, Sheet, TextArea, TextInput } from '@/ui';
+import { Badge, Button, EmptyState, Field, HeroGlow, IconButton, PageHeader, PageSkeleton, SectionTitle, Sheet, TextArea, TextInput } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { useWorkoutBundle, useWorkoutRecords } from '@/features/workout/hooks/useWorkout';
@@ -54,120 +55,151 @@ export default function WorkoutDetailPage() {
     navigate('/historial', { replace: true });
   };
 
+  const stats = [
+    { label: 'Tiempo', value: workout.durationSec ? formatDurationShort(workout.durationSec) : '—' },
+    { label: 'Series', value: formatInt(totals.workingSets) },
+    { label: 'Reps', value: formatInt(totals.totalReps) },
+    { label: 'Volumen', value: totals.volumeKg ? formatVolume(totals.volumeKg, unit) : '—' },
+  ];
+  const feedback = [
+    workout.feedback?.energy ? `Energía ${workout.feedback.energy}/5` : null,
+    workout.feedback?.difficulty ? `Dificultad ${workout.feedback.difficulty}/10` : null,
+    workout.feedback?.feeling ? t.feelings[workout.feedback.feeling] : null,
+  ].filter((x): x is string => !!x);
+
   return (
-    <div>
-      <PageHeader
-        back
-        eyebrow={`${capitalize(formatDateKey(workout.date))} · ${formatInstant(workout.startedAt)}`}
-        title={workout.name}
-        actions={
-          <>
-            <IconButton
-              label="Editar nombre y notas"
-              onClick={() => {
-                setName(workout.name);
-                setNotes(workout.notes ?? '');
-                setEditing(true);
-              }}
-            >
-              <Pencil className="size-5" />
-            </IconButton>
-            <IconButton label="Eliminar entrenamiento" variant="danger" onClick={() => void remove()}>
-              <Trash2 className="size-5" />
-            </IconButton>
-          </>
-        }
-      />
-      <div className="space-y-5 px-4 lg:px-0">
-        <div className="flex flex-wrap gap-1.5">
-          <Badge tone={workout.status === 'completed' ? 'success' : 'danger'}>{t.workoutStatus[workout.status]}</Badge>
-          {partial ? <Badge tone="warning">Parcial · {totals.completedExercises}/{workout.plannedExercises} ejercicios</Badge> : null}
-          {groups.map((g) => (
-            <Badge key={g} tone="accent">
-              {t.groups[g]}
-            </Badge>
-          ))}
-        </div>
+    <div className="relative">
+      <HeroGlow height={320} />
+      <div className="relative">
+        <PageHeader
+          back
+          eyebrow={`${capitalize(formatDateKey(workout.date))} · ${formatInstant(workout.startedAt)}`}
+          title={workout.name}
+          subtitle={groups.length ? groups.map((g) => t.groups[g]).join(' · ') : undefined}
+          actions={
+            <>
+              <IconButton
+                label="Editar nombre y notas"
+                onClick={() => {
+                  setName(workout.name);
+                  setNotes(workout.notes ?? '');
+                  setEditing(true);
+                }}
+              >
+                <Pencil className="size-5" />
+              </IconButton>
+              <IconButton label="Eliminar entrenamiento" variant="danger" onClick={() => void remove()}>
+                <Trash2 className="size-5" />
+              </IconButton>
+            </>
+          }
+        />
+        <div className="space-y-5 px-5 lg:px-0">
+          {workout.status !== 'completed' || partial ? (
+            <div className="flex flex-wrap gap-1.5">
+              {workout.status !== 'completed' ? <Badge tone="danger">{t.workoutStatus[workout.status]}</Badge> : null}
+              {partial ? <Badge tone="warning">Parcial · {totals.completedExercises}/{workout.plannedExercises} ejercicios</Badge> : null}
+            </div>
+          ) : null}
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <MetricCard label="Duración" value={workout.durationSec ? formatDuration(workout.durationSec) : '—'} />
-          <MetricCard label="Series de trabajo" value={totals.workingSets} />
-          <MetricCard label="Repeticiones" value={formatInt(totals.totalReps)} />
-          <MetricCard label="Volumen" value={totals.volumeKg ? formatVolume(totals.volumeKg, unit) : '—'} />
-        </div>
+          <dl className="grid grid-cols-4 divide-x divide-border rounded-[24px] border border-border bg-surface/70 py-4">
+            {stats.map((m) => (
+              <div key={m.label} className="min-w-0 px-2 text-center">
+                <dt className="text-micro font-semibold tracking-[0.08em] text-text-3 uppercase">{m.label}</dt>
+                <dd className="mt-1 truncate text-[1.0625rem] leading-none font-bold tracking-[-0.02em] text-text tabular">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
 
-        {workout.feedback || workout.notes ? (
-          <Card className="space-y-2 p-4 text-caption">
-            {workout.feedback?.energy ? <p className="text-text-2">Energía: <span className="font-semibold text-text">{workout.feedback.energy}/5</span></p> : null}
-            {workout.feedback?.difficulty ? <p className="text-text-2">Dificultad percibida: <span className="font-semibold text-text">{workout.feedback.difficulty}/10</span></p> : null}
-            {workout.feedback?.feeling ? <p className="text-text-2">Sensación: <span className="font-semibold text-text">{t.feelings[workout.feedback.feeling]}</span></p> : null}
-            {workout.notes ? (
-              <p className="flex gap-2 text-text">
-                <StickyNote className="mt-0.5 size-3.5 shrink-0 text-text-3" aria-hidden /> {workout.notes}
-              </p>
-            ) : null}
-          </Card>
-        ) : null}
-
-        {records && records.length ? (
-          <section>
-            <SectionTitle>Récords conseguidos</SectionTitle>
-            <Card className="p-4">
-              <RecordList records={records} unit={unit} />
-            </Card>
-          </section>
-        ) : null}
-
-        <section>
-          <SectionTitle>Ejercicios</SectionTitle>
-          <div className="space-y-2.5">
-            {exercises.map((we) => {
-              const weSets = sets.filter((s) => s.workoutExerciseId === we.id);
-              let n = 0;
-              return (
-                <Card key={we.id} className="p-4">
-                  <Link to={`/progreso/ejercicio/${we.exerciseId}`} className="flex items-center gap-3">
-                    <ExerciseVisual exercise={we.snapshot} size="sm" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-text">{we.snapshot.nameEs}</span>
-                      <span className="block truncate text-caption text-text-2">{we.snapshot.primaryMuscles.map((m) => t.muscles[m]).join(', ') || t.categories[we.snapshot.category]}</span>
+          {feedback.length || workout.notes ? (
+            <div className="space-y-2">
+              {feedback.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {feedback.map((f) => (
+                    <span key={f} className="inline-flex h-8 items-center rounded-full border border-border bg-surface/70 px-3 text-caption font-semibold text-text">
+                      {f}
                     </span>
-                  </Link>
-                  {we.snapshot.type === 'cardio' ? (
-                    <p className="tabular mt-3 text-caption text-text">
-                      {[
-                        we.cardio?.durationSec ? formatDuration(we.cardio.durationSec) : null,
-                        we.cardio?.distanceKm ? `${we.cardio.distanceKm} km` : null,
-                        we.cardio?.durationSec && we.cardio.distanceKm ? formatPace(we.cardio.durationSec, we.cardio.distanceKm) : null,
-                        we.cardio?.inclinePct ? `${we.cardio.inclinePct} % incl.` : null,
-                        we.cardio?.avgHeartRate ? `${we.cardio.avgHeartRate} ppm` : null,
-                        we.cardio?.calories ? `${we.cardio.calories} kcal` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  ) : (
-                    <ol className="mt-3 space-y-1">
-                      {weSets.map((s) => {
-                        const label = s.type === 'warmup' ? 'C' : `${++n}${t.setTypesShort[s.type]}`;
-                        const e1rm = we.snapshot.type === 'weight_reps' && s.type !== 'warmup' ? estimatedOneRepMax(s.weightKg, s.reps) : null;
-                        return (
-                          <li key={s.id} className="tabular flex items-center gap-3 rounded-lg px-2 py-1.5 text-caption odd:bg-surface-2/60">
-                            <span className={`w-6 font-bold ${s.type === 'warmup' ? 'text-warning' : 'text-text-3'}`}>{label}</span>
-                            <span className="flex-1 font-semibold text-text">{describeSet(s, we.snapshot, fmt)}</span>
-                            {s.rir !== null ? <span className="text-text-2">RIR {s.rir === 5 ? '5+' : s.rir}</span> : null}
-                            {e1rm ? <span className="text-text-3" title="1RM estimado, no medido">e1RM {fmt(e1rm)}</span> : null}
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
-                  {we.notes ? <p className="mt-2 text-caption text-text-2">{we.notes}</p> : null}
-                </Card>
-              );
-            })}
-          </div>
-        </section>
+                  ))}
+                </div>
+              ) : null}
+              {workout.notes ? (
+                <p className="flex gap-2 px-1 text-caption text-text-2">
+                  <StickyNote className="mt-0.5 size-3.5 shrink-0 text-text-3" aria-hidden /> {workout.notes}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {records && records.length ? (
+            <section>
+              <SectionTitle>Récords conseguidos</SectionTitle>
+              <div className="rounded-[24px] border border-accent/25 bg-surface/70 p-4">
+                <RecordList records={records} unit={unit} />
+              </div>
+            </section>
+          ) : null}
+
+          <section>
+            <SectionTitle>Ejercicios</SectionTitle>
+            <div className="space-y-2.5">
+              {exercises.map((we) => {
+                const weSets = sets.filter((s) => s.workoutExerciseId === we.id);
+                const best = bestSet(weSets.filter((s) => s.type !== 'warmup'));
+                let n = 0;
+                return (
+                  <div key={we.id} className="rounded-[24px] border border-border bg-surface/70 p-4">
+                    <Link to={`/progreso/ejercicio/${we.exerciseId}`} className="flex items-center gap-3">
+                      <ExerciseVisual exercise={we.snapshot} size="sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-text">{we.snapshot.nameEs}</span>
+                        <span className="block truncate text-caption text-text-2">{we.snapshot.primaryMuscles.map((m) => t.muscles[m]).join(', ') || t.categories[we.snapshot.category]}</span>
+                      </span>
+                      {best && we.snapshot.type !== 'cardio' ? (
+                        <span className="shrink-0 text-right">
+                          <span className="block font-bold text-text tabular">{describeSet(best, we.snapshot, fmt)}</span>
+                          <span className="block text-micro text-text-3">mejor serie</span>
+                        </span>
+                      ) : null}
+                      <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />
+                    </Link>
+                    {we.snapshot.type === 'cardio' ? (
+                      <p className="mt-3 text-caption text-text tabular">
+                        {[
+                          we.cardio?.durationSec ? formatDuration(we.cardio.durationSec) : null,
+                          we.cardio?.distanceKm ? `${we.cardio.distanceKm} km` : null,
+                          we.cardio?.durationSec && we.cardio.distanceKm ? formatPace(we.cardio.durationSec, we.cardio.distanceKm) : null,
+                          we.cardio?.inclinePct ? `${we.cardio.inclinePct} % incl.` : null,
+                          we.cardio?.avgHeartRate ? `${we.cardio.avgHeartRate} ppm` : null,
+                          we.cardio?.calories ? `${we.cardio.calories} kcal` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    ) : (
+                      <ol className="mt-3 flex flex-wrap gap-1.5">
+                        {weSets.map((s) => {
+                          const label = s.type === 'warmup' ? 'C' : `${++n}${t.setTypesShort[s.type]}`;
+                          return (
+                            <li
+                              key={s.id}
+                              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-2.5 text-caption tabular"
+                              aria-label={`Serie ${label}: ${describeSet(s, we.snapshot, fmt)}${s.rir !== null ? `, RIR ${s.rir}` : ''}`}
+                            >
+                              <span className={s.type === 'warmup' ? 'font-bold text-warning' : 'font-bold text-text-3'}>{label}</span>
+                              <span className="font-semibold text-text">{describeSet(s, we.snapshot, fmt)}</span>
+                              {s.rir !== null ? <span className="text-text-3">RIR {s.rir === 5 ? '5+' : s.rir}</span> : null}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    )}
+                    {we.notes ? <p className="mt-2 text-caption text-text-2">{we.notes}</p> : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
       </div>
 
       <Sheet
@@ -199,4 +231,9 @@ export default function WorkoutDetailPage() {
       </Sheet>
     </div>
   );
+}
+
+/** Serie más pesada (y, a igual peso, con más repeticiones). */
+function bestSet(sets: ExerciseSet[]): ExerciseSet | null {
+  return sets.reduce<ExerciseSet | null>((a, s) => (!a || (s.weightKg ?? 0) > (a.weightKg ?? 0) || ((s.weightKg ?? 0) === (a.weightKg ?? 0) && (s.reps ?? 0) > (a.reps ?? 0)) ? s : a), null);
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { atlasBrief, coachHeadline, lastBestSet, type AtlasBriefInput } from '../atlasBrief';
+import { bodyStatus } from '../bodyStatus';
 import type { Insight } from '../coach/types';
 import type { ScheduledSession } from '../types';
 import { set, workout, workoutExercise } from '@/test/factories';
@@ -49,6 +50,15 @@ describe('atlasBrief', () => {
     const b = atlasBrief(input({ data: history(), todaySessions: [session()], insights: [insight('warning', 'Aviso')] }));
     expect(b.text).toContain('Press de banca: 65 kg × 6');
     expect(b.to).toBe('/plan/sesion/ses');
+  });
+
+  it('avisa antes de nada si hoy toca un músculo entrenado hace muy poco', () => {
+    const body = bodyStatus([{ muscle: 'chest', hoursSince: 18, windowHours: 60, state: 'recent', lastSessionSets: 8 }], new Date('2026-11-25T10:00:00'));
+    const b = atlasBrief(input({ data: history(), todaySessions: [session({ groups: ['chest'] })], body, muscleName: (m) => (m === 'chest' ? 'Pectoral' : m) }));
+    expect(b.text).toBe('Hoy toca Empuje, pero pectoral aún se recupera (faltan unas 42 h). Valora bajar las series o moverla.');
+    expect(b.to).toBe('/progreso');
+    // Sin solape con músculos recientes, vuelve a la referencia a superar.
+    expect(atlasBrief(input({ data: history(), todaySessions: [session({ groups: ['quads'] })], body, muscleName: String })).text).toMatch(/^Tu referencia/);
   });
 
   it('sin referencia prioriza los avisos del coach', () => {

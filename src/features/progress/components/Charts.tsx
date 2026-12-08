@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
 
 const axisTick = { fill: 'var(--text-3)', fontSize: 11 };
@@ -98,24 +97,5 @@ export function SingleLineChart({
         </LineChart>
       </ResponsiveContainer>
     </div>
-  );
-}
-
-/** Barras horizontales simples (HTML) para comparar magnitudes entre categorías. */
-export function HorizontalBars({ rows, format, emptyLabel }: { rows: { key: string; label: ReactNode; value: number; hint?: string }[]; format: (v: number) => string; emptyLabel?: string }) {
-  const max = Math.max(1, ...rows.map((r) => r.value));
-  if (rows.every((r) => r.value === 0)) return <p className="text-caption text-text-3">{emptyLabel ?? 'Sin datos en este periodo.'}</p>;
-  return (
-    <ul className="space-y-2.5">
-      {rows.map((r) => (
-        <li key={r.key} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-caption" title={r.hint}>
-          <span className="truncate font-medium text-text">{r.label}</span>
-          <span className="h-2 overflow-hidden rounded-full bg-surface-2">
-            <span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${(r.value / max) * 100}%` }} />
-          </span>
-          <span className="tabular text-right font-semibold text-text-2">{format(r.value)}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

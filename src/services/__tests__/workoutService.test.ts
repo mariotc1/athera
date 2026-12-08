@@ -59,13 +59,16 @@ describe('entrenamiento activo', () => {
     expect(sets[0]).toMatchObject({ weightKg: 100, reps: 5, rir: 2, completed: true });
   });
 
-  it('propaga peso y reps a las series siguientes vacías sin pisar datos', async () => {
+  it('al completar una serie vacía aplica la sugerencia sin pisar lo escrito', async () => {
     const w = await workoutService.startFree('Libre', await lib('back-squat'));
     const [a, b, c] = await workoutRepository.listSets(w.id);
+    await workoutService.updateSet(a!.id, { weightKg: 100, reps: 5 });
+    await workoutService.setCompleted(a!.id, true);
     await workoutService.updateSet(c!.id, { reps: 3 });
-    await workoutService.updateSetAndPropagate(a!.id, { weightKg: 100, reps: 5 });
+    await workoutService.setCompleted(b!.id, true);
+    await workoutService.setCompleted(c!.id, true);
     const after = await workoutRepository.listSets(w.id);
-    expect(after.find((s) => s.id === b!.id)).toMatchObject({ weightKg: 100, reps: 5 });
+    expect(after.find((s) => s.id === b!.id)).toMatchObject({ weightKg: 100, reps: 5, completed: true });
     expect(after.find((s) => s.id === c!.id)).toMatchObject({ weightKg: 100, reps: 3 });
   });
 
@@ -93,12 +96,14 @@ describe('entrenamiento activo', () => {
     const second = await workoutService.startFree('Día 2', await lib('bench-press-barbell', 'cable-fly'));
     const sets = await workoutRepository.listSets(second.id);
     const [we] = await workoutRepository.listExercises(second.id);
-    // Se precargan los valores de la última vez sin completar.
-    expect(sets.filter((s) => s.workoutExerciseId === we!.id).every((s) => s.weightKg === 60 && s.reps === 8 && !s.completed)).toBe(true);
+    // Las series empiezan vacías: lo de la última vez es solo una sugerencia.
+    expect(sets.filter((s) => s.workoutExerciseId === we!.id).every((s) => s.weightKg === null && s.reps === null && !s.completed)).toBe(true);
     const benchSets = sets.filter((s) => s.workoutExerciseId === we!.id);
     await workoutService.updateSet(benchSets[0]!.id, { weightKg: 65, reps: 6 });
     await workoutService.setCompleted(benchSets[0]!.id, true);
     await workoutService.setCompleted(benchSets[1]!.id, true);
+    // Completar sin escribir toma la serie anterior de hoy (65 × 6), no la de la última vez.
+    expect(await workoutRepository.getSet(benchSets[1]!.id)).toMatchObject({ weightKg: 65, reps: 6 });
 
     const { records } = await workoutService.finish(second.id);
     expect(records.map((r) => r.type)).toContain('max_weight');

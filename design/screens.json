@@ -182,6 +182,20 @@
     }
   },
   {
+    "id": "active-sets",
+    "title": "Entreno · Sugerencias",
+    "flow": "Entrenar",
+    "description": "Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-start-sheet",
     "title": "Empezar a entrenar",
     "flow": "Entrenar",
@@ -505,9 +519,9 @@
   },
   {
     "id": "coach-recovery",
-    "title": "Coach · Recuperación",
+    "title": "Coach · Tu cuerpo hoy",
     "flow": "Progreso",
-    "description": "Recuperación estimada en rejilla compacta, con su metodología a un toque.",
+    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -519,9 +533,51 @@
   },
   {
     "id": "progress-empty",
-    "title": "Progreso · Sin datos",
+    "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
-    "description": "Atlas explica qué aparecerá aquí y lleva a la acción: nada de cifras inventadas.",
+    "description": "La figura ya se puede girar y tocar; Atlas explica qué aparecerá al registrar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-body",
+    "title": "Progreso · Cuerpo",
+    "flow": "Progreso",
+    "description": "Figura girable con el dedo: rojo recién entrenado, ámbar recuperando, volt listo. Debajo, cuánto le falta a cada músculo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-body-back",
+    "title": "Progreso · Cuerpo de espaldas",
+    "flow": "Progreso",
+    "description": "Misma figura girada: la cara posterior con su estado.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-body-detail",
+    "title": "Progreso · Detalle de músculo",
+    "flow": "Progreso",
+    "description": "En lenguaje claro: hace cuánto lo entrenaste, cuánto suele necesitar y cuándo estará listo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -533,9 +589,9 @@
   },
   {
     "id": "progress",
-    "title": "Progreso",
+    "title": "Progreso · Ejercicios",
     "flow": "Progreso",
-    "description": "El volumen del periodo como cifra principal, su variación real frente al periodo anterior y la evolución semanal.",
+    "description": "Tus ejercicios por grupo muscular con tu mejor peso real, la última vez y si subes o bajas.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -546,10 +602,10 @@
     }
   },
   {
-    "id": "progress-detail",
-    "title": "Progreso · Grupos y actividad",
+    "id": "history",
+    "title": "Progreso · Historial",
     "flow": "Progreso",
-    "description": "Series efectivas por grupo (con su metodología) y calendario de actividad.",
+    "description": "El mes del calendario manda: resumen del mes y sus entrenos; filtros en una hoja.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -557,41 +613,13 @@
     "full": {
       "width": 786,
       "height": 1704
-    }
-  },
-  {
-    "id": "progress-exercises",
-    "title": "Progreso · Ejercicios y récords",
-    "flow": "Progreso",
-    "description": "Cada ejercicio con su última mejor serie y los récords recientes.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "progress-anatomy",
-    "title": "Anatomía",
-    "flow": "Progreso",
-    "description": "Series efectivas por músculo sobre una figura interactiva.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2696
     }
   },
   {
     "id": "history-detail",
-    "title": "Detalle de entrenamiento",
+    "title": "Historial · Detalle",
     "flow": "Progreso",
-    "description": "Resumen real de series, volumen, energía y notas.",
+    "description": "Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -613,20 +641,6 @@
     "full": {
       "width": 786,
       "height": 1704
-    }
-  },
-  {
-    "id": "history",
-    "title": "Historial",
-    "flow": "Progreso",
-    "description": "Calendario, filtros y entrenamientos completados.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2202
     }
   },
   {
@@ -844,20 +858,6 @@
     "title": "Añadir ejercicios",
     "flow": "Entrenar",
     "description": "Selector con búsqueda y selección múltiple; acciones siempre visibles.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "active-sets",
-    "title": "Entrenamiento en curso",
-    "flow": "Entrenar",
-    "description": "Serie completada, progreso del entreno y descanso activo.",
     "viewport": {
       "width": 786,
       "height": 1704
