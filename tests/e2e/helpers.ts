@@ -38,8 +38,9 @@ export async function completeOnboarding(page: Page, path: 'manual' | 'demo' | '
 
 /** Crea una sesión puntual para hoy con los ejercicios indicados (búsqueda por nombre). */
 export async function createSessionToday(page: Page, name: string, exercises: string[]) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Crear sesión para hoy' }).click();
+  // Fecha local del navegador (la app guarda los días como yyyy-MM-dd locales).
+  const today = await page.evaluate(() => new Date().toLocaleDateString('sv-SE'));
+  await page.goto(`/plan/editor?date=${today}`);
   await page.getByLabel('Nombre').fill(name);
   await page.getByRole('button', { name: 'Añadir ejercicios' }).click();
   for (const ex of exercises) {

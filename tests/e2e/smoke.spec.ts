@@ -4,7 +4,7 @@ import { onboard } from './helpers';
 test('navegación principal y tema oscuro', async ({ page }) => {
   await onboard(page, 'demo');
   for (const [label, heading] of [
-    ['Inicio', /Buen|Buenas/],
+    ['Inicio', /Hola|Buen/],
     ['Plan', 'Plan'],
     ['Progreso', 'Progreso'],
     ['Coach', 'Coach'],
