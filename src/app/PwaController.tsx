@@ -20,7 +20,7 @@ export function PwaController() {
       {!online ? (
         <div
           role="status"
-          className="fixed top-[max(0.5rem,env(safe-area-inset-top))] left-1/2 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-text-2 shadow-card"
+          className="fixed top-[calc(env(safe-area-inset-top)+0.5rem)] left-1/2 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-text-2 shadow-card"
         >
           <WifiOff className="size-3.5" aria-hidden />
           Sin conexión · tus datos siguen disponibles

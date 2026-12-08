@@ -50,7 +50,7 @@ export default function WorkoutSummaryPage() {
   const partial = workout.plannedExercises !== undefined && totals.completedExercises < workout.plannedExercises;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="text-center">
         <motion.div
           initial={{ scale: 0.6 }}

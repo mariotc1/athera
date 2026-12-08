@@ -28,7 +28,7 @@ export function PageHeader({
     else navigate('/');
   };
   return (
-    <header className={cn('px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 lg:px-0 lg:pt-8', className)}>
+    <header className={cn('px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 lg:px-0 lg:pt-8', className)}>
       {back ? (
         <div className="-ml-2 mb-1 flex items-center justify-between">
           <IconButton label="Volver" onClick={goBack}>

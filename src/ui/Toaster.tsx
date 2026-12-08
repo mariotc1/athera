@@ -8,7 +8,7 @@ export function Toaster() {
   const dismiss = useUiStore((s) => s.dismissToast);
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex flex-col items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex flex-col items-center gap-2 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]"
       aria-live="polite"
       role="status"
     >

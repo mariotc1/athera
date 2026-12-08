@@ -5,7 +5,7 @@ import { Button, EmptyState } from '@/ui';
 export function NotFoundPage() {
   const navigate = useNavigate();
   return (
-    <div className="pt-[max(3rem,env(safe-area-inset-top))]">
+    <div className="pt-[calc(env(safe-area-inset-top)+3rem)]">
       <EmptyState
         icon={<Compass className="size-6" />}
         title="Esta pantalla no existe"

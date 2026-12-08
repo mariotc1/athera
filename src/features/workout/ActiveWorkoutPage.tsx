@@ -53,7 +53,7 @@ export default function ActiveWorkoutPage() {
 
   if (bundle === undefined || (bundle === null && starting)) {
     return (
-      <div className="mx-auto max-w-2xl space-y-3 px-4 pt-[max(1rem,env(safe-area-inset-top))]" aria-busy="true">
+      <div className="mx-auto max-w-2xl space-y-3 px-4 pt-[calc(env(safe-area-inset-top)+1rem)]" aria-busy="true">
         <Skeleton className="h-14" />
         <Skeleton className="h-48 rounded-[24px]" />
         <Skeleton className="h-20 rounded-[24px]" />
