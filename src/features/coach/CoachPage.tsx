@@ -1,164 +1,190 @@
-import { useMemo } from 'react';
-import { BrainCircuit, ShieldCheck } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Activity, CalendarCheck, Scale, ShieldCheck, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { groupStats, inRange, muscleStats } from '@/domain/analytics';
+import { coachHeadline } from '@/domain/atlasBrief';
 import { recoveryEstimates } from '@/domain/coach/recoveryEstimates';
 import type { InsightCategory } from '@/domain/coach';
-import { todayKey, weekStartOf } from '@/domain/dates';
+import { todayKey } from '@/domain/dates';
 import { t } from '@/i18n/es';
-import { formatDecimal } from '@/lib/format';
 import { cn } from '@/lib/cn';
-import { Badge, Button, Card, CardHeader, EmptyState, InfoTip, PageHeader, PageSkeleton, ProgressRing, SectionTitle } from '@/ui';
+import { Button, HeroGlow, InfoTip, PageHeader, PageSkeleton, SectionTitle } from '@/ui';
+import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
-import { HorizontalBars } from '@/features/progress/components/Charts';
-import { useCoachInsights, useStreak, useTrainingData } from './hooks/useCoach';
+import { useCoachInsights, useTrainingData } from './hooks/useCoach';
 import { InsightCard } from './InsightCard';
 
-const SECTIONS: { key: InsightCategory; title: string }[] = [
-  { key: 'recovery', title: 'Recuperación' },
-  { key: 'progression', title: 'Progresión' },
-  { key: 'balance', title: 'Equilibrio' },
-  { key: 'frequency', title: 'Frecuencia' },
-  { key: 'consistency', title: 'Constancia' },
+type Filter = 'all' | 'warning' | InsightCategory;
+
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'all', label: 'Todo' },
+  { key: 'warning', label: 'Avisos' },
+  { key: 'progression', label: 'Progresión' },
+  { key: 'recovery', label: 'Recuperación' },
+  { key: 'balance', label: 'Equilibrio' },
+  { key: 'frequency', label: 'Frecuencia' },
+  { key: 'consistency', label: 'Constancia' },
 ];
 
-const STATE_LABEL = {
-  recent: { label: 'Estímulo reciente', tone: 'warning' as const },
-  recovering: { label: 'Intervalo corto', tone: 'neutral' as const },
-  likely_ready: { label: 'Intervalo amplio', tone: 'success' as const },
-  no_data: { label: 'Sin datos', tone: 'neutral' as const },
-};
+const STATE = {
+  recent: { label: 'Reciente', bar: 'bg-warning', text: 'text-warning' },
+  recovering: { label: 'Intervalo corto', bar: 'bg-accent', text: 'text-text-2' },
+  likely_ready: { label: 'Intervalo amplio', bar: 'bg-success', text: 'text-success' },
+  no_data: { label: 'Sin datos', bar: 'bg-surface-3', text: 'text-text-3' },
+} as const;
+
+const RECOVERY_PREVIEW = 6;
+
+/** Lo que analizará el coach, para quien aún no tiene datos. */
+const TOPICS = [
+  { icon: TrendingUp, title: 'Progresión', body: 'Si subes peso o repeticiones en lo comparable.' },
+  { icon: Activity, title: 'Recuperación', body: 'Cuánto descansa cada músculo entre sesiones.' },
+  { icon: Scale, title: 'Equilibrio', body: 'Grupos olvidados o con exceso de volumen.' },
+  { icon: CalendarCheck, title: 'Constancia', body: 'Tu frecuencia frente a tu objetivo semanal.' },
+];
 
 export default function CoachPage() {
   const insights = useCoachInsights();
   const data = useTrainingData();
   const prefs = usePreferences();
-  const streak = useStreak();
   const navigate = useNavigate();
   const today = todayKey();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [allRecovery, setAllRecovery] = useState(false);
 
-  const week = useMemo(() => {
+  const recovery = useMemo(() => {
     if (!data || !prefs) return undefined;
     const effort = { rirThreshold: prefs.effectiveRirThreshold, countUnknown: prefs.countUnknownEffortAsEffective, secondaryWeight: prefs.secondaryMuscleWeight };
-    const scoped = inRange(data, { from: weekStartOf(today), to: today });
-    return {
-      groups: groupStats(muscleStats(scoped, effort)).filter((g) => g.workingSets > 0).sort((a, b) => b.effectiveSets - a.effectiveSets),
-      sessions: scoped.workouts.length,
-      planned: data.sessions.filter((s) => s.weekStart === weekStartOf(today) && ['planned', 'in_progress', 'completed'].includes(s.status)).length,
-      recovery: recoveryEstimates(data, effort, prefs.recoveryMultiplier, today, new Date()),
-    };
+    return recoveryEstimates(data, effort, prefs.recoveryMultiplier, today, new Date());
   }, [data, prefs, today]);
 
-  if (!insights || !week || !prefs || !streak) return <PageSkeleton />;
-  const hasData = data!.workouts.some((w) => w.status === 'completed');
-  const warnings = insights.filter((i) => i.severity === 'warning');
+  if (!insights || !recovery || !data) return <PageSkeleton />;
+  const hasData = data.workouts.some((w) => w.status === 'completed');
+  const headline = coachHeadline(insights, hasData);
+  const counts = (f: Filter) => (f === 'all' ? insights.length : f === 'warning' ? insights.filter((i) => i.severity === 'warning').length : insights.filter((i) => i.category === f).length);
+  const visible = insights.filter((i) => (filter === 'all' ? true : filter === 'warning' ? i.severity === 'warning' : i.category === filter));
+  const shownRecovery = allRecovery ? recovery : recovery.slice(0, RECOVERY_PREVIEW);
 
   return (
-    <div>
-      <PageHeader
-        title="Coach"
-        subtitle="Análisis de tus datos, calculado en tu dispositivo."
-        actions={
-          <InfoTip title="Cómo funciona el coach">
-            <p>El coach aplica reglas explícitas sobre tus entrenamientos guardados: frecuencia, volumen, proximidad al fallo, energía registrada, récords y sesiones saltadas.</p>
-            <p>No usa servicios externos ni inteligencia artificial, y cada observación muestra los datos en los que se basa.</p>
-            <p>Las estimaciones de recuperación son orientativas: ATHÉRA no puede saber si un músculo está fisiológicamente recuperado.</p>
-          </InfoTip>
-        }
-      />
-      <div className="space-y-6 px-4 lg:px-0">
-        {!hasData ? (
-          <Card>
-            <EmptyState
-              icon={<BrainCircuit className="size-6" />}
-              title="El coach necesita tus entrenamientos"
-              description="Cuando registres algunas sesiones verás aquí observaciones sobre frecuencia, recuperación, progresión y equilibrio, siempre con la evidencia que las respalda."
-              actions={<Button onClick={() => navigate('/plan')}>Ir a mi plan</Button>}
-            />
-          </Card>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-            <div className="space-y-6">
-              {warnings.length ? (
-                <section>
-                  <SectionTitle>Avisos importantes</SectionTitle>
-                  <div className="space-y-2.5">
-                    {warnings.map((i) => (
-                      <InsightCard key={i.id} insight={i} />
+    <div className="relative">
+      <HeroGlow height={400} />
+      <div className="relative">
+        <PageHeader
+          title="Coach"
+          actions={
+            <InfoTip title="Cómo funciona el coach">
+              <p>{MASCOT_NAME} aplica reglas explícitas sobre tus entrenamientos guardados: frecuencia, volumen, proximidad al fallo, energía registrada, récords y sesiones saltadas.</p>
+              <p>No usa servicios externos ni inteligencia artificial, y cada observación muestra los datos en los que se basa.</p>
+              <p>Las estimaciones de recuperación son orientativas: ATHÉRA no puede saber si un músculo está fisiológicamente recuperado.</p>
+            </InfoTip>
+          }
+        />
+        <div className="space-y-6 px-5 lg:px-0">
+          <section aria-label={`Resumen de ${MASCOT_NAME}`} className="flex items-center gap-4">
+            <Mascot mood={headline.mood} className="size-20" />
+            <div className="min-w-0">
+              <p className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{MASCOT_NAME} · analizado en tu móvil</p>
+              <h2 className="mt-1 text-[1.5rem] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-text">{headline.title}</h2>
+              <p className="mt-1 text-caption text-text-2">{headline.body}</p>
+            </div>
+          </section>
+
+          {!hasData ? (
+            <>
+              <ul className="grid grid-cols-2 gap-3">
+                {TOPICS.map((topic) => (
+                  <li key={topic.title} className="rounded-[24px] border border-border bg-surface/70 p-4">
+                    <topic.icon className="size-5 text-accent" aria-hidden />
+                    <p className="mt-3 font-semibold text-text">{topic.title}</p>
+                    <p className="mt-0.5 text-caption text-text-2">{topic.body}</p>
+                  </li>
+                ))}
+              </ul>
+              <Button size="lg" block onClick={() => navigate('/plan')}>
+                Ir a mi plan
+              </Button>
+            </>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+              <div className="space-y-4">
+                {insights.length ? (
+                  <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="tablist" aria-label="Filtrar observaciones">
+                    {FILTERS.filter((f) => f.key === 'all' || counts(f.key) > 0).map((f) => (
+                      <button
+                        key={f.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={filter === f.key}
+                        onClick={() => setFilter(f.key)}
+                        className={cn(
+                          'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold transition-colors',
+                          filter === f.key ? 'bg-text text-bg' : 'border border-border bg-surface/70 text-text-2',
+                        )}
+                      >
+                        {f.label}
+                        <span className="tabular opacity-60">{counts(f.key)}</span>
+                      </button>
                     ))}
                   </div>
-                </section>
-              ) : null}
-              {SECTIONS.map(({ key, title }) => {
-                const list = insights.filter((i) => i.category === key && i.severity !== 'warning');
-                if (!list.length) return null;
-                return (
-                  <section key={key}>
-                    <SectionTitle>{title}</SectionTitle>
-                    <div className="space-y-2.5">
-                      {list.map((i) => (
-                        <InsightCard key={i.id} insight={i} />
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
-              {insights.length === 0 ? (
-                <Card className="flex gap-3 p-4">
-                  <ShieldCheck className="size-5 shrink-0 text-success" aria-hidden />
-                  <p className="text-caption text-text-2">Sin observaciones destacadas: tu frecuencia, volumen y progresión no muestran señales que requieran ajustes ahora mismo.</p>
-                </Card>
-              ) : null}
-            </div>
-
-            <aside className="space-y-6 lg:sticky lg:top-8">
-              <Card className="p-4">
-                <CardHeader title="Esta semana" />
-                <div className="mt-4 flex items-center gap-4">
-                  <ProgressRing value={streak.thisWeekActiveDays} max={prefs.weeklyActiveTarget} size={72} tone={streak.thisWeekActiveDays >= prefs.weeklyActiveTarget ? 'success' : 'accent'} label="Días activos esta semana">
-                    <span className="tabular text-headline font-bold text-text">{streak.thisWeekActiveDays}/{prefs.weeklyActiveTarget}</span>
-                  </ProgressRing>
-                  <div className="text-caption text-text-2">
-                    <p><span className="font-semibold text-text">{week.sessions}</span> sesiones completadas</p>
-                    <p><span className="font-semibold text-text">{week.planned}</span> en el plan de la semana</p>
-                    <p>Racha: <span className="font-semibold text-text">{streak.current}</span> {streak.current === 1 ? 'semana' : 'semanas'}</p>
-                  </div>
+                ) : null}
+                <div className="space-y-2.5">
+                  {visible.map((i) => (
+                    <InsightCard key={i.id} insight={i} />
+                  ))}
                 </div>
-                <p className="mt-4 mb-2 text-micro font-semibold tracking-wide text-text-3 uppercase">Series efectivas esta semana</p>
-                <HorizontalBars rows={week.groups.map((g) => ({ key: g.group, label: t.groups[g.group], value: g.effectiveSets }))} format={formatDecimal} emptyLabel="Aún no has registrado series esta semana." />
-              </Card>
+                {insights.length === 0 ? (
+                  <p className="flex gap-3 rounded-[24px] border border-border bg-surface/70 p-4 text-caption text-text-2">
+                    <ShieldCheck className="size-5 shrink-0 text-success" aria-hidden />
+                    Sin observaciones destacadas por ahora. Te avisaré en cuanto vea algo útil en tus datos.
+                  </p>
+                ) : null}
+              </div>
 
-              <Card className="p-4">
-                <CardHeader title="Recuperación estimada" subtitle="Tiempo desde el último estímulo frente a una ventana orientativa." />
-                {week.recovery.length ? (
-                  <ul className="mt-3 space-y-2.5">
-                    {week.recovery.slice(0, 10).map((r) => {
-                      const s = STATE_LABEL[r.state];
-                      const pct = Math.min(1, r.hoursSince / r.windowHours);
-                      return (
-                        <li key={r.muscle}>
-                          <div className="flex items-center justify-between gap-2 text-caption">
-                            <span className="font-medium text-text">{t.muscles[r.muscle]}</span>
-                            <Badge tone={s.tone}>{s.label}</Badge>
-                          </div>
-                          <div className="mt-1.5 flex items-center gap-2">
-                            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-                              <span className={cn('block h-full rounded-full', pct >= 1 ? 'bg-success' : 'bg-accent')} style={{ width: `${pct * 100}%` }} />
+              <aside className="lg:sticky lg:top-8">
+                <SectionTitle
+                  action={
+                    <InfoTip title="Recuperación estimada">
+                      <p>Compara el tiempo desde el último estímulo de cada músculo con una ventana orientativa según su tamaño, las series, el RIR y la energía registrada.</p>
+                      <p>Es una estimación, no un diagnóstico: ATHÉRA no puede saber si un músculo está recuperado.</p>
+                    </InfoTip>
+                  }
+                >
+                  Recuperación estimada
+                </SectionTitle>
+                {recovery.length ? (
+                  <div className="rounded-[24px] border border-border bg-surface/70 p-4">
+                    <ul className="grid grid-cols-2 gap-x-4 gap-y-3.5">
+                      {shownRecovery.map((r) => {
+                        const s = STATE[r.state];
+                        const pct = Math.min(1, r.hoursSince / r.windowHours);
+                        return (
+                          <li key={r.muscle} aria-label={`${t.muscles[r.muscle]}: ${s.label}, ${r.hoursSince} de unas ${r.windowHours} horas`}>
+                            <p className="truncate text-caption font-semibold text-text">{t.muscles[r.muscle]}</p>
+                            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-2">
+                              <span className={cn('block h-full rounded-full', s.bar)} style={{ width: `${Math.max(4, pct * 100)}%` }} />
                             </span>
-                            <span className="tabular w-20 text-right text-micro text-text-3">{r.hoursSince} h / ~{r.windowHours} h</span>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <p className="mt-1 flex justify-between text-micro">
+                              <span className={s.text}>{s.label}</span>
+                              <span className="text-text-3 tabular">
+                                {r.hoursSince}/{r.windowHours} h
+                              </span>
+                            </p>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {recovery.length > RECOVERY_PREVIEW ? (
+                      <button type="button" onClick={() => setAllRecovery(!allRecovery)} className="mt-3 min-h-9 text-caption font-semibold text-accent">
+                        {allRecovery ? 'Ver menos' : `Ver los ${recovery.length} músculos`}
+                      </button>
+                    ) : null}
+                  </div>
                 ) : (
-                  <p className="mt-3 text-caption text-text-3">Sin estímulos registrados en los últimos 6 días.</p>
+                  <p className="px-1 text-caption text-text-3">Sin estímulos registrados en los últimos 6 días.</p>
                 )}
-                <p className="mt-3 text-micro text-text-3">Estimación según tamaño del músculo, series, RIR y energía registrada. No es un diagnóstico.</p>
-              </Card>
-            </aside>
-          </div>
-        )}
+              </aside>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

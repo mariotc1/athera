@@ -79,3 +79,18 @@ export function atlasBrief({ today, data, todaySessions, nextSession, insights, 
   }
   return { mood: 'idle', text: 'Todo en orden. Sigue sumando sesiones y te contaré cómo progresas.', to: '/coach' };
 }
+
+/** Resumen de la pantalla del coach: cuántos avisos y buenas noticias hay, en una frase. */
+export function coachHeadline(insights: readonly Insight[], hasData: boolean): { mood: AtlasBrief['mood']; title: string; body: string } {
+  if (!hasData) {
+    return { mood: 'idle', title: 'Aún no tengo datos', body: 'Registra tus entrenos y analizaré frecuencia, recuperación y progresión, siempre con pruebas.' };
+  }
+  const warnings = insights.filter((i) => i.severity === 'warning').length;
+  const positives = insights.filter((i) => i.severity === 'positive').length;
+  if (warnings) {
+    const good = positives ? ` y ${positives} ${positives === 1 ? 'buena noticia' : 'buenas noticias'}` : '';
+    return { mood: 'thinking', title: `${warnings} ${warnings === 1 ? 'cosa que revisar' : 'cosas que revisar'}${good}`, body: 'Empieza por los avisos: son los que más pueden ayudarte esta semana.' };
+  }
+  if (positives) return { mood: 'cheer', title: `${positives} ${positives === 1 ? 'buena noticia' : 'buenas noticias'}`, body: 'Vas por buen camino. Te dejo el detalle y los datos que lo respaldan.' };
+  return { mood: 'happy', title: 'Todo en orden', body: 'Tu frecuencia, volumen y progresión no muestran nada que ajustar ahora mismo.' };
+}
