@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>ATHÉRA — Train with purpose</title>
     <meta name="description" content="Planifica tu semana, registra tus entrenamientos y entiende tu progreso. Tus datos se guardan en tu dispositivo." />
-    <meta name="theme-color" content="#f7f7f4" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#080a09" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon-light.png" type="image/png" sizes="64x64" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -22,8 +23,10 @@
           var t = localStorage.getItem('athera-theme');
           if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.dataset.theme = t;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', t === 'dark' ? '#080a09' : '#f7f7f4');
         } catch (e) {
-          document.documentElement.dataset.theme = 'light';
+          document.documentElement.dataset.theme = 'dark';
         }
       })();
     </script>
