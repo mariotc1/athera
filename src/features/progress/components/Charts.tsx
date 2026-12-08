@@ -3,9 +3,9 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 
 const axisTick = { fill: 'var(--text-3)', fontSize: 11 };
 
-/** Formato compacto para ejes: 12500 → 12,5k. Los valores exactos van en el tooltip. */
-const compact = new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 });
-const axisFormat = (v: number) => compact.format(v);
+/** Formato compacto para ejes: 1600 → 1,6k; 12500 → 12,5k. Los valores exactos van en el tooltip. */
+const oneDecimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+const axisFormat = (v: number) => (Math.abs(v) >= 1000 ? `${oneDecimal.format(v / 1000)}k` : oneDecimal.format(v));
 
 function ChartTooltip({ active, payload, label, format, labelFormat }: Partial<TooltipContentProps<number, string>> & { format: (v: number) => string; labelFormat?: (l: string) => string }) {
   if (!active || !payload?.length) return null;
