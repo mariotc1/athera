@@ -1,13 +1,15 @@
 import { db } from '@/db/database';
 import { exerciseRepository, recordRepository, scheduleRepository, workoutRepository } from '@/db/repositories';
-import { dateKeyOfInstant, todayKey } from '@/domain/dates';
+import { dateKeyOfInstant, instantOnDate, todayKey } from '@/domain/dates';
 import { groupsFromSnapshots, inferSessionKind } from '@/domain/planning';
 import { detectRecords, recomputeAllRecords } from '@/domain/records';
 import { isWorkingSet } from '@/domain/workoutMetrics';
 import type {
   CardioMetrics,
+  DateKey,
   Exercise,
   ExerciseSet,
+  IsoInstant,
   PersonalRecord,
   PlannedExercise,
   Workout,
@@ -98,6 +100,19 @@ async function buildExercise(workoutId: string, ex: Exercise, order: number, pla
   return { we, sets };
 }
 
+/** Datos de un entreno que se registra después de hacerlo. */
+export interface PastWorkoutInput {
+  date: DateKey;
+  durationMin: number;
+}
+
+/** Fecha e inicio del entreno: ahora, o el día pasado indicado (a las 18:00 locales). */
+function timing(now: IsoInstant, past?: PastWorkoutInput): Pick<Workout, 'date' | 'startedAt' | 'durationSec' | 'loggedAfter'> {
+  if (!past) return { date: todayKey(), startedAt: now };
+  if (past.date >= todayKey()) throw new Error('Solo puedes registrar a posteriori entrenos de días anteriores');
+  return { date: past.date, startedAt: instantOnDate(past.date), durationSec: Math.round(past.durationMin * 60), loggedAfter: true };
+}
+
 /** Serializa los inicios de entreno: dos toques rápidos nunca crean dos entrenos en curso. */
 let startChain: Promise<unknown> = Promise.resolve();
 function serialized<T>(fn: () => Promise<T>): Promise<T> {
@@ -113,29 +128,30 @@ export const workoutService = {
     return workoutRepository.getInProgress();
   },
 
-  /** Inicia un entreno a partir de una sesión planificada. */
-  startFromSession(sessionId: string): Promise<Workout> {
-    return serialized(() => workoutService.doStartFromSession(sessionId));
+  /** Inicia un entreno a partir de una sesión planificada (hoy, o en su fecha si se registra a posteriori). */
+  startFromSession(sessionId: string, past?: PastWorkoutInput): Promise<Workout> {
+    return serialized(() => workoutService.doStartFromSession(sessionId, past));
   },
 
-  async doStartFromSession(sessionId: string): Promise<Workout> {
+  async doStartFromSession(sessionId: string, past?: PastWorkoutInput): Promise<Workout> {
     const existing = await workoutRepository.getInProgress();
     if (existing) throw new WorkoutInProgressError(existing.id);
     const session = await scheduleRepository.get(sessionId);
     if (!session) throw new Error('La sesión no existe');
-    if (session.status !== 'planned') throw new Error('Esta sesión ya no está planificada');
+    // Una sesión pasada que se saltó puede registrarse igualmente si al final se hizo.
+    const loggable = session.status === 'planned' || (!!past && session.status === 'skipped');
+    if (!loggable) throw new Error('Esta sesión ya no está planificada');
     const exMap = await exerciseRepository.getMany(session.exercises.map((e) => e.exerciseId));
     const now = nowIso();
     const workout: Workout = {
       id: createId(),
       name: session.name,
-      date: todayKey(),
       status: 'in_progress',
       scheduledSessionId: session.id,
       planId: session.planId ?? undefined,
       kind: session.kind,
-      startedAt: now,
       plannedExercises: session.exercises.length || undefined,
+      ...timing(now, past && { ...past, date: session.date }),
       createdAt: now,
       updatedAt: now,
     };
@@ -156,22 +172,21 @@ export const workoutService = {
     return workout;
   },
 
-  /** Entreno libre: se añaden ejercicios sobre la marcha. */
-  startFree(name = 'Entrenamiento libre', exercises: Exercise[] = []): Promise<Workout> {
-    return serialized(() => workoutService.doStartFree(name, exercises));
+  /** Entreno libre: se añaden ejercicios sobre la marcha. Con `past` se registra en un día anterior. */
+  startFree(name = 'Entrenamiento libre', exercises: Exercise[] = [], past?: PastWorkoutInput): Promise<Workout> {
+    return serialized(() => workoutService.doStartFree(name, exercises, past));
   },
 
-  async doStartFree(name: string, exercises: Exercise[]): Promise<Workout> {
+  async doStartFree(name: string, exercises: Exercise[], past?: PastWorkoutInput): Promise<Workout> {
     const existing = await workoutRepository.getInProgress();
     if (existing) throw new WorkoutInProgressError(existing.id);
     const now = nowIso();
     const workout: Workout = {
       id: createId(),
       name,
-      date: todayKey(),
       status: 'in_progress',
       kind: exercises.length && exercises.every((e) => e.type === 'cardio') ? 'cardio' : 'strength',
-      startedAt: now,
+      ...timing(now, past),
       createdAt: now,
       updatedAt: now,
     };
@@ -282,7 +297,7 @@ export const workoutService = {
    * Finaliza el entreno: descarta series vacías no completadas y ejercicios sin actividad,
    * calcula la duración, actualiza la sesión planificada y detecta récords.
    */
-  async finish(workoutId: string, feedback?: WorkoutFeedback, notes?: string): Promise<{ records: PersonalRecord[] }> {
+  async finish(workoutId: string, feedback?: WorkoutFeedback, notes?: string, durationOverrideSec?: number): Promise<{ records: PersonalRecord[] }> {
     return db.transaction('rw', WORKOUT_TABLES, async () => {
       const workout = await workoutRepository.get(workoutId);
       if (!workout || workout.status !== 'in_progress') throw new Error('El entrenamiento no está en curso');
@@ -299,8 +314,12 @@ export const workoutService = {
       }
       if (keptExercises.length === 0) throw new Error('Registra al menos una serie o una actividad antes de finalizar');
 
-      const endedAt = nowIso();
-      const durationSec = Math.max(60, Math.round((Date.parse(endedAt) - Date.parse(workout.startedAt)) / 1000));
+      // En un entreno registrado a posteriori la duración la da el usuario, no el reloj.
+      const durationSec = workout.loggedAfter
+        ? Math.max(60, Math.round(durationOverrideSec ?? workout.durationSec ?? 3600))
+        : Math.max(60, Math.round((Date.now() - Date.parse(workout.startedAt)) / 1000));
+      const endedAt = workout.loggedAfter ? new Date(Date.parse(workout.startedAt) + durationSec * 1000).toISOString() : nowIso();
+      if (workout.loggedAfter) for (const s of kept) await workoutRepository.updateSet(s.id, { completedAt: endedAt });
       const groups = groupsFromSnapshots(keptExercises.map((we) => we.snapshot));
 
       await workoutRepository.update(workoutId, {
@@ -310,7 +329,7 @@ export const workoutService = {
         feedback,
         notes: notes?.trim() || undefined,
         kind: workout.scheduledSessionId ? workout.kind : inferSessionKind(groups),
-        date: dateKeyOfInstant(workout.startedAt),
+        date: workout.loggedAfter ? workout.date : dateKeyOfInstant(workout.startedAt),
         currentWorkoutExerciseId: undefined,
       });
       if (workout.scheduledSessionId) await scheduleRepository.update(workout.scheduledSessionId, { status: 'completed', workoutId });

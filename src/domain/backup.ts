@@ -136,6 +136,7 @@ export const backupTableSchemas = {
     notes: z.string().max(2000).optional(),
     plannedExercises: z.number().int().min(0).optional(),
     currentWorkoutExerciseId: id.optional(),
+    loggedAfter: z.boolean().optional(),
     createdAt: iso,
     updatedAt: iso,
   }),

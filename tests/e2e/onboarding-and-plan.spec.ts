@@ -32,3 +32,20 @@ test('2-3. crear un plan semanal manual y añadir ejercicios', async ({ page }) 
   await expect(page.getByText('Prensa de piernas')).toBeVisible();
   expect(await names.count()).toBeGreaterThan(0);
 });
+
+test('«Crear mi plan» al final del onboarding abre el asistente sin pasar por el inicio', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  await page.getByRole('button', { name: 'Saltar' }).click();
+  await page.getByRole('button', { name: 'Prefiero no decirlo' }).click();
+  await page.getByRole('button', { name: 'Ganar fuerza' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: /Estoy empezando/ }).click();
+  await page.getByRole('radio', { name: '2 días' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'Saltar' }).click();
+  await page.getByRole('button', { name: 'Crear mi plan' }).click();
+  await expect(page).toHaveURL(/plan\/asistente/);
+  // El tour no aparece fuera del inicio.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

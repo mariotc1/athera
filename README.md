@@ -82,6 +82,8 @@ El icono de instalación, el favicon y el logotipo de la interfaz salen del mism
 
 ## Limitaciones conocidas
 
+- **Registro a posteriori**: se puede apuntar un entreno de hasta 14 días atrás; se coloca a las 18:00 de ese día y los récords de entrenos posteriores ya guardados no se recalculan automáticamente.
+
 - **Segundo plano**: los navegadores (especialmente iOS) suspenden la página en segundo plano. El temporizador nunca pierde la cuenta (se calcula con marcas de tiempo), pero el aviso sonoro solo suena con la app abierta. Las notificaciones locales requieren permiso y, en iOS, la app instalada (16.4+).
 - **Vibración**: `navigator.vibrate` no existe en Safari/iOS.
 - **Ilustraciones**: no se incluyen fotos de ejercicios (licencias y uso sin conexión). Cada ejercicio muestra un mapa anatómico propio con sus músculos y un icono de equipamiento; el modelo admite `imageRef` para imágenes con licencia en el futuro.

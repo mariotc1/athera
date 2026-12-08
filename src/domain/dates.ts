@@ -21,6 +21,13 @@ export function fromDateKey(key: DateKey): Date {
   return parseISO(key);
 }
 
+/** Instante (ISO UTC) de un día local a una hora concreta; útil para entrenos registrados a posteriori. */
+export function instantOnDate(key: DateKey, hour = 18): string {
+  const d = fromDateKey(key);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+}
+
 export function todayKey(now: Date = new Date()): DateKey {
   return toDateKey(now);
 }

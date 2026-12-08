@@ -275,6 +275,8 @@ export interface Workout {
   plannedExercises?: number;
   /** Ejercicio que el usuario tenía abierto (para reanudar). */
   currentWorkoutExerciseId?: string;
+  /** Registrado después de entrenar (fecha pasada): la duración la indica el usuario. */
+  loggedAfter?: boolean;
   createdAt: IsoInstant;
   updatedAt: IsoInstant;
 }

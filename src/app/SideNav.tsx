@@ -13,7 +13,7 @@ export function SideNav({ footer }: { footer?: ReactNode }) {
         <LogoMark className="size-9" />
         <div className="min-w-0">
           <Wordmark />
-          <p className="mt-0.5 text-[0.6875rem] font-medium tracking-[0.06em] text-text-3">Train with purpose</p>
+          <p className="mt-0.5 text-[0.6875rem] font-medium tracking-[0.06em] text-text-3">Entrena con propósito</p>
         </div>
       </Link>
       <nav aria-label="Navegación principal" className="flex-1">
@@ -22,7 +22,7 @@ export function SideNav({ footer }: { footer?: ReactNode }) {
             const active = isNavActive(item, pathname);
             const Icon = item.icon;
             return (
-              <li key={item.to}>
+              <li key={item.to} data-tour={item.tourId}>
                 <Link
                   to={item.to}
                   aria-current={active ? 'page' : undefined}

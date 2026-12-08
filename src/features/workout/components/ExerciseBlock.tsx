@@ -28,6 +28,7 @@ export function ExerciseBlock({
   index,
   count,
   onNext,
+  autoRest = true,
 }: {
   we: WorkoutExercise;
   sets: ExerciseSet[];
@@ -37,6 +38,8 @@ export function ExerciseBlock({
   index: number;
   count: number;
   onNext: () => void;
+  /** Arranca el descanso al completar una serie (no tiene sentido al registrar a posteriori). */
+  autoRest?: boolean;
 }) {
   const prev = usePreviousPerformance(we.exerciseId, we.workoutId);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -56,7 +59,7 @@ export function ExerciseBlock({
     if (!completing) return;
     haptic('success');
     const remaining = sets.filter((s) => !s.completed && s.id !== set.id);
-    if (we.restSec > 0 && (remaining.length > 0 || index < count - 1)) {
+    if (autoRest && we.restSec > 0 && (remaining.length > 0 || index < count - 1)) {
       await restTimerService.start(we.workoutId, we.id, we.restSec);
     }
     if (remaining.length === 0) onNext();

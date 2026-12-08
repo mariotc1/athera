@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { WorkoutFeedback } from '@/domain/types';
-import { Button, Chip, Field, Sheet, TextArea } from '@/ui';
+import { Button, Chip, Field, NumberStepper, Sheet, TextArea } from '@/ui';
 
 const ENERGY = [
   { v: 1, label: 'Muy baja' },
@@ -26,16 +26,20 @@ export function FinishWorkoutSheet({
   hasActivity,
   onConfirm,
   saving,
+  durationMin,
 }: {
   open: boolean;
   onClose: () => void;
   pendingSets: number;
   hasActivity: boolean;
-  onConfirm: (feedback: WorkoutFeedback, notes: string) => void;
+  onConfirm: (feedback: WorkoutFeedback, notes: string, durationMin?: number) => void;
   saving: boolean;
+  /** Solo en entrenos registrados a posteriori: duración editable. */
+  durationMin?: number;
 }) {
   const [fb, setFb] = useState<WorkoutFeedback>({});
   const [notes, setNotes] = useState('');
+  const [minutes, setMinutes] = useState(durationMin);
   return (
     <Sheet
       open={open}
@@ -43,7 +47,7 @@ export function FinishWorkoutSheet({
       title="Finalizar entrenamiento"
       description="La valoración es opcional y ayuda al coach a interpretar tu fatiga."
       footer={
-        <Button block size="lg" disabled={!hasActivity} loading={saving} onClick={() => onConfirm(fb, notes)}>
+        <Button block size="lg" disabled={!hasActivity} loading={saving} onClick={() => onConfirm(fb, notes, minutes)}>
           {hasActivity ? 'Guardar entrenamiento' : 'Registra al menos una serie'}
         </Button>
       }
@@ -54,6 +58,11 @@ export function FinishWorkoutSheet({
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
             {pendingSets === 1 ? 'Hay 1 serie sin completar; no se guardará.' : `Hay ${pendingSets} series sin completar; no se guardarán.`}
           </p>
+        ) : null}
+        {minutes !== undefined ? (
+          <Field label="Duración del entreno">
+            <NumberStepper label="minutos" value={minutes} min={5} max={300} step={5} onChange={setMinutes} suffix="min" />
+          </Field>
         ) : null}
         <Field label="Energía">
           <div className="grid grid-cols-5 gap-1.5">

@@ -58,20 +58,25 @@
   --heat-4: #4f7a18;
   --body-base: #e4e6df;
   --body-stroke: #cfd3c8;
+  --ring-days: #5f8a1b;
+  --ring-sets: #0b8fb0;
+  --ring-minutes: #6d4fe0;
+  --hero-glow: rgb(95 138 27 / 0.22);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #080a09;
-  --bg-elevated: #101311;
-  --surface: #151816;
-  --surface-2: #1c201d;
-  --surface-3: #252a26;
-  --text: #f2f3ef;
+  /* Negro puro: aprovecha las pantallas OLED y da el contraste máximo al acento. */
+  --bg: #000000;
+  --bg-elevated: #0c0e0d;
+  --surface: #111413;
+  --surface-2: #191c1a;
+  --surface-3: #232724;
+  --text: #f4f5f1;
   --text-2: #a3a9a1;
-  --text-3: #81887e;
-  --border: #232824;
-  --border-strong: #363d37;
+  --text-3: #80877d;
+  --border: #1d211e;
+  --border-strong: #323833;
   --accent: #c6f06a;
   --accent-hover: #d6f58a;
   --accent-soft: #1a2414;
@@ -93,6 +98,10 @@
   --heat-4: #c6f06a;
   --body-base: #1e2420;
   --body-stroke: #2f3832;
+  --ring-days: #c6f06a;
+  --ring-sets: #4fd8f0;
+  --ring-minutes: #a48bff;
+  --hero-glow: rgb(198 240 106 / 0.34);
 }
 
 @theme inline {
@@ -235,6 +244,14 @@
 
   .shadow-raised {
     box-shadow: var(--shadow-raised);
+  }
+
+  /* Halo superior con el color de marca (cabecera del inicio). */
+  .hero-glow {
+    background:
+      radial-gradient(110% 70% at 50% -12%, var(--hero-glow), transparent 74%),
+      radial-gradient(50% 40% at 85% 0%, color-mix(in srgb, var(--ring-sets) 10%, transparent), transparent 70%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
   }
 }
 

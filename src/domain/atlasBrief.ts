@@ -1,0 +1,81 @@
+import type { AnalyticsInput } from './analytics';
+import type { Insight } from './coach/types';
+import type { DateKey, ScheduledSession } from './types';
+import { isWorkingSet } from './workoutMetrics';
+
+/**
+ * Mensaje diario de Atlas en el inicio: una sola frase útil, basada en datos.
+ * Prioridad: lo que ayuda a entrenar hoy > avisos del coach > reconocimiento > contexto.
+ */
+export interface AtlasBrief {
+  mood: 'idle' | 'happy' | 'thinking' | 'cheer';
+  text: string;
+  /** Datos que justifican el mensaje (se muestran al desplegar). */
+  evidence?: string[];
+  to: string;
+}
+
+export interface AtlasBriefInput {
+  today: DateKey;
+  data: AnalyticsInput;
+  todaySessions: readonly ScheduledSession[];
+  nextSession?: ScheduledSession;
+  insights: readonly Insight[];
+  exerciseName: (exerciseId: string) => string | undefined;
+  formatKg: (kg: number) => string;
+}
+
+/** Mejor serie de trabajo (más peso, luego más reps) del último entreno completado con ese ejercicio. */
+export function lastBestSet(exerciseId: string, data: AnalyticsInput, before: DateKey): { date: DateKey; weightKg: number; reps: number } | null {
+  const workouts = data.workouts.filter((w) => w.status === 'completed' && w.date < before).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  for (const w of workouts) {
+    const sets = data.sets.filter((s) => s.workoutId === w.id && s.exerciseId === exerciseId && s.completed && isWorkingSet(s) && s.weightKg != null && s.reps != null);
+    if (!sets.length) continue;
+    const best = sets.reduce((a, b) => (b.weightKg! > a.weightKg! || (b.weightKg === a.weightKg && b.reps! > a.reps!) ? b : a));
+    return { date: w.date, weightKg: best.weightKg!, reps: best.reps! };
+  }
+  return null;
+}
+
+export function atlasBrief({ today, data, todaySessions, nextSession, insights, exerciseName, formatKg }: AtlasBriefInput): AtlasBrief {
+  const pending = todaySessions.filter((s) => s.status === 'planned');
+  const doneToday = data.workouts.filter((w) => w.status === 'completed' && w.date === today);
+  const warning = insights.find((i) => i.severity === 'warning');
+
+  // 1. Hoy hay sesión: recuerda la referencia a superar en el primer ejercicio con historial.
+  for (const session of pending) {
+    for (const pe of session.exercises) {
+      const last = lastBestSet(pe.exerciseId, data, today);
+      const name = exerciseName(pe.exerciseId);
+      if (!last || !name) continue;
+      return {
+        mood: 'happy',
+        text: `Tu referencia en ${name}: ${formatKg(last.weightKg)} × ${last.reps}. Hoy, una repetición más.`,
+        evidence: [`Mejor serie de trabajo del ${last.date}: ${formatKg(last.weightKg)} × ${last.reps}.`],
+        to: `/plan/sesion/${session.id}`,
+      };
+    }
+  }
+
+  // 2. Un aviso del coach importa más que cualquier mensaje genérico.
+  if (warning) return { mood: 'thinking', text: warning.title, evidence: [warning.message, ...warning.evidence], to: '/coach' };
+
+  // 3. Reconocer el trabajo de hoy.
+  if (doneToday.length) {
+    const ids = new Set(doneToday.map((w) => w.id));
+    const sets = data.sets.filter((s) => ids.has(s.workoutId) && s.completed && isWorkingSet(s)).length;
+    return { mood: 'cheer', text: `${sets} ${sets === 1 ? 'serie' : 'series'} de trabajo hoy. Buen trabajo: ahora, a recuperar.`, to: '/historial' };
+  }
+
+  if (pending[0]) return { mood: 'happy', text: `Primera vez con ${pending[0].name}: apunta cada serie y la próxima tendrás tu referencia.`, to: `/plan/sesion/${pending[0].id}` };
+
+  const positive = insights.find((i) => i.severity === 'positive') ?? insights[0];
+  if (positive) return { mood: positive.severity === 'positive' ? 'cheer' : 'idle', text: positive.title, evidence: [positive.message, ...positive.evidence], to: '/coach' };
+
+  if (nextSession) return { mood: 'idle', text: `Día de recuperación. Lo siguiente: ${nextSession.name}.`, to: `/plan/sesion/${nextSession.id}` };
+
+  if (!data.workouts.some((w) => w.status === 'completed')) {
+    return { mood: 'idle', text: 'Registra tu primer entreno y te daré referencias con tus propios datos.', to: '/coach' };
+  }
+  return { mood: 'idle', text: 'Todo en orden. Sigue sumando sesiones y te contaré cómo progresas.', to: '/coach' };
+}

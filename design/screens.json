@@ -182,20 +182,6 @@
     }
   },
   {
-    "id": "home",
-    "title": "Inicio",
-    "flow": "Día a día",
-    "description": "Resumen del día, sesión pendiente y constancia semanal.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2584
-    }
-  },
-  {
     "id": "home-start-sheet",
     "title": "Empezar a entrenar",
     "flow": "Entrenar",
@@ -207,6 +193,90 @@
     "full": {
       "width": 786,
       "height": 2584
+    }
+  },
+  {
+    "id": "home-empty",
+    "title": "Inicio · Sin plan",
+    "flow": "Día a día",
+    "description": "Primera visita sin plan: una sola acción principal para montar la semana en un minuto.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "log-past-sheet",
+    "title": "Registrar entreno pasado",
+    "flow": "Día a día",
+    "description": "Para quien no usa el móvil al entrenar: día, duración y qué hiciste, en una hoja.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "log-past-workout",
+    "title": "Registro a posteriori",
+    "flow": "Día a día",
+    "description": "La pantalla de entreno en modo registro: sin cronómetro ni descansos, con la fecha del día elegido.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home",
+    "title": "Inicio",
+    "flow": "Día a día",
+    "description": "Fondo negro con halo volt, anillos de la semana con datos reales, la sesión de hoy y Atlas con tu referencia a superar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
+    "flow": "Día a día",
+    "description": "Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-light",
+    "title": "Inicio · Tema claro",
+    "flow": "Día a día",
+    "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
     }
   },
   {

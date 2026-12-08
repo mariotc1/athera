@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowRightLeft, Ban, Copy, Pencil, Play, RotateCcw, SkipForward, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Ban, Copy, History, Pencil, Play, RotateCcw, SkipForward, StickyNote, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { t } from '@/i18n/es';
@@ -14,6 +14,7 @@ import { SessionStatusBadge } from './components/SessionStatusBadge';
 import { MoveSessionSheet } from './components/MoveSessionSheet';
 import { DatePickerSheet } from './components/DatePickerSheet';
 import { plannedSummary, sessionMeta } from './planText';
+import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
 
 export default function SessionDetailPage() {
   const { id } = useParams();
@@ -22,6 +23,7 @@ export default function SessionDetailPage() {
   const navigate = useNavigate();
   const [moving, setMoving] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
 
   if (session === undefined) return <PageSkeleton />;
   if (session === null) {
@@ -36,6 +38,8 @@ export default function SessionDetailPage() {
   const today = todayKey();
   const planned = session.status === 'planned';
   const overdue = planned && session.date < today;
+  // Una sesión de un día pasado que no se registró puede apuntarse ahora en su fecha.
+  const loggable = session.date < today && (session.status === 'planned' || session.status === 'skipped');
 
   const setStatus = async (status: 'cancelled' | 'skipped') => {
     const ok = await confirmAction({
@@ -104,10 +108,30 @@ export default function SessionDetailPage() {
           ) : null}
         </Card>
 
-        {planned ? (
-          <Button block size="lg" icon={<Play className="size-5 fill-current" />} onClick={() => navigate(`/entrenamiento?sesion=${session.id}`)}>
-            Comenzar entrenamiento
+        {loggable ? (
+          <Button block size="lg" icon={<History className="size-5" />} onClick={() => setLogOpen(true)}>
+            Registrar lo que hice
           </Button>
+        ) : null}
+        {planned ? (
+          <Button
+            block
+            size="lg"
+            variant={loggable ? 'secondary' : 'primary'}
+            icon={<Play className="size-5 fill-current" />}
+            onClick={() => navigate(`/entrenamiento?sesion=${session.id}`)}
+          >
+            {loggable ? 'Hacerla hoy' : 'Comenzar entrenamiento'}
+          </Button>
+        ) : null}
+        {loggable ? (
+          <LogPastWorkoutSheet
+            open={logOpen}
+            onClose={() => setLogOpen(false)}
+            sessionId={session.id}
+            initialDate={session.date}
+            defaultMinutes={session.estimatedMin}
+          />
         ) : null}
         {session.status === 'in_progress' ? (
           <Button block size="lg" icon={<Play className="size-5 fill-current" />} onClick={() => navigate('/entrenamiento')}>

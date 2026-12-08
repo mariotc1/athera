@@ -41,8 +41,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#080a09',
-        theme_color: '#080a09',
+        background_color: '#000000',
+        theme_color: '#000000',
         categories: ['health', 'fitness', 'sports'],
         icons: [
           { src: `pwa-192.png?v=${ICON_VERSION}`, sizes: '192x192', type: 'image/png', purpose: 'any' },

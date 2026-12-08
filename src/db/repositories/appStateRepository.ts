@@ -19,4 +19,6 @@ export const APP_STATE_KEYS = {
   seedVersion: 'seedVersion',
   restTimer: 'restTimer',
   lastBackupAt: 'lastBackupAt',
+  /** Recorrido guiado pendiente tras el onboarding. */
+  tourPending: 'tourPending',
 } as const;

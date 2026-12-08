@@ -22,8 +22,8 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
   await expect(page.getByText('2/3 series').first()).toBeVisible();
   await expect(page.getByLabel('Peso (kg)').nth(2)).toHaveValue('60');
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Reanudar entrenamiento' })).toBeVisible();
-  await page.getByRole('button', { name: 'Reanudar entrenamiento' }).click();
+  await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reanudar' }).click();
 
   // 7. Completar con valoración.
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
@@ -51,7 +51,7 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
 
 test('entrenamiento libre con cardio', async ({ page }) => {
   await onboard(page, 'skip');
-  await page.getByRole('button', { name: 'Entrenamiento libre' }).first().click();
+  await page.getByRole('button', { name: /entreno libre/i }).first().click();
   await page.getByRole('button', { name: /Cardio/ }).click();
   await page.getByRole('button', { name: 'Carrera', exact: true }).click();
   await expect(page).toHaveURL(/entrenamiento/);
@@ -61,4 +61,29 @@ test('entrenamiento libre con cardio', async ({ page }) => {
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await page.getByRole('button', { name: 'Guardar entrenamiento' }).click();
   await expect(page.getByText('Cardio').first()).toBeVisible();
+});
+
+test('registrar a posteriori un entreno de ayer desde el inicio', async ({ page }) => {
+  await onboard(page, 'skip');
+  await page.getByRole('button', { name: '¿Entrenaste sin el móvil? Regístralo' }).click();
+  await expect(page.getByRole('radiogroup', { name: 'Día del entreno' }).getByRole('radio').first()).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('radio', { name: '45 minutos' }).click();
+  await page.getByRole('button', { name: /Otro entreno/ }).click();
+  await expect(page.getByText(/^Registro ·/)).toBeVisible();
+  await page.getByRole('button', { name: 'Añadir ejercicio' }).first().click();
+  await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).fill('Press de banca con barra');
+  await page.getByRole('button', { name: /^Press de banca con barra/ }).first().click();
+  await page.getByRole('button', { name: /Añadir 1 ejercicio/ }).click();
+  await page.getByLabel('Peso (kg)').first().fill('50');
+  await page.getByLabel('Repeticiones', { exact: true }).first().fill('10');
+  await page.getByRole('button', { name: 'Completar serie' }).first().click();
+  // Al registrar a posteriori no arranca el descanso.
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
+  await expect(page.getByText('Duración del entreno')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar entrenamiento' }).click();
+  await expect(page).toHaveURL(/resumen/);
+  // Cuenta en los anillos de la semana o en el historial, según si ayer fue de esta semana.
+  await page.goto('/historial');
+  await expect(page.getByRole('link', { name: /Entrenamiento/ }).first()).toBeVisible();
 });

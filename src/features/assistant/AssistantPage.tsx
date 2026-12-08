@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, Lightbulb, Plus, RefreshCw, ArrowLeftRight, S
 import { useNavigate } from 'react-router-dom';
 import { generatePlan, profileProblems, type PlanProposal, type ProposedSession } from '@/domain/planner/engine';
 import { MUSCULAR_GROUPS } from '@/domain/muscles';
+import { defaultPlanningProfile } from '@/domain/onboarding';
 import { defaultPlannedExercise, estimateSessionMinutes } from '@/domain/planning';
 import { EQUIPMENT, type Exercise, type MovementPattern, type PlanningProfile, type TrainingGroup, type TrainingObjective, type Weekday } from '@/domain/types';
 import { t } from '@/i18n/es';
@@ -25,23 +26,7 @@ const AVOIDABLE: MovementPattern[] = ['squat', 'hinge', 'lunge', 'vertical_push'
 const WEEKDAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
 function initialProfile(saved: PlanningProfile | undefined, experience: PlanningProfile['experience'], objectives: TrainingObjective[]): PlanningProfile {
-  if (saved) return saved;
-  return {
-    daysPerWeek: 3,
-    availableDays: [0, 2, 4],
-    minutesPerDay: { 0: 60, 2: 60, 4: 60 },
-    objectives: objectives.length ? objectives : ['hypertrophy'],
-    priorityGroups: [],
-    includedGroups: GROUPS.filter((g) => g !== 'forearms'),
-    includeCardio: false,
-    cardioSessions: 1,
-    dedicatedCore: false,
-    equipment: [...EQUIPMENT],
-    preferredExerciseIds: [],
-    dislikedExerciseIds: [],
-    experience,
-    avoidPatterns: [],
-  };
+  return saved ?? defaultPlanningProfile({ experience, objectives });
 }
 
 export default function AssistantPage() {

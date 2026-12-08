@@ -8,10 +8,10 @@ import { Card, ChipGroup, Field, IconButton, InfoTip, NumberStepper, PageHeader,
 import { usePreferences, useUpdatePreferences } from './hooks/usePreferences';
 
 const WIDGET_LABELS: Record<HomeWidget, string> = {
+  streak: 'Anillos de la semana',
   today: 'Entrenamiento de hoy',
-  week: 'Progreso de la semana',
-  streak: 'Racha y objetivos',
-  coach: 'Observaciones del coach',
+  coach: 'Atlas, tu coach',
+  week: 'Tu semana',
   upcoming: 'Próximas sesiones',
   summary: 'Resumen de 7 días',
 };

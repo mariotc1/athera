@@ -114,6 +114,23 @@ y cada una tiene test en `src/db/__tests__/migrations.test.ts`.
 5. El asistente guarda su propuesta como un `plan` normal + `sessionTemplates`: es editable
    exactamente igual que un plan manual.
 
+### Onboarding y recorrido guiado
+
+- `OnboardingPage` solo recoge respuestas; `onboardingService.complete` las persiste, crea el
+  `planningProfile` inicial (`domain/onboarding.ts`, reparto de días con descanso) y marca el
+  recorrido como pendiente (`appState.tourPending`). El plan de ejemplo solo se crea si se elige.
+- `GuidedTour` (montado en `AppShell`) se muestra una vez en `/` y resalta elementos marcados con
+  `data-tour`. Se cierra solo después de guardar, para que una recarga no lo repita.
+- Atlas (`src/ui/Mascot.tsx`) es una ilustración vectorial propia con colores fijos en ambos temas.
+
+### Inicio
+
+Composición fija y configurable desde Ajustes (`homeWidgets`): anillos de la semana, bloque «Hoy»
+(una acción principal por estado), Atlas y la semana. Quien nunca personalizó el inicio recibe la
+nueva composición al leer sus preferencias; una lista personalizada se respeta.
+El destino al terminar el onboarding lo aplica `OnboardingGate` (vía `uiStore.postOnboardingPath`)
+para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
+
 ### Entreno activo y resiliencia
 
 - Cada acción (añadir serie, editar peso, completar) se escribe inmediatamente en IndexedDB.

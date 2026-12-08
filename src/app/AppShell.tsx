@@ -7,6 +7,7 @@ import { SideNav } from './SideNav';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ResumeWorkoutBar } from '@/features/workout/components/ResumeWorkoutBar';
 import { QuickStartButton } from '@/features/workout/components/QuickStartButton';
+import { GuidedTour } from '@/features/onboarding/GuidedTour';
 
 /** Mantiene el outlet saliente congelado durante la transición. */
 function AnimatedOutlet() {
@@ -58,6 +59,7 @@ export function AppShell() {
       </main>
       {focused ? null : <ResumeWorkoutBar />}
       {focused ? null : <BottomNav />}
+      <GuidedTour />
     </div>
   );
 }
