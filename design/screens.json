@@ -281,16 +281,72 @@
   },
   {
     "id": "plan",
-    "title": "Plan",
+    "title": "Plan · Hoy",
     "flow": "Día a día",
-    "description": "Semana actual, sesiones y análisis de carga planificada.",
+    "description": "Tira de días seleccionable y solo el día elegido en grande: ejercicios y una acción principal.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 3408
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-day",
+    "title": "Plan · Otro día",
+    "flow": "Día a día",
+    "description": "Cualquier día de la semana en un toque, sin scroll; el análisis queda compacto debajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-free",
+    "title": "Plan · Entreno fuera del plan",
+    "flow": "Día a día",
+    "description": "Un entreno libre o registrado a posteriori también cuenta y aparece en su día.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-rest",
+    "title": "Plan · Descanso",
+    "flow": "Día a día",
+    "description": "Un día libre se presenta como descanso, con opción discreta de añadir una sesión.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-analysis",
+    "title": "Plan · Análisis",
+    "flow": "Día a día",
+    "description": "Cifras clave y avisos siempre visibles; el desglose por grupo muscular, plegado.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
     }
   },
   {
@@ -420,17 +476,101 @@
     }
   },
   {
-    "id": "progress",
-    "title": "Progreso",
+    "id": "coach-empty",
+    "title": "Coach · Sin datos",
     "flow": "Progreso",
-    "description": "Fuerza, volumen, constancia y mapa de actividad.",
+    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 4162
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Coach",
+    "flow": "Progreso",
+    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-recovery",
+    "title": "Coach · Recuperación",
+    "flow": "Progreso",
+    "description": "Recuperación estimada en rejilla compacta, con su metodología a un toque.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-empty",
+    "title": "Progreso · Sin datos",
+    "flow": "Progreso",
+    "description": "Atlas explica qué aparecerá aquí y lleva a la acción: nada de cifras inventadas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress",
+    "title": "Progreso",
+    "flow": "Progreso",
+    "description": "El volumen del periodo como cifra principal, su variación real frente al periodo anterior y la evolución semanal.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-detail",
+    "title": "Progreso · Grupos y actividad",
+    "flow": "Progreso",
+    "description": "Series efectivas por grupo (con su metodología) y calendario de actividad.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-exercises",
+    "title": "Progreso · Ejercicios y récords",
+    "flow": "Progreso",
+    "description": "Cada ejercicio con su última mejor serie y los récords recientes.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
     }
   },
   {
@@ -490,31 +630,17 @@
     }
   },
   {
-    "id": "coach",
-    "title": "Coach",
-    "flow": "Progreso",
-    "description": "Observaciones locales con evidencia y prioridades de entrenamiento.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1774
-    }
-  },
-  {
     "id": "profile",
     "title": "Perfil",
     "flow": "Perfil",
-    "description": "Identidad, racha, logros y accesos de configuración.",
+    "description": "Identidad con tus tres cifras (racha, entrenos y logros) y los ajustes agrupados.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 1854
+      "height": 1704
     }
   },
   {

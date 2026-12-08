@@ -11,3 +11,4 @@ export * from './Field';
 export * from './PageHeader';
 export * from './Metric';
 export * from './InfoTip';
+export * from './HeroGlow';

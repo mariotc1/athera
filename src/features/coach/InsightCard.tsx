@@ -15,7 +15,7 @@ export function InsightCard({ insight, compact }: { insight: Insight; compact?: 
   const [open, setOpen] = useState(false);
   const { icon: Icon, tone } = STYLES[insight.severity];
   return (
-    <article className="rounded-[20px] border border-border bg-surface p-4 shadow-card">
+    <article className="rounded-[24px] border border-border bg-surface/70 p-4">
       <div className="flex gap-3">
         <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', tone)}>
           <Icon className="size-4.5" aria-hidden />

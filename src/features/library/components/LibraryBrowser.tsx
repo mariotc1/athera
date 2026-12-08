@@ -25,7 +25,7 @@ export function LibraryBrowser({
   onToggle,
   linkTo,
   initialGroup = null,
-  stickyTop = 'top-0',
+  stickyTop = 'top-[env(safe-area-inset-top)]',
 }: {
   selectedIds?: readonly string[];
   onToggle?: (exercise: Exercise) => void;

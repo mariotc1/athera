@@ -101,7 +101,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-hidden px-6 pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-hidden px-6 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
       {step === 'value' ? (
         <ValueSlides onBack={back} onDone={next} />
       ) : (

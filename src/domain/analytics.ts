@@ -44,6 +44,18 @@ export function inRange(data: AnalyticsInput, range: DateRange): AnalyticsInput 
   return { workouts, exercises: data.exercises.filter((e) => ids.has(e.workoutId)), sets: data.sets.filter((s) => ids.has(s.workoutId)) };
 }
 
+/** Rango de la misma duración inmediatamente anterior, para comparar periodos de forma justa. */
+export function previousRange(range: DateRange): DateRange {
+  const days = daysBetween(range.from, range.to) + 1;
+  return { from: addDaysKey(range.from, -days), to: addDaysKey(range.from, -1) };
+}
+
+/** Variación porcentual redondeada; null si no hay base con la que comparar. */
+export function percentChange(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
 export interface WeekBucket {
   weekStart: DateKey;
   sessions: number;

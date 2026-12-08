@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atlasBrief, lastBestSet, type AtlasBriefInput } from '../atlasBrief';
+import { atlasBrief, coachHeadline, lastBestSet, type AtlasBriefInput } from '../atlasBrief';
 import type { Insight } from '../coach/types';
 import type { ScheduledSession } from '../types';
 import { set, workout, workoutExercise } from '@/test/factories';
@@ -67,5 +67,14 @@ describe('atlasBrief', () => {
   it('en descanso anuncia la próxima sesión y sin datos invita a empezar', () => {
     expect(atlasBrief(input({ nextSession: session({ id: 'n', name: 'Pierna', date: '2026-11-26' }) })).text).toContain('Pierna');
     expect(atlasBrief(input({})).text).toContain('primer entreno');
+  });
+});
+
+describe('coachHeadline', () => {
+  it('resume avisos y buenas noticias', () => {
+    expect(coachHeadline([insight('warning', 'a'), insight('warning', 'b'), insight('positive', 'c')], true)).toMatchObject({ mood: 'thinking', title: '2 cosas que revisar y 1 buena noticia' });
+    expect(coachHeadline([insight('positive', 'c')], true)).toMatchObject({ mood: 'cheer', title: '1 buena noticia' });
+    expect(coachHeadline([], true).title).toBe('Todo en orden');
+    expect(coachHeadline([], false).title).toBe('Aún no tengo datos');
   });
 });

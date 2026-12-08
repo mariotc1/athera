@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifySet, exerciseProgress, groupStats, muscleStats, overview, periodRange, weeklyBuckets, weeklyStreak, type EffortSettings } from '@/domain/analytics';
+import { classifySet, exerciseProgress, groupStats, muscleStats, overview, percentChange, periodRange, previousRange, weeklyBuckets, weeklyStreak, type EffortSettings } from '@/domain/analytics';
 import { set, snapshot, workout, workoutExercise } from '@/test/factories';
 
 const settings: EffortSettings = { rirThreshold: 3, countUnknown: true, secondaryWeight: 0.5 };
@@ -106,5 +106,18 @@ describe('racha semanal', () => {
     const s3 = weeklyStreak([...dates, '2026-11-17', '2026-11-19', '2026-11-25'], 2, '2026-11-25');
     expect(s3.current).toBe(4);
     expect(s3.best).toBe(4);
+  });
+});
+
+describe('comparación con el periodo anterior', () => {
+  it('toma un rango de la misma duración justo antes', () => {
+    expect(previousRange({ from: '2026-12-01', to: '2026-12-08' })).toEqual({ from: '2026-11-23', to: '2026-11-30' });
+    expect(previousRange({ from: '2026-12-07', to: '2026-12-07' })).toEqual({ from: '2026-12-06', to: '2026-12-06' });
+  });
+
+  it('calcula la variación solo si hay base', () => {
+    expect(percentChange(120, 100)).toBe(20);
+    expect(percentChange(50, 200)).toBe(-75);
+    expect(percentChange(10, 0)).toBeNull();
   });
 });

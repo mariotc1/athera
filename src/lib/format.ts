@@ -6,9 +6,11 @@ import type { DateKey, WeightUnit } from '@/domain/types';
 
 export const dateLocale = esLocale;
 
-const numberFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
-const intFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
-const oneDecimalFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+// `useGrouping: 'always'`: por defecto el español no agrupa los números de 4 cifras (1556 en vez de 1.556),
+// lo que dificulta leer cifras de rendimiento.
+const numberFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
+const intFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
+const oneDecimalFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, useGrouping: 'always' });
 
 export function formatNumber(n: number): string {
   return numberFmt.format(n);
@@ -40,6 +42,15 @@ export function formatDuration(totalSec: number): string {
   const m = Math.floor((s % 3600) / 60);
   if (h > 0) return `${h} h ${m.toString().padStart(2, '0')} min`;
   return `${m} min`;
+}
+
+/** Duración compacta para cifras destacadas: 45 min, 1 h, 1 h 30. */
+export function formatDurationShort(totalSec: number): string {
+  const s = Math.max(0, Math.round(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h === 0) return `${m} min`;
+  return m ? `${h} h ${m.toString().padStart(2, '0')}` : `${h} h`;
 }
 
 /** Cronómetro: 1:05:09 o 05:09. */

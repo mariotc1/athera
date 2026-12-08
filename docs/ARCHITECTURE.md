@@ -131,6 +131,19 @@ nueva composición al leer sus preferencias; una lista personalizada se respeta.
 El destino al terminar el onboarding lo aplica `OnboardingGate` (vía `uiStore.postOnboardingPath`)
 para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
 
+### Plan, progreso y coach
+
+- **Plan**: selector de día (`DayPicker`) + agenda del día (`DayAgenda`) en lugar de la semana en
+  vertical. La agenda incluye los entrenos completados fuera del plan (`useWeekFreeWorkouts`), que
+  también marcan el día en el inicio.
+- **Progreso**: cifra principal (volumen) con variación frente al periodo anterior y una gráfica
+  semanal con selector de medida (un eje, una lectura).
+- **Coach**: titular de Atlas (`coachHeadline`), filtros por tema y recuperación en rejilla.
+- `HeroGlow` (halo superior) y las superficies `bg-surface/70` con borde son el lenguaje común de
+  las pantallas principales.
+- Las cabeceras usan `calc(env(safe-area-inset-top) + X)`: en PWA de iOS el sistema difumina el
+  contenido bajo la barra de estado, así que el texto nunca debe empezar justo en el borde seguro.
+
 ### Entreno activo y resiliencia
 
 - Cada acción (añadir serie, editar peso, completar) se escribe inmediatamente en IndexedDB.

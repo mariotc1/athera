@@ -6,9 +6,9 @@ import { addDaysKey, todayKey, weekStartOf } from '@/domain/dates';
 import { workoutTotals } from '@/domain/workoutMetrics';
 import type { HomeWidget, ScheduledSession } from '@/domain/types';
 import { capitalize, formatDateKey, formatInt, formatVolume } from '@/lib/format';
-import { Metric, PageSkeleton, SectionTitle } from '@/ui';
+import { HeroGlow, Metric, PageSkeleton, SectionTitle } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
-import { useActivePlan, useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { useActivePlan, useWeekFreeWorkouts, useWeekSessions } from '@/features/planner/hooks/usePlanner';
 import { sessionMeta } from '@/features/planner/planText';
 import { useInProgressWorkout } from '@/features/workout/hooks/useWorkout';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
@@ -33,6 +33,7 @@ export default function HomePage() {
   const today = todayKey();
   const weekStart = weekStartOf(today);
   const sessions = useWeekSessions(weekStart);
+  const freeWorkouts = useWeekFreeWorkouts(weekStart);
   const nextWeek = useWeekSessions(addDaysKey(weekStart, 7));
   const active = useActivePlan();
   const inProgress = useInProgressWorkout();
@@ -81,7 +82,7 @@ export default function HomePage() {
                 Plan <ChevronRight className="size-3.5" aria-hidden />
               </Link>
             </div>
-            <WeekDots weekStart={weekStart} sessions={sessions} />
+            <WeekDots weekStart={weekStart} sessions={sessions} freeWorkouts={freeWorkouts ?? []} />
           </section>
         );
       case 'upcoming':
@@ -93,9 +94,9 @@ export default function HomePage() {
 
   return (
     <div className="relative">
-      <div aria-hidden className="hero-glow pointer-events-none absolute inset-x-0 -top-px h-[440px]" />
+      <HeroGlow />
       <div className="relative">
-        <header className="flex items-start justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 lg:px-0 lg:pt-10">
+        <header className="flex items-start justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-5 lg:px-0 lg:pt-10">
           <div className="min-w-0">
             <p className="text-micro font-semibold tracking-[0.16em] text-text-2 uppercase">{capitalize(formatDateKey(today))}</p>
             <h1 className="mt-1.5 text-[2.125rem] leading-[1.02] font-bold tracking-[-0.045em] text-text">

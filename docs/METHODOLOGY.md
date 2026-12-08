@@ -102,6 +102,19 @@ Tres anillos lunes-domingo, solo con entrenos completados:
 - **Minutos**: duración registrada frente a la estimada de las sesiones de la semana; sin plan,
   días objetivo × minutos por sesión del perfil. Nunca se inventa un objetivo.
 
+**Colores de los anillos.** Volt `#C6F06A`, cian `#4FD8F0` y violeta `#A48BFF` en oscuro (verde, azul y
+violeta más oscuros en claro). Pasan la separación para daltonismo (ΔE ≥ 11) y el contraste con el fondo;
+en oscuro superan la banda de luminosidad recomendada para gráficas, de forma deliberada: bajarla
+convertiría el volt de marca en oliva. Cada anillo lleva su nombre y su valor, así que nunca se
+identifica solo por el color.
+
+## Comparación entre periodos (`analytics.ts`)
+
+Progreso compara el volumen del periodo con el periodo **inmediatamente anterior de la misma
+duración** (`previousRange`): el mes en curso del 1 al 8 se compara con los 8 días anteriores, no con
+el mes completo. Si el periodo anterior no tiene volumen, no se muestra porcentaje (`percentChange`
+devuelve `null`).
+
 ## Atlas en el inicio (`atlasBrief.ts`)
 
 Una sola frase, con prioridad fija: (1) si hoy hay sesión y algún ejercicio tiene historial, la

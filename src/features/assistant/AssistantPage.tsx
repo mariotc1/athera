@@ -228,7 +228,7 @@ function Assistant({ initial, library }: { initial: PlanningProfile; library: Ex
 
   if (proposal) {
     return (
-      <div className="mx-auto max-w-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32 lg:px-0 lg:pt-8">
+      <div className="mx-auto max-w-2xl px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-32 lg:px-0 lg:pt-8">
         <div className="mb-4 flex items-center justify-between">
           <Button variant="ghost" size="sm" icon={<SlidersHorizontal className="size-4" />} onClick={() => setProposal(null)}>
             Ajustar respuestas
@@ -339,7 +339,7 @@ function Assistant({ initial, library }: { initial: PlanningProfile; library: Ex
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] lg:px-0 lg:pt-8">
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+1rem)] lg:px-0 lg:pt-8">
       <div className="flex items-center gap-3">
         <IconButton label={step === 0 ? 'Salir del asistente' : 'Paso anterior'} onClick={() => (step === 0 ? navigate(-1) : setStep(step - 1))} className="-ml-2">
           {step === 0 ? <X className="size-5" /> : <ArrowLeft className="size-5" />}
