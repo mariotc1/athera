@@ -1,0 +1,15 @@
+{
+  "name": "ATHÉRA Screens (Auto Import)",
+  "id": "1702485930164827392",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
