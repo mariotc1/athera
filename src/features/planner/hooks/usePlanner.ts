@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
-import { planRepository, scheduleRepository } from '@/db/repositories';
-import { todayKey } from '@/domain/dates';
+import { planRepository, scheduleRepository, workoutRepository } from '@/db/repositories';
+import { addDaysKey, todayKey } from '@/domain/dates';
 import { analyzeWeek, type SchedulingContext } from '@/domain/scheduling';
-import type { DateKey, ScheduledSession, SessionTemplate, TrainingPlan } from '@/domain/types';
+import type { DateKey, ScheduledSession, SessionTemplate, TrainingPlan, Workout } from '@/domain/types';
 import { scheduleService } from '@/services/scheduleService';
 import { useExerciseMap } from '@/features/library/hooks/useExercises';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
@@ -22,6 +22,14 @@ export function usePlans(): TrainingPlan[] | undefined {
 
 export function useTemplate(id: string | null | undefined): SessionTemplate | null | undefined {
   return useLiveQuery(async () => (id ? ((await planRepository.getTemplate(id)) ?? null) : null), [id]);
+}
+
+/** Entrenos completados de la semana que no salen de una sesión planificada (libres o registrados a posteriori). */
+export function useWeekFreeWorkouts(weekStart: DateKey): Workout[] | undefined {
+  return useLiveQuery(
+    async () => (await workoutRepository.listByRange(weekStart, addDaysKey(weekStart, 6))).filter((w) => w.status === 'completed' && !w.scheduledSessionId),
+    [weekStart],
+  );
 }
 
 /** Sesiones de la semana; garantiza antes que esté materializada desde el plan activo. */
