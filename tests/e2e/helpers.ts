@@ -1,28 +1,45 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Completa el onboarding eligiendo un camino. */
+/**
+ * Completa el onboarding y cierra el recorrido guiado.
+ * - `demo`: carga el plan de ejemplo.
+ * - `manual`: empieza sin plan y crea un plan vacío en el plan semanal.
+ * - `skip`: empieza sin plan.
+ */
 export async function onboard(page: Page, path: 'manual' | 'demo' | 'skip' = 'skip', name = 'Lucía') {
   await page.goto('/');
+  await completeOnboarding(page, path, name);
+}
+
+/** Recorre el onboarding desde la pantalla de bienvenida ya abierta. */
+export async function completeOnboarding(page: Page, path: 'manual' | 'demo' | 'skip' = 'skip', name = 'Lucía') {
   await expect(page).toHaveURL(/bienvenida/);
   await page.getByRole('button', { name: 'Empezar' }).click();
-  await page.getByLabel('¿Cómo te llamas? (opcional)').fill(name);
+  await page.getByRole('button', { name: 'Saltar' }).click();
+  await page.getByLabel('Tu nombre').fill(name);
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Ganar masa muscular' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  const choice = {
-    manual: 'Crear mi plan desde cero',
-    demo: 'Explorar con un plan de ejemplo',
-    skip: 'Ahora no, ir al inicio',
-  }[path];
-  await page.getByRole('button', { name: new RegExp(choice) }).click();
+  await page.getByRole('button', { name: /Entreno con regularidad/ }).click();
+  await page.getByRole('radio', { name: '3 días' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'Completar serie' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: path === 'demo' ? 'Ver un plan de ejemplo' : 'Empezar sin plan' }).click();
   // El onboarding guarda las preferencias antes de navegar: esperamos a que termine.
   await expect(page).not.toHaveURL(/bienvenida/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Saltar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  if (path === 'manual') {
+    await page.goto('/plan/semanal');
+    await page.getByRole('button', { name: 'Crear plan vacío' }).click();
+  }
 }
 
 /** Crea una sesión puntual para hoy con los ejercicios indicados (búsqueda por nombre). */
 export async function createSessionToday(page: Page, name: string, exercises: string[]) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Crear sesión hoy' }).click();
+  await page.getByRole('button', { name: 'Crear sesión para hoy' }).click();
   await page.getByLabel('Nombre').fill(name);
   await page.getByRole('button', { name: 'Añadir ejercicios' }).click();
   for (const ex of exercises) {

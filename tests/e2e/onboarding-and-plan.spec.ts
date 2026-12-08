@@ -3,6 +3,7 @@ import { onboard } from './helpers';
 
 test('1. onboarding inicial y exploración con plan de ejemplo', async ({ page }) => {
   await onboard(page, 'demo');
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Plan' }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await expect(page.getByText('Ejemplo').first()).toBeVisible();
   // El plan de ejemplo se puede adoptar desde el plan semanal.
