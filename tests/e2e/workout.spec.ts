@@ -9,7 +9,7 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
   await page.getByRole('button', { name: 'Comenzar entrenamiento' }).click();
   await expect(page).toHaveURL(/\/entrenamiento$/);
 
-  // 5. Registrar varias series: el peso se propaga a las siguientes.
+  // 5. Registrar varias series: la segunda se completa con la sugerencia (la serie anterior).
   await page.getByLabel('Peso (kg)').first().fill('60');
   await page.getByLabel('Repeticiones').first().fill('8');
   await page.getByRole('button', { name: 'Completar serie' }).first().click();
@@ -20,7 +20,7 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
   // 6. Recargar y reanudar sin perder series.
   await page.reload();
   await expect(page.getByText('2/3 series').first()).toBeVisible();
-  await expect(page.getByLabel('Peso (kg)').nth(2)).toHaveValue('60');
+  await expect(page.getByLabel('Peso (kg)').nth(2)).toHaveAttribute('placeholder', '60');
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
   await page.getByRole('button', { name: 'Reanudar' }).click();

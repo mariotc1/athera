@@ -3,7 +3,8 @@ import { cn } from '@/lib/cn';
 
 /**
  * Celda numérica optimizada para el gimnasio: teclado decimal, acepta coma o punto y
- * guarda en cuanto el valor es válido (no hay que pulsar "guardar").
+ * guarda en cuanto el valor es válido (no hay que pulsar "guardar"). El `placeholder` muestra
+ * en gris la sugerencia que se aplicará si se completa la serie sin escribir.
  */
 export function NumericCell({
   value,
@@ -45,7 +46,10 @@ export function NumericCell({
       placeholder={placeholder ?? '—'}
       onFocus={(e) => {
         setDraft(format(value));
-        requestAnimationFrame(() => e.target.select());
+        // iOS ignora select() dentro del propio foco: se selecciona en el siguiente ciclo para
+        // que lo que escribas sustituya al valor en lugar de añadirse detrás.
+        const el = e.currentTarget;
+        window.setTimeout(() => el.setSelectionRange(0, el.value.length), 0);
       }}
       onChange={(e) => {
         const raw = e.target.value;

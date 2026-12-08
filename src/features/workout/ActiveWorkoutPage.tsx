@@ -155,7 +155,7 @@ export default function ActiveWorkoutPage() {
           </IconButton>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[0.72rem] font-semibold tracking-[0.08em] text-text-3 uppercase">
-              {workout.loggedAfter ? `Registro · ${formatDateKey(workout.date, "EEE d 'de' MMM")}` : 'Entrenamiento en curso'}
+              {workout.loggedAfter ? `Registro · ${formatDateKey(workout.date, "EEE d 'de' MMM")}` : 'En curso'}
             </p>
             <p className="truncate text-body font-semibold text-text">{workout.name}</p>
           </div>

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { motion } from 'motion/react';
+import type { SetValues } from '@/domain/setSuggestion';
 import type { ExerciseSet, ExerciseType, WeightUnit } from '@/domain/types';
 import { kgToUnit, roundForDisplay, unitToKg } from '@/domain/units';
 import { t } from '@/i18n/es';
@@ -18,6 +19,8 @@ export function SetRow({
   index,
   type,
   unit,
+  suggestion,
+  repsHint,
   onChange,
   onToggle,
   onOpenDetail,
@@ -27,13 +30,20 @@ export function SetRow({
   index: number;
   type: ExerciseType;
   unit: WeightUnit;
+  /** Valores en gris (serie anterior o última vez) que se aplican al completar sin escribir. */
+  suggestion: SetValues;
+  /** Rango planificado, como pista cuando no hay sugerencia. */
+  repsHint?: string;
   onChange: (changes: Partial<ExerciseSet>) => void;
   onToggle: () => void;
   onOpenDetail: () => void;
 }) {
-  const weight = set.weightKg === null ? null : roundForDisplay(kgToUnit(set.weightKg, unit), unit);
+  const display = (kg: number | null) => (kg === null ? null : roundForDisplay(kgToUnit(kg, unit), unit));
+  const weight = display(set.weightKg);
   const toKg = (v: number | null) => (v === null ? null : unitToKg(v, unit));
-  const canComplete = type === 'duration' ? !!set.durationSec : type === 'bodyweight_reps' ? !!set.reps : !!set.reps && set.weightKg !== null;
+  const ghost = (v: number | null) => (v === null ? undefined : String(v).replace('.', ','));
+  const reps = set.reps ?? suggestion.reps;
+  const canComplete = type === 'duration' ? !!(set.durationSec ?? suggestion.durationSec) : type === 'bodyweight_reps' ? !!reps : !!reps && (set.weightKg ?? suggestion.weightKg) !== null;
 
   return (
     <motion.div
@@ -57,7 +67,7 @@ export function SetRow({
 
       {type === 'duration' ? (
         <div className="col-span-2">
-          <NumericCell label="Segundos" value={set.durationSec} decimals={false} completed={set.completed} onCommit={(v) => onChange({ durationSec: v })} placeholder="seg" />
+          <NumericCell label="Segundos" value={set.durationSec} decimals={false} completed={set.completed} onCommit={(v) => onChange({ durationSec: v })} placeholder={ghost(suggestion.durationSec) ?? 'seg'} />
         </div>
       ) : (
         <>
@@ -65,10 +75,10 @@ export function SetRow({
             label={type === 'bodyweight_reps' ? `Lastre (${unit})` : `Peso (${unit})`}
             value={weight}
             completed={set.completed}
-            placeholder={type === 'bodyweight_reps' ? '+0' : unit}
+            placeholder={ghost(display(suggestion.weightKg)) ?? (type === 'bodyweight_reps' ? '+0' : unit)}
             onCommit={(v) => onChange({ weightKg: toKg(v) })}
           />
-          <NumericCell label="Repeticiones" value={set.reps} decimals={false} max={500} completed={set.completed} onCommit={(v) => onChange({ reps: v })} placeholder="reps" />
+          <NumericCell label="Repeticiones" value={set.reps} decimals={false} max={500} completed={set.completed} onCommit={(v) => onChange({ reps: v })} placeholder={ghost(suggestion.reps) ?? repsHint ?? 'reps'} />
         </>
       )}
 
