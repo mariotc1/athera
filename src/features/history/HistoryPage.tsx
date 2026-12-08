@@ -8,7 +8,7 @@ import { MUSCULAR_GROUPS } from '@/domain/muscles';
 import type { DateKey, TrainingGroup } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
-import { capitalize, formatDateKey } from '@/lib/format';
+import { capitalize, formatDateKey, formatDurationShort, formatVolume } from '@/lib/format';
 import { historyService } from '@/services/historyService';
 import { Button, EmptyState, Field, PageSkeleton, SectionTitle, Segmented, Select, Sheet } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
@@ -34,7 +34,6 @@ export default function HistoryPage() {
   const [group, setGroup] = useState<TrainingGroup | ''>('');
   const [exerciseId, setExerciseId] = useState('');
   const [status, setStatus] = useState<StatusFilter>('completed');
-  const [limit, setLimit] = useState(30);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
@@ -56,16 +55,20 @@ export default function HistoryPage() {
   });
 
   if (!data) return <PageSkeleton />;
-  const activeFilters = [group !== '', exerciseId !== '', status !== 'completed'].filter(Boolean).length;
+  const activeFilters = [type !== 'all', group !== '', exerciseId !== '', status !== 'completed'].filter(Boolean).length;
   const unit = prefs?.weightUnit ?? 'kg';
   const daySummaries = selected ? summaries.filter((s) => s.workout.date === selected) : [];
   const daySessions = selected ? data.sessions.filter((s) => s.date === selected && s.status !== 'completed' && s.status !== 'in_progress') : [];
 
-  const byMonth = new Map<string, typeof filtered>();
-  for (const s of filtered.slice(0, limit)) {
-    const k = s.workout.date.slice(0, 7);
-    byMonth.set(k, [...(byMonth.get(k) ?? []), s]);
-  }
+  const monthPrefix = `${ym.y}-${String(ym.m).padStart(2, '0')}`;
+  const monthList = filtered.filter((x) => x.workout.date.startsWith(monthPrefix));
+  const monthDone = summaries.filter((x) => x.workout.status === 'completed' && x.workout.date.startsWith(monthPrefix));
+  const month = {
+    sessions: monthDone.length,
+    sets: monthDone.reduce((n, x) => n + x.totals.workingSets, 0),
+    durationSec: monthDone.reduce((n, x) => n + (x.workout.durationSec ?? 0), 0),
+    volumeKg: monthDone.reduce((n, x) => n + x.totals.volumeKg, 0),
+  };
 
   return (
     <ProgressShell view="history">
@@ -100,55 +103,40 @@ export default function HistoryPage() {
           ) : null}
         </div>
 
-        <section className="space-y-4">
-          <SectionTitle>Entrenamientos</SectionTitle>
-          <div className="flex gap-2">
-            <Segmented
-              options={[
-                { value: 'all', label: 'Todo' },
-                { value: 'strength', label: 'Fuerza' },
-                { value: 'cardio', label: 'Cardio' },
-              ]}
-              value={type}
-              onChange={setType}
-              size="sm"
-              ariaLabel="Tipo de actividad"
-            />
+        <section className="space-y-3">
+          <div className="flex items-start justify-between gap-3 px-1">
+            <div className="min-w-0">
+              <h2 className="text-headline font-bold text-text">{capitalize(formatDateKey(`${monthPrefix}-01`, "MMMM 'de' yyyy"))}</h2>
+              <p className="mt-0.5 text-caption text-text-2 tabular">
+                {month.sessions
+                  ? [`${month.sessions} ${month.sessions === 1 ? 'entreno' : 'entrenos'}`, month.sets ? `${month.sets} series` : null, month.durationSec ? formatDurationShort(month.durationSec) : null, month.volumeKg ? formatVolume(month.volumeKg, unit) : null].filter(Boolean).join(' · ')
+                  : 'Sin entrenos este mes'}
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => setFiltersOpen(true)}
               aria-label={activeFilters ? `Filtros (${activeFilters} activos)` : 'Filtros'}
-              className={cn(
-                'flex h-9 shrink-0 items-center gap-1.5 rounded-[13px] px-3 text-[0.75rem] font-semibold',
-                activeFilters ? 'bg-accent text-accent-text' : 'bg-surface-2 text-text-2',
-              )}
+              className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-caption font-semibold', activeFilters ? 'bg-accent text-accent-text' : 'border border-border bg-surface/70 text-text-2')}
             >
               <SlidersHorizontal className="size-4" aria-hidden />
-              {activeFilters ? activeFilters : 'Filtros'}
+              {activeFilters ? activeFilters : 'Filtrar'}
             </button>
           </div>
 
           {summaries.length === 0 ? (
             <EmptyState icon={<History className="size-6" />} title="Tu historial está vacío" description="Cuando completes tu primer entrenamiento aparecerá aquí, con todas sus series." />
-          ) : filtered.length === 0 ? (
-            <EmptyState icon={<CalendarX2 className="size-6" />} title="Sin resultados" description="Ningún entrenamiento coincide con los filtros." />
+          ) : monthList.length === 0 ? (
+            <p className="flex items-center gap-2.5 rounded-[20px] border border-dashed border-border px-4 py-3.5 text-caption text-text-3">
+              <CalendarX2 className="size-4" aria-hidden /> {activeFilters ? 'Ningún entreno de este mes coincide con los filtros.' : 'Nada registrado este mes.'}
+            </p>
           ) : (
-            [...byMonth].map(([month, list]) => (
-              <div key={month}>
-                <p className="mb-2 px-1 text-caption font-bold text-text-2">{capitalize(formatDateKey(`${month}-01`, "MMMM 'de' yyyy"))}</p>
-                <div className="space-y-2">
-                  {list.map((s) => (
-                    <WorkoutCard key={s.workout.id} summary={s} unit={unit} />
-                  ))}
-                </div>
-              </div>
-            ))
+            <div className="space-y-2">
+              {monthList.map((s) => (
+                <WorkoutCard key={s.workout.id} summary={s} unit={unit} />
+              ))}
+            </div>
           )}
-          {filtered.length > limit ? (
-            <Button variant="secondary" block onClick={() => setLimit(limit + 30)}>
-              Mostrar más ({filtered.length - limit} restantes)
-            </Button>
-          ) : null}
         </section>
       </div>
 
@@ -162,6 +150,7 @@ export default function HistoryPage() {
               <Button
                 variant="ghost"
                 onClick={() => {
+                  setType('all');
                   setGroup('');
                   setExerciseId('');
                   setStatus('completed');
@@ -171,12 +160,24 @@ export default function HistoryPage() {
               </Button>
             ) : null}
             <Button block onClick={() => setFiltersOpen(false)}>
-              Ver {filtered.length} {filtered.length === 1 ? 'entreno' : 'entrenos'}
+              Ver {monthList.length} {monthList.length === 1 ? 'entreno' : 'entrenos'}
             </Button>
           </div>
         }
       >
         <div className="space-y-4">
+          <Field label="Tipo">
+            <Segmented
+              options={[
+                { value: 'all', label: 'Todo' },
+                { value: 'strength', label: 'Fuerza' },
+                { value: 'cardio', label: 'Cardio' },
+              ]}
+              value={type}
+              onChange={setType}
+              ariaLabel="Tipo de actividad"
+            />
+          </Field>
           <Field label="Grupo muscular" htmlFor="h-group">
             <Select id="h-group" value={group} onChange={(e) => setGroup(e.target.value as TrainingGroup | '')}>
               <option value="">Todos</option>

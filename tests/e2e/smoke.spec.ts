@@ -12,6 +12,8 @@ test('navegación principal y tema oscuro', async ({ page }) => {
   ] as const) {
     await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: label }).click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    // Ninguna pestaña desborda en horizontal.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), label).toBeLessThanOrEqual(0);
   }
   await page.getByRole('tab', { name: 'Oscuro' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

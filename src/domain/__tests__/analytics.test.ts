@@ -1,18 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { classifySet, exerciseProgress, groupStats, muscleStats, overview, percentChange, periodRange, previousRange, weeklyBuckets, weeklyStreak, type EffortSettings } from '@/domain/analytics';
+import { classifySet, exerciseProgress, groupStats, muscleStats, weeklyBuckets, weeklyStreak, type EffortSettings } from '@/domain/analytics';
 import { set, snapshot, workout, workoutExercise } from '@/test/factories';
 
 const settings: EffortSettings = { rirThreshold: 3, countUnknown: true, secondaryWeight: 0.5 };
-
-describe('periodos', () => {
-  it('calcula rangos que terminan hoy', () => {
-    expect(periodRange('week', '2026-11-25')).toEqual({ from: '2026-11-23', to: '2026-11-25' });
-    expect(periodRange('month', '2026-11-25')).toEqual({ from: '2026-11-01', to: '2026-11-25' });
-    expect(periodRange('3m', '2026-11-25').from).toBe('2026-08-26');
-    expect(periodRange('custom', '2026-11-25', { from: '2026-01-01', to: '2026-02-01' })).toEqual({ from: '2026-01-01', to: '2026-02-01' });
-    expect(periodRange('custom', '2026-11-25', { from: '2026-03-01', to: '2026-02-01' }).from).toBe('2026-11-23');
-  });
-});
 
 describe('series efectivas', () => {
   it('clasifica según tipo y RIR', () => {
@@ -50,8 +40,8 @@ describe('series efectivas', () => {
   });
 });
 
-describe('resumen y semanas', () => {
-  it('agrega por semana, excluye abandonados y mide consistencia sin penalizar la semana en curso', () => {
+describe('semanas', () => {
+  it('agrega por semana y excluye abandonados', () => {
     const a = workout({ id: 'a', date: '2026-11-03', durationSec: 3600 });
     const b = workout({ id: 'b', date: '2026-11-05', durationSec: 1800 });
     const c = workout({ id: 'c', date: '2026-11-12', status: 'abandoned' });
@@ -62,10 +52,7 @@ describe('resumen y semanas', () => {
     const weeks = weeklyBuckets(data, range);
     expect(weeks.map((w) => w.sessions)).toEqual([2, 0, 0, 1]);
     expect(weeks[0]!.volumeKg).toBe(1000);
-    const o = overview(data, [], range, 2, '2026-11-25');
-    expect(o.sessions).toBe(3);
-    expect(o.durationSec).toBe(5400);
-    expect(o.consistency).toEqual({ met: 1, total: 3 });
+    expect(weeks[0]!.durationSec).toBe(5400);
   });
 });
 
@@ -106,18 +93,5 @@ describe('racha semanal', () => {
     const s3 = weeklyStreak([...dates, '2026-11-17', '2026-11-19', '2026-11-25'], 2, '2026-11-25');
     expect(s3.current).toBe(4);
     expect(s3.best).toBe(4);
-  });
-});
-
-describe('comparación con el periodo anterior', () => {
-  it('toma un rango de la misma duración justo antes', () => {
-    expect(previousRange({ from: '2026-12-01', to: '2026-12-08' })).toEqual({ from: '2026-11-23', to: '2026-11-30' });
-    expect(previousRange({ from: '2026-12-07', to: '2026-12-07' })).toEqual({ from: '2026-12-06', to: '2026-12-06' });
-  });
-
-  it('calcula la variación solo si hay base', () => {
-    expect(percentChange(120, 100)).toBe(20);
-    expect(percentChange(50, 200)).toBe(-75);
-    expect(percentChange(10, 0)).toBeNull();
   });
 });

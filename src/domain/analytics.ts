@@ -1,34 +1,12 @@
-import { addDaysKey, daysBetween, fromDateKey, toDateKey, weekStartOf } from './dates';
+import { addDaysKey, daysBetween, weekStartOf } from './dates';
 import { MUSCLE_GROUP, MUSCULAR_GROUPS } from './muscles';
 import { estimatedOneRepMax, isWorkingSet, setVolumeKg, workoutTotals } from './workoutMetrics';
-import type { DateKey, ExerciseSet, MuscleId, PersonalRecord, TrainingGroup, Workout, WorkoutExercise } from './types';
+import type { DateKey, ExerciseSet, MuscleId, TrainingGroup, Workout, WorkoutExercise } from './types';
 import { MUSCLE_IDS } from './types';
-import { addMonths, addYears, startOfMonth } from 'date-fns';
-
-export type Period = 'week' | 'month' | '3m' | '6m' | 'year' | 'custom';
 
 export interface DateRange {
   from: DateKey;
   to: DateKey;
-}
-
-/** Rango de fechas de un periodo, terminando hoy. */
-export function periodRange(period: Period, today: DateKey, custom?: DateRange): DateRange {
-  const d = fromDateKey(today);
-  switch (period) {
-    case 'week':
-      return { from: weekStartOf(today), to: today };
-    case 'month':
-      return { from: toDateKey(startOfMonth(d)), to: today };
-    case '3m':
-      return { from: addDaysKey(toDateKey(addMonths(d, -3)), 1), to: today };
-    case '6m':
-      return { from: addDaysKey(toDateKey(addMonths(d, -6)), 1), to: today };
-    case 'year':
-      return { from: addDaysKey(toDateKey(addYears(d, -1)), 1), to: today };
-    case 'custom':
-      return custom && custom.from <= custom.to ? custom : { from: weekStartOf(today), to: today };
-  }
 }
 
 export interface AnalyticsInput {
@@ -42,18 +20,6 @@ export function inRange(data: AnalyticsInput, range: DateRange): AnalyticsInput 
   const workouts = data.workouts.filter((w) => w.status === 'completed' && w.date >= range.from && w.date <= range.to);
   const ids = new Set(workouts.map((w) => w.id));
   return { workouts, exercises: data.exercises.filter((e) => ids.has(e.workoutId)), sets: data.sets.filter((s) => ids.has(s.workoutId)) };
-}
-
-/** Rango de la misma duración inmediatamente anterior, para comparar periodos de forma justa. */
-export function previousRange(range: DateRange): DateRange {
-  const days = daysBetween(range.from, range.to) + 1;
-  return { from: addDaysKey(range.from, -days), to: addDaysKey(range.from, -1) };
-}
-
-/** Variación porcentual redondeada; null si no hay base con la que comparar. */
-export function percentChange(current: number, previous: number): number | null {
-  if (previous <= 0) return null;
-  return Math.round(((current - previous) / previous) * 100);
 }
 
 export interface WeekBucket {
@@ -86,38 +52,6 @@ export function weeklyBuckets(data: AnalyticsInput, range: DateRange): WeekBucke
     b.durationSec += w.durationSec ?? 0;
   }
   return [...buckets.values()].map(({ days, ...b }) => ({ ...b, activeDays: days.size, volumeKg: Math.round(b.volumeKg) }));
-}
-
-export interface Overview {
-  sessions: number;
-  activeDays: number;
-  workingSets: number;
-  volumeKg: number;
-  durationSec: number;
-  records: number;
-  /** Semanas completas que cumplieron el objetivo / semanas completas del rango. */
-  consistency: { met: number; total: number };
-}
-
-export function overview(data: AnalyticsInput, records: readonly PersonalRecord[], range: DateRange, weeklyTarget: number, today: DateKey): Overview {
-  const scoped = inRange(data, range);
-  const totals = workoutTotals(scoped.exercises, scoped.sets);
-  const weeks = weeklyBuckets(data, range);
-  const currentWeek = weekStartOf(today);
-  // La semana en curso solo cuenta si ya ha cumplido el objetivo (no se penaliza a mitad de semana).
-  const evaluated = weeks.filter((w) => w.weekStart < currentWeek || w.activeDays >= weeklyTarget);
-  return {
-    sessions: scoped.workouts.length,
-    activeDays: new Set(scoped.workouts.map((w) => w.date)).size,
-    workingSets: totals.workingSets,
-    volumeKg: totals.volumeKg,
-    durationSec: scoped.workouts.reduce((a, w) => a + (w.durationSec ?? 0), 0),
-    records: records.filter((r) => {
-      const d = toDateKey(new Date(r.achievedAt));
-      return d >= range.from && d <= range.to;
-    }).length,
-    consistency: { met: evaluated.filter((w) => w.activeDays >= weeklyTarget).length, total: evaluated.length },
-  };
 }
 
 // ---------------------------------------------------------------------------
