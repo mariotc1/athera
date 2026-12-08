@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { recordRepository, workoutRepository } from '@/db/repositories';
-import type { ExerciseSet, PersonalRecord, Workout, WorkoutExercise } from '@/domain/types';
+import { recordRepository, scheduleRepository, workoutRepository } from '@/db/repositories';
+import type { DateKey, ExerciseSet, PersonalRecord, ScheduledSession, Workout, WorkoutExercise } from '@/domain/types';
 import { workoutService, type PreviousPerformance } from '@/services/workoutService';
 
 export interface WorkoutBundle {
@@ -39,4 +39,12 @@ export function usePreviousPerformance(exerciseId: string, excludeWorkoutId?: st
 
 export function useWorkoutRecords(workoutId: string | undefined): PersonalRecord[] | undefined {
   return useLiveQuery(async () => (workoutId ? recordRepository.listByWorkout(workoutId) : []), [workoutId]);
+}
+
+/** Sesiones de un día pasado que aún pueden registrarse (planificadas o saltadas). */
+export function useLoggableSessions(date: DateKey | null): ScheduledSession[] | undefined {
+  return useLiveQuery(
+    async () => (date ? (await scheduleRepository.listByDate(date)).filter((s) => s.status === 'planned' || s.status === 'skipped') : []),
+    [date],
+  );
 }

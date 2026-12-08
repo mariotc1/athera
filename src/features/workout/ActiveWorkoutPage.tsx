@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { workoutTotals } from '@/domain/workoutMetrics';
 import type { Exercise } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
-import { formatClock } from '@/lib/format';
+import { formatClock, formatDateKey } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { workoutService, WorkoutInProgressError } from '@/services/workoutService';
 import { gamificationService } from '@/services/gamificationService';
@@ -115,10 +115,10 @@ export default function ActiveWorkoutPage() {
     if (created[0]) focus(created[0].id);
   };
 
-  const finish = async (feedback: Parameters<typeof workoutService.finish>[1], notes: string) => {
+  const finish = async (feedback: Parameters<typeof workoutService.finish>[1], notes: string, durationMin?: number) => {
     setSaving(true);
     try {
-      await workoutService.finish(workout.id, feedback, notes);
+      await workoutService.finish(workout.id, feedback, notes, durationMin !== undefined ? durationMin * 60 : undefined);
       haptic('success');
       const unlocked = await gamificationService.evaluateAndPersist().catch(() => []);
       for (const a of unlocked) toast.success(`Logro desbloqueado: ${a.title}`);
@@ -154,7 +154,9 @@ export default function ActiveWorkoutPage() {
             <ChevronDown className="size-6" />
           </IconButton>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.72rem] font-semibold tracking-[0.08em] text-text-3 uppercase">Entrenamiento en curso</p>
+            <p className="truncate text-[0.72rem] font-semibold tracking-[0.08em] text-text-3 uppercase">
+              {workout.loggedAfter ? `Registro · ${formatDateKey(workout.date, "EEE d 'de' MMM")}` : 'Entrenamiento en curso'}
+            </p>
             <p className="truncate text-body font-semibold text-text">{workout.name}</p>
           </div>
           <IconButton label="Más opciones" onClick={() => setMenuOpen(true)}>
@@ -169,9 +171,13 @@ export default function ActiveWorkoutPage() {
           <div className="mt-2 flex items-center justify-between gap-3 text-[0.72rem] font-semibold text-text-3">
             <span className="tabular">{doneSets}/{totalSets} series completadas</span>
             <span className="flex items-center gap-1.5">
-              <span className="tabular font-bold text-accent" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
-                {formatClock(elapsed)}
-              </span>
+              {workout.loggedAfter ? (
+                <span className="font-bold text-accent">{Math.round((workout.durationSec ?? 0) / 60)} min</span>
+              ) : (
+                <span className="tabular font-bold text-accent" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
+                  {formatClock(elapsed)}
+                </span>
+              )}
               <span aria-hidden>·</span>
               <span className="tabular">{totals.completedExercises}/{exercises.length} ejercicios</span>
             </span>
@@ -199,6 +205,7 @@ export default function ActiveWorkoutPage() {
               index={i}
               count={exercises.length}
               onNext={() => goNext(i)}
+              autoRest={!workout.loggedAfter}
             />
           ))
         )}
@@ -222,7 +229,8 @@ export default function ActiveWorkoutPage() {
         pendingSets={totalSets - doneSets}
         hasActivity={doneSets > 0 || cardioDone > 0}
         saving={saving}
-        onConfirm={(fb, notes) => void finish(fb, notes)}
+        durationMin={workout.loggedAfter ? Math.round((workout.durationSec ?? 3600) / 60) : undefined}
+        onConfirm={(fb, notes, minutes) => void finish(fb, notes, minutes)}
       />
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Entrenamiento">
         <div className="-mx-5 divide-y divide-border border-y border-border">

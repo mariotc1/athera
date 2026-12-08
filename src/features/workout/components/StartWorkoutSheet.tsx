@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CalendarCheck, ChevronRight, Dumbbell, Footprints } from 'lucide-react';
+import { CalendarCheck, ChevronRight, Dumbbell, Footprints, History } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { scheduleRepository } from '@/db/repositories';
@@ -11,6 +11,7 @@ import { Sheet } from '@/ui';
 import { useExercises } from '@/features/library/hooks/useExercises';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { sessionMeta } from '@/features/planner/planText';
+import { LogPastWorkoutSheet } from './LogPastWorkoutSheet';
 
 /** Opciones para empezar a entrenar: sesión de hoy, entrenamiento libre o cardio. */
 export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -19,6 +20,7 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
   const todaySessions = useLiveQuery(async () => (await scheduleRepository.listByDate(today)).filter((s) => s.status === 'planned'), [today]);
   const exercises = useExercises();
   const [cardioOpen, setCardioOpen] = useState(false);
+  const [pastOpen, setPastOpen] = useState(false);
   const cardio = exercises?.filter((e) => e.type === 'cardio') ?? [];
 
   const start = async (fn: () => Promise<unknown>) => {
@@ -49,15 +51,24 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
 
   return (
     <>
-      <Sheet open={open && !cardioOpen} onClose={onClose} title="Empezar a entrenar">
+      <Sheet open={open && !cardioOpen && !pastOpen} onClose={onClose} title="Empezar a entrenar">
         <div className="space-y-2.5">
           {todaySessions?.map((s) =>
             option(<CalendarCheck className="size-5" />, s.name, `Planificada hoy · ${sessionMeta(s)}`, () => void start(() => workoutService.startFromSession(s.id)), s.id),
           )}
           {option(<Dumbbell className="size-5" />, 'Entrenamiento libre', 'Añade ejercicios sobre la marcha', () => void start(() => workoutService.startFree()))}
           {option(<Footprints className="size-5" />, 'Cardio', 'Carrera, bici, natación, comba…', () => setCardioOpen(true))}
+          {option(<History className="size-5" />, 'Registrar un entreno pasado', '¿Entrenaste sin el móvil? Apúntalo ahora', () => setPastOpen(true))}
         </div>
       </Sheet>
+      <LogPastWorkoutSheet
+        key={String(pastOpen)}
+        open={open && pastOpen}
+        onClose={() => {
+          setPastOpen(false);
+          onClose();
+        }}
+      />
       <Sheet open={open && cardioOpen} onClose={() => setCardioOpen(false)} title="¿Qué actividad?">
         <div className="space-y-2">
           {cardio.map((ex: Exercise) => (

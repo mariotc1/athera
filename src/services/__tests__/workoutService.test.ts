@@ -111,6 +111,40 @@ describe('entrenamiento activo', () => {
     expect((await recordRepository.listAll()).length).toBe(records.length);
   });
 
+  it('registra a posteriori un entreno libre en su fecha y con la duración indicada', async () => {
+    const [bench] = await lib('bench-press-barbell');
+    const w = await workoutService.startFree('Ayer', [bench!], { date: '2026-11-21', durationMin: 50 });
+    expect(w).toMatchObject({ date: '2026-11-21', loggedAfter: true, durationSec: 3000 });
+    await completeAll(w.id, 60, 8);
+    // Pasa un rato registrando: no debe afectar a la duración ni a la fecha.
+    vi.setSystemTime(new Date('2026-11-23T12:00:00'));
+    await workoutService.finish(w.id, undefined, undefined, 55 * 60);
+    const saved = await workoutRepository.get(w.id);
+    expect(saved).toMatchObject({ status: 'completed', date: '2026-11-21', durationSec: 3300 });
+    expect(saved!.endedAt! < '2026-11-22').toBe(true);
+    const sets = await workoutRepository.listSets(w.id);
+    expect(sets.every((x) => x.completedAt === saved!.endedAt)).toBe(true);
+  });
+
+  it('registra una sesión pasada saltada y la marca como completada', async () => {
+    await planService.createPlan({ name: 'P', splitType: 'custom' }, [
+      { weekday: 6, name: 'Pierna', kind: 'strength', groups: ['quads'], estimatedMin: 40, exercises: [{ key: 'a', exerciseId: 'bench-press-barbell', sets: 2, repsMin: 6, repsMax: 10, restSec: 120 }] },
+    ]);
+    await scheduleService.ensureWeek('2026-11-16', '2026-11-16');
+    const [session] = await scheduleRepository.listByDate('2026-11-22');
+    await scheduleRepository.update(session!.id, { status: 'skipped' });
+    const w = await workoutService.startFromSession(session!.id, { date: '2026-11-22', durationMin: 40 });
+    expect(w.date).toBe('2026-11-22');
+    await completeAll(w.id, 50, 10);
+    await workoutService.finish(w.id);
+    expect((await scheduleRepository.get(session!.id))?.status).toBe('completed');
+    expect((await workoutRepository.get(w.id))?.durationSec).toBe(2400);
+  });
+
+  it('no permite registrar a posteriori hoy ni días futuros', async () => {
+    await expect(workoutService.startFree('X', [], { date: '2026-11-23', durationMin: 30 })).rejects.toThrow(/días anteriores/);
+  });
+
   it('no permite finalizar un entreno vacío', async () => {
     const w = await workoutService.startFree('Vacío', await lib('bench-press-barbell'));
     await expect(workoutService.finish(w.id)).rejects.toThrow(/al menos una serie/);
