@@ -136,14 +136,15 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
 - **Plan**: selector de día (`DayPicker`) + agenda del día (`DayAgenda`) en lugar de la semana en
   vertical. La agenda incluye los entrenos completados fuera del plan (`useWeekFreeWorkouts`), que
   también marcan el día en el inicio.
-- **Progreso**: tres vistas de la misma pestaña (`ProgressShell`): Resumen (`/progreso`), Cuerpo
-  (`/progreso/anatomia`) e Historial (`/historial`). El resumen muestra una cifra protagonista con su
-  variación frente al periodo anterior; volumen, sesiones, series y tiempo se eligen tocando su
-  casilla y la gráfica semanal cambia con ellos, así cada dato aparece una sola vez. En móvil el
-  detalle de un músculo se abre en una hoja y los filtros del historial también.
+- **Progreso**: tres vistas de la misma pestaña (`ProgressShell`, cuyo título es el propio selector):
+  Cuerpo (`/progreso`), Ejercicios (`/progreso/ejercicios`) e Historial (`/historial`).
+  `/progreso/anatomia` redirige a Cuerpo. Cuerpo usa `RotatableBody` (las vistas anterior y posterior
+  son dos caras de una pieza 3D que se gira con el dedo; un toque sin arrastrar selecciona) y
+  `useBodyStatus`. Historial sigue al mes del calendario y lleva su resumen; los filtros viven en una hoja.
 - **Entreno activo**: las series nacen vacías y muestran en gris la sugerencia de
   `suggestSetValues` (ver METHODOLOGY); completar una serie vacía la aplica.
-- **Coach**: titular de Atlas (`coachHeadline`), filtros por tema y recuperación en rejilla.
+- **Coach**: titular de Atlas (`coachHeadline`), filtros por tema y la tarjeta «Tu cuerpo hoy», que
+  enlaza con Progreso › Cuerpo (una sola fuente para la recuperación: `useBodyStatus`).
 - `HeroGlow` (halo superior) y las superficies `bg-surface/70` con borde son el lenguaje común de
   las pantallas principales.
 - Las cabeceras usan `calc(env(safe-area-inset-top) + X)`: en PWA de iOS el sistema difumina el

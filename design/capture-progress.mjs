@@ -1,6 +1,6 @@
 /**
- * Captura Progreso: resumen, cuerpo (mapa muscular) e historial como tres vistas de la misma
- * pestaña, más el entreno activo con las sugerencias de la última vez.
+ * Captura Progreso: Cuerpo (figura girable con el estado de cada músculo), Ejercicios (mejor
+ * peso por grupo) e Historial (mes del calendario), más el entreno activo con sugerencias.
  *
  * Uso (con la app servida en http://localhost:4174):
  *   node design/capture-progress.mjs
@@ -11,11 +11,13 @@ import path from 'node:path';
 import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
-  'progress-empty': ['Progreso · Sin datos', 'Atlas explica qué aparecerá aquí y lleva a la acción: nada de cifras inventadas.'],
-  progress: ['Progreso · Resumen', 'Una cifra protagonista con su variación real; volumen, sesiones, series y tiempo se eligen tocando su casilla y la gráfica semanal cambia con ellos.'],
-  'progress-body': ['Progreso · Cuerpo', 'El mapa muscular a un toque: calor por series efectivas y ranking de músculos trabajados.'],
-  'progress-body-detail': ['Progreso · Detalle de músculo', 'Hoja con último entreno, sesiones, series, intervalo orientativo y ejercicios recientes.'],
-  history: ['Progreso · Historial', 'Calendario con intensidad, el día elegido y la lista de entrenos; los filtros esperan en una hoja.'],
+  'progress-empty': ['Progreso · Cuerpo sin datos', 'La figura ya se puede girar y tocar; Atlas explica qué aparecerá al registrar.'],
+  'progress-body': ['Progreso · Cuerpo', 'Figura girable con el dedo: rojo recién entrenado, ámbar recuperando, volt listo. Debajo, cuánto le falta a cada músculo.'],
+  'progress-body-back': ['Progreso · Cuerpo de espaldas', 'Misma figura girada: la cara posterior con su estado.'],
+  'progress-body-detail': ['Progreso · Detalle de músculo', 'En lenguaje claro: hace cuánto lo entrenaste, cuánto suele necesitar y cuándo estará listo.'],
+  progress: ['Progreso · Ejercicios', 'Tus ejercicios por grupo muscular con tu mejor peso real, la última vez y si subes o bajas.'],
+  'history-detail': ['Historial · Detalle', 'Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.'],
+  history: ['Progreso · Historial', 'El mes del calendario manda: resumen del mes y sus entrenos; filtros en una hoja.'],
   'active-sets': ['Entreno · Sugerencias', 'Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.'],
 };
 const STALE = ['progress-detail', 'progress-exercises', 'progress-anatomy'];
@@ -25,22 +27,26 @@ await onboard('Empezar sin plan');
 await page.goto(`${BASE}/progreso`);
 await shot('progress-empty');
 
-// Periodo anterior (hace 12 días, más ligero) y periodo actual (ayer, más pesado).
-await logYesterday(['Press de banca con barra', 'Sentadilla con barra'], { daysAgo: 12, weight: 50 });
-await logYesterday(['Press de banca con barra', 'Sentadilla con barra', 'Remo con barra'], { weight: 62.5 });
+await logYesterday(['Press de banca con barra', 'Sentadilla con barra'], { daysAgo: 4, weight: 50 });
+await logYesterday(['Press de banca con barra', 'Remo con barra', 'Curl con barra'], { weight: 62.5 });
 
 await page.goto(`${BASE}/progreso`);
-await shot('progress');
-await page.getByRole('tab', { name: 'Cuerpo' }).click();
-await page.waitForURL(/anatomia/);
-await page.getByRole('tab', { name: '30 días' }).click();
 await shot('progress-body');
-await page.getByRole('button', { name: /^Cuádriceps \d/ }).click();
+await page.getByRole('button', { name: /^Girar/ }).click();
+await shot('progress-body-back');
+await page.getByRole('button', { name: /^Girar/ }).click();
+await page.locator('section[aria-label="Recuperándose"] button').first().click();
 await shot('progress-body-detail');
 await page.keyboard.press('Escape');
-await page.getByRole('tab', { name: 'Historial' }).click();
+await page.getByRole('link', { name: 'Ejercicios' }).click();
+await page.waitForURL(/ejercicios/);
+await shot('progress');
+await page.getByRole('link', { name: 'Historial', exact: true }).click();
 await page.waitForURL(/historial/);
 await shot('history');
+await page.locator('a[href^="/historial/"]').first().click();
+await page.waitForURL(/historial\/.+/);
+await shot('history-detail');
 
 // Entreno nuevo con un ejercicio ya hecho: las series muestran la sugerencia.
 await page.goto(`${BASE}/entrenamiento?libre=1`);

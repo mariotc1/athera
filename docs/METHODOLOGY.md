@@ -69,8 +69,7 @@ base (36 h pequeño · 48 h mediano · 60 h grande)
 × multiplicador del usuario
 ```
 
-Se comunica como estimación («intervalo corto», «intervalo amplio»), nunca como músculo
-«recuperado».
+Se comunica como estimación (ver «Estado del cuerpo»), nunca como músculo «recuperado».
 
 ## Conflictos de calendario (`scheduling.ts`)
 
@@ -120,12 +119,32 @@ en oscuro superan la banda de luminosidad recomendada para gráficas, de forma d
 convertiría el volt de marca en oliva. Cada anillo lleva su nombre y su valor, así que nunca se
 identifica solo por el color.
 
-## Comparación entre periodos (`analytics.ts`)
+## Estado del cuerpo (`bodyStatus.ts`)
 
-Progreso compara el volumen del periodo con el periodo **inmediatamente anterior de la misma
-duración** (`previousRange`): el mes en curso del 1 al 8 se compara con los 8 días anteriores, no con
-el mes completo. Si el periodo anterior no tiene volumen, no se muestra porcentaje (`percentChange`
-devuelve `null`).
+Traduce la estimación de recuperación (`recoveryEstimates`, últimos 6 días) a un estado por músculo
+y a frases sin jerga:
+
+| Estado | Regla | Color |
+| --- | --- | --- |
+| Recién entrenado | < 50 % de la ventana orientativa | rojo (`--danger`) |
+| Recuperando | 50–100 % de la ventana | ámbar (`--warning`) |
+| Listo | ventana cumplida | volt (`--accent`) |
+| Sin entrenar esta semana | sin estímulo en 6 días | neutro |
+
+Cada músculo se explica así: «Lo entrenaste hace 28 h y suele necesitar unas 45 h para recuperarse.
+Estará listo mañana por la tarde». Se indica siempre que es una estimación; nunca se afirma que un
+músculo esté recuperado fisiológicamente. El color nunca va solo: lleva etiqueta y horas.
+
+Atlas usa el mismo estado en el inicio: si hoy toca una sesión con un músculo **recién entrenado**,
+lo avisa antes que cualquier otro mensaje y sugiere bajar series o mover la sesión.
+
+## Tablero de ejercicios (`exerciseBoard.ts`)
+
+Progreso › Ejercicios agrupa cada ejercicio por su músculo principal (orden fijo de grupos) y muestra:
+el **mejor peso real** registrado (a igual peso, más repeticiones; nunca un 1RM estimado), la última
+sesión y la diferencia con la sesión anterior (kg, o repeticiones si no hay carga). Se sustituyó la
+cifra de volumen por periodo y los filtros de semana/mes/año: el usuario quiere ver cuánto levanta y
+si va a más. El volumen y los totales siguen visibles por mes en Historial y por entreno en su detalle.
 
 ## Atlas en el inicio (`atlasBrief.ts`)
 

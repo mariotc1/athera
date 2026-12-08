@@ -10,7 +10,7 @@ import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 const SCREENS = {
   'coach-empty': ['Coach · Sin datos', 'Atlas explica qué analizará y lleva al plan: nada de consejos inventados.'],
   coach: ['Coach', 'Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.'],
-  'coach-recovery': ['Coach · Recuperación', 'Recuperación estimada en rejilla compacta, con su metodología a un toque.'],
+  'coach-recovery': ['Coach · Tu cuerpo hoy', 'Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.'],
 };
 
 const { browser, page, shots, shot, onboard, logYesterday } = await openPhone();
@@ -24,7 +24,7 @@ await logYesterday(['Sentadilla con barra', 'Peso muerto rumano', 'Remo con barr
 
 await page.goto(`${BASE}/coach`);
 await shot('coach');
-await page.getByText('Recuperación estimada').first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80 }));
+await page.getByText('Tu cuerpo hoy').first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80 }));
 await shot('coach-recovery');
 await browser.close();
 
