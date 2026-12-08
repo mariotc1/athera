@@ -11,7 +11,7 @@ function Shell({ eyebrow, accent, children }: { eyebrow: ReactNode; accent?: boo
   return (
     <section
       aria-label="Hoy"
-      className={cn('relative overflow-hidden rounded-[28px] border bg-surface p-5 lg:p-6', accent ? 'border-accent/25' : 'border-border')}
+      className={cn('relative overflow-hidden rounded-[28px] border bg-surface p-4.5 lg:p-6', accent ? 'border-accent/25' : 'border-border')}
     >
       {accent ? (
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-[radial-gradient(circle,var(--hero-glow),transparent_70%)]" />
@@ -25,7 +25,7 @@ function Shell({ eyebrow, accent, children }: { eyebrow: ReactNode; accent?: boo
 }
 
 function Title({ children }: { children: ReactNode }) {
-  return <h2 className="mt-2 text-[1.75rem] leading-[1.08] font-bold tracking-[-0.035em] text-balance text-text">{children}</h2>;
+  return <h2 className="mt-1.5 text-[1.5rem] leading-[1.1] font-bold tracking-[-0.035em] text-balance text-text">{children}</h2>;
 }
 
 /**
@@ -95,7 +95,7 @@ export function TodayPanel({
           ) : null}
           {main.groups.length ? <span className="truncate">{main.groups.map((g) => t.groups[g]).join(' · ')}</span> : null}
         </p>
-        <div className="mt-5 flex gap-2.5">
+        <div className="mt-4 flex gap-2.5">
           <Button size="lg" className="flex-1" icon={<Play className="size-5 fill-current" />} onClick={() => navigate(`/entrenamiento?sesion=${main.id}`)}>
             Empezar
           </Button>
@@ -151,14 +151,15 @@ export function TodayPanel({
 
   return (
     <Shell accent eyebrow={<span className="text-accent">Empieza aquí</span>}>
-      <Title>Monta tu semana en un minuto</Title>
-      <p className="mt-1.5 text-body text-text-2">Te propongo un plan con tus días y tu tiempo. Lo editas a tu gusto.</p>
-      <Button size="lg" block className="mt-5" icon={<WandSparkles className="size-5" />} onClick={() => navigate('/plan/asistente')}>
-        Crear mi plan
-      </Button>
-      <Button block variant="ghost" className="mt-1.5" onClick={onStartFree}>
-        O empieza un entreno libre
-      </Button>
+      <Title>Tu semana en un minuto</Title>
+      <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-2.5">
+        <Button size="lg" className="min-w-0 whitespace-nowrap" icon={<WandSparkles className="size-5" />} onClick={() => navigate('/plan/asistente')}>
+          Crear plan
+        </Button>
+        <Button size="lg" variant="secondary" className="min-w-0 whitespace-nowrap" onClick={onStartFree}>
+          Entreno libre
+        </Button>
+      </div>
     </Shell>
   );
 }

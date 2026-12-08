@@ -39,7 +39,7 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
   };
 
   const option = (icon: ReactNode, title: string, subtitle: string, onClick: () => void, key?: string) => (
-    <button key={key ?? title} type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 text-left active:bg-surface-2">
+    <button key={key ?? title} type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-[20px] border border-border bg-surface/70 p-3.5 text-left active:bg-surface-2">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-accent">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-text">{title}</span>
@@ -72,7 +72,7 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
       <Sheet open={open && cardioOpen} onClose={() => setCardioOpen(false)} title="¿Qué actividad?">
         <div className="space-y-2">
           {cardio.map((ex: Exercise) => (
-            <button key={ex.id} type="button" onClick={() => void start(() => workoutService.startFree(ex.nameEs, [ex]))} className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left active:bg-surface-2">
+            <button key={ex.id} type="button" onClick={() => void start(() => workoutService.startFree(ex.nameEs, [ex]))} className="flex w-full items-center gap-3 rounded-[20px] border border-border bg-surface/70 p-3 text-left active:bg-surface-2">
               <ExerciseVisual exercise={ex} size="sm" />
               <span className="flex-1 font-semibold text-text">{ex.nameEs}</span>
               <ChevronRight className="size-4 text-text-3" aria-hidden />

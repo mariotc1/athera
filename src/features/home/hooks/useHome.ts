@@ -4,6 +4,8 @@ import { todayKey } from '@/domain/dates';
 import type { ScheduledSession, UserPreferences } from '@/domain/types';
 import { weekRings, type Ring } from '@/domain/weekRings';
 import { formatWeight } from '@/lib/format';
+import { t } from '@/i18n/es';
+import { useBodyStatus } from '@/features/anatomy/hooks/useBodyStatus';
 import { useCoachInsights, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useExerciseMap } from '@/features/library/hooks/useExercises';
 
@@ -25,6 +27,7 @@ export function useAtlasBrief(prefs: UserPreferences | undefined, todaySessions:
   const data = useTrainingData();
   const insights = useCoachInsights();
   const exerciseMap = useExerciseMap();
+  const body = useBodyStatus();
   return useMemo(() => {
     if (!data || !prefs || !todaySessions || !insights || !exerciseMap) return undefined;
     return atlasBrief({
@@ -35,6 +38,8 @@ export function useAtlasBrief(prefs: UserPreferences | undefined, todaySessions:
       insights,
       exerciseName: (id) => exerciseMap.get(id)?.nameEs,
       formatKg: (kg) => formatWeight(kg, prefs.weightUnit),
+      body,
+      muscleName: (m) => t.muscles[m],
     });
-  }, [data, prefs, todaySessions, nextSession, insights, exerciseMap]);
+  }, [data, prefs, todaySessions, nextSession, insights, exerciseMap, body]);
 }
