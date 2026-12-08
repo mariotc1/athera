@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heatLevel, muscleDetail, muscleHeat } from '@/domain/anatomy';
+import { muscleDetail } from '@/domain/anatomy';
 import { set, workout, workoutExercise } from '@/test/factories';
 
 const effort = { rirThreshold: 3, countUnknown: true, secondaryWeight: 0.5 };
@@ -10,16 +10,6 @@ describe('anatomía', () => {
   const wa = workoutExercise('a', 'bench');
   const wb = workoutExercise('b', 'bench');
   const data = { workouts: [a, b], exercises: [wa, wb], sets: [set(wa, 60, 8), set(wa, 60, 8), set(wb, 70, 8), set(wb, 70, 8), set(wb, 70, 6), set(wb, 40, 10, { type: 'warmup' })] };
-
-  it('calcula calor por músculo con ponderación de secundarios', () => {
-    const heat = muscleHeat(data, effort, '2026-11-20', '2026-11-25');
-    expect(heat.get('chest')).toBe(3);
-    expect(heat.get('triceps')).toBe(1.5);
-    expect(heat.get('quads')).toBe(0);
-    expect(heatLevel(0, 10)).toBe(0);
-    expect(heatLevel(3, 3)).toBe(2); // referencia mínima de 10 series
-    expect(heatLevel(12, 12)).toBe(4);
-  });
 
   it('describe el músculo con historial real, frecuencia y tendencia', () => {
     const d = muscleDetail('chest', data, effort, '2026-11-25', new Date('2026-11-25T11:00:00Z'), 1);

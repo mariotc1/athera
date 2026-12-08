@@ -1,6 +1,8 @@
 import type { AnalyticsInput } from './analytics';
+import type { MuscleStatus } from './bodyStatus';
+import { musclesForGroups } from './muscles';
 import type { Insight } from './coach/types';
-import type { DateKey, ScheduledSession } from './types';
+import type { DateKey, MuscleId, ScheduledSession } from './types';
 import { isWorkingSet } from './workoutMetrics';
 
 /**
@@ -23,6 +25,9 @@ export interface AtlasBriefInput {
   insights: readonly Insight[];
   exerciseName: (exerciseId: string) => string | undefined;
   formatKg: (kg: number) => string;
+  /** Estado del cuerpo (ver `bodyStatus`), para avisar si hoy toca algo que aún se recupera. */
+  body?: Map<MuscleId, MuscleStatus>;
+  muscleName?: (m: MuscleId) => string;
 }
 
 /** Mejor serie de trabajo (más peso, luego más reps) del último entreno completado con ese ejercicio. */
@@ -37,10 +42,29 @@ export function lastBestSet(exerciseId: string, data: AnalyticsInput, before: Da
   return null;
 }
 
-export function atlasBrief({ today, data, todaySessions, nextSession, insights, exerciseName, formatKg }: AtlasBriefInput): AtlasBrief {
+export function atlasBrief({ today, data, todaySessions, nextSession, insights, exerciseName, formatKg, body, muscleName }: AtlasBriefInput): AtlasBrief {
   const pending = todaySessions.filter((s) => s.status === 'planned');
   const doneToday = data.workouts.filter((w) => w.status === 'completed' && w.date === today);
   const warning = insights.find((i) => i.severity === 'warning');
+
+  // 0. Hoy toca un músculo entrenado hace muy poco: mejor saberlo antes de empezar.
+  if (body && muscleName) {
+    for (const session of pending) {
+      const tired = musclesForGroups(session.groups)
+        .map((m) => body.get(m))
+        .filter((s): s is MuscleStatus => s?.state === 'recent')
+        .sort((a, b) => b.hoursLeft - a.hoursLeft);
+      if (!tired.length) continue;
+      const names = tired.slice(0, 2).map((s) => muscleName(s.muscle).toLowerCase());
+      const left = Math.round(tired[0]!.hoursLeft);
+      return {
+        mood: 'thinking',
+        text: `Hoy toca ${session.name}, pero ${names.join(' y ')} ${names.length > 1 ? 'aún se recuperan' : 'aún se recupera'} (faltan unas ${left} h). Valora bajar las series o moverla.`,
+        evidence: tired.slice(0, 3).map((s) => `${muscleName(s.muscle)}: entrenado hace ${s.hoursSince} h de unas ${s.windowHours} h orientativas.`),
+        to: '/progreso',
+      };
+    }
+  }
 
   // 1. Hoy hay sesión: recuerda la referencia a superar en el primer ejercicio con historial.
   for (const session of pending) {

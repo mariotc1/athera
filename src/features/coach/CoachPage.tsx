@@ -1,15 +1,14 @@
-import { useMemo, useState } from 'react';
-import { Activity, CalendarCheck, Scale, ShieldCheck, TrendingUp } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Activity, CalendarCheck, ChevronRight, PersonStanding, Scale, ShieldCheck, TrendingUp } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { coachHeadline } from '@/domain/atlasBrief';
-import { recoveryEstimates } from '@/domain/coach/recoveryEstimates';
+import { readyWhen, recoveringMuscles } from '@/domain/bodyStatus';
 import type { InsightCategory } from '@/domain/coach';
-import { todayKey } from '@/domain/dates';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
-import { Button, HeroGlow, InfoTip, PageHeader, PageSkeleton, SectionTitle } from '@/ui';
+import { Button, HeroGlow, InfoTip, PageHeader, PageSkeleton } from '@/ui';
 import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
-import { usePreferences } from '@/features/profile/hooks/usePreferences';
+import { useBodyStatus } from '@/features/anatomy/hooks/useBodyStatus';
 import { useCoachInsights, useTrainingData } from './hooks/useCoach';
 import { InsightCard } from './InsightCard';
 
@@ -25,15 +24,6 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'consistency', label: 'Constancia' },
 ];
 
-const STATE = {
-  recent: { label: 'Reciente', bar: 'bg-warning', text: 'text-warning' },
-  recovering: { label: 'Intervalo corto', bar: 'bg-accent', text: 'text-text-2' },
-  likely_ready: { label: 'Intervalo amplio', bar: 'bg-success', text: 'text-success' },
-  no_data: { label: 'Sin datos', bar: 'bg-surface-3', text: 'text-text-3' },
-} as const;
-
-const RECOVERY_PREVIEW = 6;
-
 /** Lo que analizará el coach, para quien aún no tiene datos. */
 const TOPICS = [
   { icon: TrendingUp, title: 'Progresión', body: 'Si subes peso o repeticiones en lo comparable.' },
@@ -45,24 +35,14 @@ const TOPICS = [
 export default function CoachPage() {
   const insights = useCoachInsights();
   const data = useTrainingData();
-  const prefs = usePreferences();
   const navigate = useNavigate();
-  const today = todayKey();
   const [filter, setFilter] = useState<Filter>('all');
-  const [allRecovery, setAllRecovery] = useState(false);
 
-  const recovery = useMemo(() => {
-    if (!data || !prefs) return undefined;
-    const effort = { rirThreshold: prefs.effectiveRirThreshold, countUnknown: prefs.countUnknownEffortAsEffective, secondaryWeight: prefs.secondaryMuscleWeight };
-    return recoveryEstimates(data, effort, prefs.recoveryMultiplier, today, new Date());
-  }, [data, prefs, today]);
-
-  if (!insights || !recovery || !data) return <PageSkeleton />;
+  if (!insights || !data) return <PageSkeleton />;
   const hasData = data.workouts.some((w) => w.status === 'completed');
   const headline = coachHeadline(insights, hasData);
   const counts = (f: Filter) => (f === 'all' ? insights.length : f === 'warning' ? insights.filter((i) => i.severity === 'warning').length : insights.filter((i) => i.category === f).length);
   const visible = insights.filter((i) => (filter === 'all' ? true : filter === 'warning' ? i.severity === 'warning' : i.category === filter));
-  const shownRecovery = allRecovery ? recovery : recovery.slice(0, RECOVERY_PREVIEW);
 
   return (
     <div className="relative">
@@ -104,7 +84,7 @@ export default function CoachPage() {
               </Button>
             </>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
               <div className="space-y-4">
                 {insights.length ? (
                   <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="tablist" aria-label="Filtrar observaciones">
@@ -139,53 +119,45 @@ export default function CoachPage() {
                 ) : null}
               </div>
 
-              <aside className="lg:sticky lg:top-8">
-                <SectionTitle
-                  action={
-                    <InfoTip title="Recuperación estimada">
-                      <p>Compara el tiempo desde el último estímulo de cada músculo con una ventana orientativa según su tamaño, las series, el RIR y la energía registrada.</p>
-                      <p>Es una estimación, no un diagnóstico: ATHÉRA no puede saber si un músculo está recuperado.</p>
-                    </InfoTip>
-                  }
-                >
-                  Recuperación estimada
-                </SectionTitle>
-                {recovery.length ? (
-                  <div className="rounded-[24px] border border-border bg-surface/70 p-4">
-                    <ul className="grid grid-cols-2 gap-x-4 gap-y-3.5">
-                      {shownRecovery.map((r) => {
-                        const s = STATE[r.state];
-                        const pct = Math.min(1, r.hoursSince / r.windowHours);
-                        return (
-                          <li key={r.muscle} aria-label={`${t.muscles[r.muscle]}: ${s.label}, ${r.hoursSince} de unas ${r.windowHours} horas`}>
-                            <p className="truncate text-caption font-semibold text-text">{t.muscles[r.muscle]}</p>
-                            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-2">
-                              <span className={cn('block h-full rounded-full', s.bar)} style={{ width: `${Math.max(4, pct * 100)}%` }} />
-                            </span>
-                            <p className="mt-1 flex justify-between text-micro">
-                              <span className={s.text}>{s.label}</span>
-                              <span className="text-text-3 tabular">
-                                {r.hoursSince}/{r.windowHours} h
-                              </span>
-                            </p>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {recovery.length > RECOVERY_PREVIEW ? (
-                      <button type="button" onClick={() => setAllRecovery(!allRecovery)} className="mt-3 min-h-9 text-caption font-semibold text-accent">
-                        {allRecovery ? 'Ver menos' : `Ver los ${recovery.length} músculos`}
-                      </button>
-                    ) : null}
-                  </div>
-                ) : (
-                  <p className="px-1 text-caption text-text-3">Sin estímulos registrados en los últimos 6 días.</p>
-                )}
+              <aside className="order-first lg:sticky lg:top-8 lg:order-none">
+                <BodyTodayCard />
               </aside>
             </div>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Resumen del cuerpo: quién se recupera y cuándo estará listo; el detalle vive en Progreso. */
+function BodyTodayCard() {
+  const status = useBodyStatus();
+  if (!status) return null;
+  const recovering = recoveringMuscles(status);
+  const now = new Date();
+  return (
+    <Link to="/progreso" className="block rounded-[24px] border border-border bg-surface/70 p-4 active:bg-surface-2">
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+          <PersonStanding className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu cuerpo hoy</span>
+          <span className="block font-semibold text-text">{recovering.length ? `${recovering.length} ${recovering.length === 1 ? 'músculo se recupera' : 'músculos se recuperan'}` : 'Todo listo para entrenar'}</span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />
+      </div>
+      {recovering.length ? (
+        <ul className="mt-3 space-y-1.5 text-caption">
+          {recovering.slice(0, 3).map((r) => (
+            <li key={r.muscle} className="flex justify-between gap-3">
+              <span className="truncate text-text">{t.muscles[r.muscle]}</span>
+              <span className="shrink-0 text-text-2">listo {readyWhen(r.readyAt!, now)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Link>
   );
 }

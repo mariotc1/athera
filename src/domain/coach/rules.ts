@@ -105,13 +105,13 @@ export const recoveryRule: CoachRule = (ctx) => {
     id: `recovery-${g}`,
     category: 'recovery',
     severity: 'warning',
-    title: `Intervalo corto para ${groupName(g)}`,
-    message: `Hoy tienes planificado ${groupName(g)} y el último estímulo fue hace ${v.hours} h. Los datos disponibles sugieren que conviene valorar un día adicional de recuperación o reducir el volumen.`,
+    title: `${t.groups[g]} aún se recupera`,
+    message: `Hoy toca ${groupName(g)} y lo entrenaste hace ${v.hours} h. Suele necesitar unas ${v.window} h: valora moverlo a otro día o hacer menos series.`,
     evidence: [
       `${v.sets} series en la última sesión de ${groupName(g)}.`,
-      `Ventana orientativa estimada: ~${v.window} h (según tamaño del músculo, volumen, RIR y energía registrada).`,
+      `Unas ${v.window} h de descanso orientativo según el tamaño del músculo, las series, el RIR y tu energía. Es una estimación.`,
     ],
-    action: { label: 'Ver plan de hoy', to: '/plan' },
+    action: { label: 'Ver tu cuerpo', to: '/progreso' },
     priority: 80,
   }));
 };

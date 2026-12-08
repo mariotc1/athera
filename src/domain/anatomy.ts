@@ -31,23 +31,6 @@ export interface MuscleDetail {
   recommendations: string[];
 }
 
-/** Series efectivas por músculo en un rango (para el mapa de calor). */
-export function muscleHeat(data: AnalyticsInput, effort: EffortSettings, from: DateKey, to: DateKey): Map<MuscleId, number> {
-  const stats = muscleStats(inRange(data, { from, to }), effort);
-  return new Map([...stats.values()].map((s) => [s.muscle, s.effectiveSets]));
-}
-
-/** Nivel de calor 0-4 relativo al músculo más trabajado (mínimo de referencia: 10 series). */
-export function heatLevel(value: number, max: number): 0 | 1 | 2 | 3 | 4 {
-  if (value <= 0) return 0;
-  const ref = Math.max(10, max);
-  const r = value / ref;
-  if (r < 0.25) return 1;
-  if (r < 0.5) return 2;
-  if (r < 0.75) return 3;
-  return 4;
-}
-
 export function muscleDetail(
   muscle: MuscleId,
   data: AnalyticsInput,
@@ -114,13 +97,12 @@ export function muscleDetail(
   const recommendations: string[] = [];
   if (lastTrained === null) recommendations.push('Aún no hay entrenamientos registrados para este músculo.');
   else {
-    if (recovery === 'recent') recommendations.push('El último estímulo es reciente. Si vuelves a entrenarlo pronto, valora reducir el volumen.');
-    if (daysSince !== null && daysSince >= 10) recommendations.push(`Llevas ${daysSince} días sin trabajarlo. Si no es intencionado, inclúyelo en tus próximas sesiones.`);
+    if (daysSince !== null && daysSince >= 10) recommendations.push(`Hace ${daysSince} días que no lo entrenas. Si no es a propósito, mételo en tu próxima sesión.`);
     const perWeek = sessionsSince(addDaysKey(today, -27)) / 4;
-    if (daysSince !== null && daysSince < 10 && perWeek < 1) recommendations.push('Frecuencia baja en el último mes (menos de una sesión semanal como músculo principal).');
-    if (perWeek >= 1 && perWeek <= 3 && recovery !== 'recent') recommendations.push('Frecuencia semanal dentro de un rango habitual para progresar.');
-    if (st30.workingSets > 0 && st30.unknownEffortSets / st30.workingSets > 0.5) recommendations.push('Registra el RIR de tus series para que el análisis de esfuerzo sea más preciso.');
-    if (trend && trend.last > trend.first * 1.02) recommendations.push(`Tu 1RM estimado en ${trend.exerciseName} ha mejorado en las últimas semanas.`);
+    if (daysSince !== null && daysSince < 10 && perWeek < 1) recommendations.push('Este mes lo has entrenado menos de una vez por semana. Para progresar suele ir mejor entre 1 y 3 veces.');
+    if (perWeek >= 1 && perWeek <= 3 && recovery !== 'recent') recommendations.push('Lo entrenas con una frecuencia buena para progresar.');
+    if (st30.workingSets > 0 && st30.unknownEffortSets / st30.workingSets > 0.5) recommendations.push('Apunta el RIR (las repeticiones que te quedaban) y afinaré estos cálculos.');
+    if (trend && trend.last > trend.first * 1.02) recommendations.push(`Vas a más en ${trend.exerciseName}: tu fuerza estimada ha subido estas semanas.`);
   }
 
   return {
