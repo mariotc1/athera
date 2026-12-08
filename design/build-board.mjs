@@ -30,7 +30,7 @@ const tokens = [
 ];
 
 const flowNotes = {
-  'Primeros pasos': 'De la promesa de producto al perfil listo, sin cuentas ni fricción.',
+  'Primeros pasos': 'Del dolor real (no sé qué toca, no recuerdo cuánto levanté, no sé si avanzo) a la primera serie apuntada en menos de un minuto, guiados por Atlas.',
   'Día a día': 'El plan semanal se lee de un vistazo y se ajusta sin perder el contexto.',
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { createSessionToday, onboard } from './helpers';
+import { completeOnboarding, createSessionToday, onboard } from './helpers';
 
 test('10. exportar y restaurar datos', async ({ page }, testInfo) => {
   await onboard(page, 'skip', 'Copia');
@@ -24,11 +24,7 @@ test('10. exportar y restaurar datos', async ({ page }, testInfo) => {
 
   // Archivo inválido: se rechaza sin tocar nada.
   await page.goto('/bienvenida');
-  await page.getByRole('button', { name: 'Empezar' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: /Ahora no/ }).click();
-  await expect(page).not.toHaveURL(/bienvenida/);
+  await completeOnboarding(page, 'skip', 'Temporal');
   await page.goto('/perfil/datos');
   await page.getByLabel('Archivo de copia').setInputFiles({ name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"hola":1}') });
   await expect(page.getByText('no es una copia de seguridad de ATHÉRA válida')).toBeVisible();

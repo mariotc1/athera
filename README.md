@@ -1,6 +1,6 @@
 # ATHÉRA
 
-**Train with purpose.** Planificación semanal, registro de entrenamientos y análisis de progreso.
+**Entrena con propósito.** Planificación semanal, registro de entrenamientos y análisis de progreso.
 Aplicación web progresiva (PWA), *local-first*: funciona sin conexión, sin cuentas y sin backend.
 Todos los datos se guardan en el dispositivo (IndexedDB).
 

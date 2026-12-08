@@ -79,7 +79,7 @@ export default function ProfilePage() {
             <LogoMark className="size-10" />
             <div>
               <p className="font-bold text-text">ATHÉRA {__APP_VERSION__}</p>
-              <p className="text-caption">Train with purpose.</p>
+              <p className="text-caption">Entrena con propósito.</p>
             </div>
           </div>
           <p>Planificación, registro y análisis de entrenamiento. Funciona sin conexión y sin cuentas: todos tus datos se guardan en este dispositivo y no se envían a ningún servidor.</p>

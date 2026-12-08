@@ -7,6 +7,12 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 import pkg from './package.json' with { type: 'json' };
 
+/**
+ * Versión de los iconos. iOS y el service worker cachean los iconos por URL:
+ * súbela cada vez que cambie el logo para que las nuevas instalaciones lo vean.
+ */
+const ICON_VERSION = 2;
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
@@ -27,7 +33,7 @@ export default defineConfig({
       ],
       manifest: {
         id: '/',
-        name: 'ATHÉRA — Train with purpose',
+        name: 'ATHÉRA — Entrena con propósito',
         short_name: 'ATHÉRA',
         description: 'Planificación, registro y análisis de entrenamiento. Tus datos se guardan en tu dispositivo.',
         lang: 'es',
@@ -39,9 +45,9 @@ export default defineConfig({
         theme_color: '#080a09',
         categories: ['health', 'fitness', 'sports'],
         icons: [
-          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: `pwa-192.png?v=${ICON_VERSION}`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: `pwa-512.png?v=${ICON_VERSION}`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: `pwa-maskable-512.png?v=${ICON_VERSION}`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

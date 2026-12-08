@@ -2,8 +2,8 @@
   {
     "id": "onboarding-welcome",
     "title": "Bienvenida",
+    "description": "Atlas, el coach, presenta la promesa en una frase. Sin cuentas: los datos se quedan en el dispositivo.",
     "flow": "Primeros pasos",
-    "description": "Promesa de producto y privacidad local antes de crear el perfil.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -14,10 +14,10 @@
     }
   },
   {
-    "id": "onboarding-profile",
-    "title": "Sobre ti",
+    "id": "onboarding-value-plan",
+    "title": "Valor · Qué toca hoy",
+    "description": "Dolor «no sé qué hacer en el gym» → plan semanal con la sesión de hoy a un toque.",
     "flow": "Primeros pasos",
-    "description": "Nombre, experiencia y unidad de peso en una sola pantalla.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -28,10 +28,10 @@
     }
   },
   {
-    "id": "onboarding-goals",
-    "title": "Tus objetivos",
+    "id": "onboarding-value-memory",
+    "title": "Valor · Última vez",
+    "description": "Dolor «¿cuánto levanté?» → la sesión anterior aparece al apuntar.",
     "flow": "Primeros pasos",
-    "description": "Objetivos múltiples para personalizar el plan y el coach.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -42,10 +42,136 @@
     }
   },
   {
-    "id": "onboarding-plan",
-    "title": "Tu plan inicial",
+    "id": "onboarding-value-progress",
+    "title": "Valor · Progreso",
+    "description": "Dolor «no sé si avanzo» → récords y fuerza con datos reales.",
     "flow": "Primeros pasos",
-    "description": "Elegir entre el asistente guiado o explorar con un plan de ejemplo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-name",
+    "title": "Nombre y unidades",
+    "description": "Pregunta conversacional de Atlas. Una sola decisión por pantalla.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-goal",
+    "title": "Objetivos",
+    "description": "Tarjetas grandes multiselección. Alimentan el asistente y el coach.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-level",
+    "title": "Experiencia",
+    "description": "Respuesta única que avanza sola: ajusta volumen y descansos.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-week",
+    "title": "Semana ideal",
+    "description": "Días por semana y duración: prellenan el asistente de planificación.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-try",
+    "title": "Pruébalo",
+    "description": "Simulación interactiva: el usuario apunta su primera serie antes de empezar.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-try-done",
+    "title": "Serie apuntada",
+    "description": "Momento «ajá»: serie guardada y descanso en marcha en dos toques.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-ready",
+    "title": "Todo listo",
+    "description": "Resumen de respuestas y una acción principal clara: crear mi plan.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "tour-today",
+    "title": "Recorrido · Hoy",
+    "description": "Primera visita al inicio: Atlas señala la sesión de hoy.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "tour-coach",
+    "title": "Recorrido · Coach",
+    "description": "El recorrido explica cada pestaña sobre la app real.",
+    "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
       "height": 1704
