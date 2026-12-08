@@ -18,7 +18,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'logo.svg', 'logo-light.svg'],
+      includeAssets: [
+        'favicon.png',
+        'favicon-light.png',
+        'apple-touch-icon.png',
+        'logo-dark.webp',
+        'logo-light.webp',
+      ],
       manifest: {
         id: '/',
         name: 'ATHÉRA — Train with purpose',
@@ -29,17 +35,17 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0A0F1E',
-        theme_color: '#0A0F1E',
+        background_color: '#080a09',
+        theme_color: '#080a09',
         categories: ['health', 'fitness', 'sports'],
         icons: [
-          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },
