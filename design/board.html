@@ -95,9 +95,9 @@
       <div class="kicker">Train with purpose</div>
       <h1>ATHÉRA</h1>
       <h2>Rediseño UI/UX · Pantallas y flujos</h2>
-      <p>Modo oscuro profundo, acento volt y una jerarquía pensada para decidir en segundos. 64 pantallas reales capturadas con emulación de iPhone 14 Pro.</p>
+      <p>Modo oscuro profundo, acento volt y una jerarquía pensada para decidir en segundos. 65 pantallas reales capturadas con emulación de iPhone 14 Pro.</p>
       <div class="meta-row">
-        <span class="pill accent">64 pantallas</span>
+        <span class="pill accent">65 pantallas</span>
         <span class="pill">7 flujos</span>
         <span class="pill">Diciembre 2026</span>
         <span class="pill">React · PWA · local-first</span>
@@ -433,17 +433,47 @@
         <h2>Entrenar</h2>
         <p>Del inicio al cierre: series, descanso, valoración y resumen.</p>
       </div>
-      <div class="steps">Entreno · Sugerencias<span class="arrow">→</span>Empezar a entrenar<span class="arrow">→</span>Resumen del entrenamiento<span class="arrow">→</span>Entrenamiento libre<span class="arrow">→</span>Añadir ejercicios<span class="arrow">→</span>Detalles de la serie<span class="arrow">→</span>Finalizar entrenamiento</div>
+      <div class="steps">Entreno libre · Vacío<span class="arrow">→</span>Entreno · Sugerencias<span class="arrow">→</span>Entreno · Descanso<span class="arrow">→</span>Entreno · Resumen<span class="arrow">→</span>Empezar a entrenar<span class="arrow">→</span>Añadir ejercicios<span class="arrow">→</span>Detalles de la serie<span class="arrow">→</span>Finalizar entrenamiento</div>
       <div class="grid">
         
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/active-empty.jpg" alt="Entreno libre · Vacío" />
+            </div>
+            <figcaption>
+              <span class="num">01</span>
+              <span class="name">Entreno libre · Vacío</span>
+              <span class="desc">Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.</span>
+            </figcaption>
+          </figure>
           <figure class="phone-card">
             <div class="phone">
               <img src="screens/active-sets.jpg" alt="Entreno · Sugerencias" />
             </div>
             <figcaption>
-              <span class="num">01</span>
+              <span class="num">02</span>
               <span class="name">Entreno · Sugerencias</span>
               <span class="desc">Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/active-rest.jpg" alt="Entreno · Descanso" />
+            </div>
+            <figcaption>
+              <span class="num">03</span>
+              <span class="name">Entreno · Descanso</span>
+              <span class="desc">Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/workout-summary.jpg" alt="Entreno · Resumen" />
+            </div>
+            <figcaption>
+              <span class="num">04</span>
+              <span class="name">Entreno · Resumen</span>
+              <span class="desc">Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.</span>
             </figcaption>
           </figure>
           <figure class="phone-card">
@@ -451,29 +481,9 @@
               <img src="screens/home-start-sheet.jpg" alt="Empezar a entrenar" />
             </div>
             <figcaption>
-              <span class="num">02</span>
+              <span class="num">05</span>
               <span class="name">Empezar a entrenar</span>
               <span class="desc">Elegir sesión de hoy, entrenamiento libre o cardio.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/workout-summary.jpg" alt="Resumen del entrenamiento" />
-            </div>
-            <figcaption>
-              <span class="num">03</span>
-              <span class="name">Resumen del entrenamiento</span>
-              <span class="desc">Cierre del entrenamiento con métricas y comparación.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/active-empty.jpg" alt="Entrenamiento libre" />
-            </div>
-            <figcaption>
-              <span class="num">04</span>
-              <span class="name">Entrenamiento libre</span>
-              <span class="desc">Entrenamiento vacío con acceso directo a añadir ejercicios.</span>
             </figcaption>
           </figure>
           <figure class="phone-card">
@@ -481,7 +491,7 @@
               <img src="screens/active-picker.jpg" alt="Añadir ejercicios" />
             </div>
             <figcaption>
-              <span class="num">05</span>
+              <span class="num">06</span>
               <span class="name">Añadir ejercicios</span>
               <span class="desc">Selector con búsqueda y selección múltiple; acciones siempre visibles.</span>
             </figcaption>
@@ -491,7 +501,7 @@
               <img src="screens/active-set-detail.jpg" alt="Detalles de la serie" />
             </div>
             <figcaption>
-              <span class="num">06</span>
+              <span class="num">07</span>
               <span class="name">Detalles de la serie</span>
               <span class="desc">Tipo de serie, RIR y notas sin salir del entreno.</span>
             </figcaption>
@@ -501,7 +511,7 @@
               <img src="screens/finish-sheet.jpg" alt="Finalizar entrenamiento" />
             </div>
             <figcaption>
-              <span class="num">07</span>
+              <span class="num">08</span>
               <span class="name">Finalizar entrenamiento</span>
               <span class="desc">Valoración opcional y aviso de series sin completar.</span>
             </figcaption>
@@ -565,45 +575,15 @@
         <h2>Progreso</h2>
         <p>Datos reales convertidos en evidencia y decisiones.</p>
       </div>
-      <div class="steps">Coach · Sin datos<span class="arrow">→</span>Coach<span class="arrow">→</span>Coach · Tu cuerpo hoy<span class="arrow">→</span>Progreso · Cuerpo sin datos<span class="arrow">→</span>Progreso · Cuerpo<span class="arrow">→</span>Progreso · Cuerpo de espaldas<span class="arrow">→</span>Progreso · Detalle de músculo<span class="arrow">→</span>Progreso · Ejercicios<span class="arrow">→</span>Progreso · Historial<span class="arrow">→</span>Historial · Detalle<span class="arrow">→</span>Progreso por ejercicio</div>
+      <div class="steps">Progreso · Cuerpo sin datos<span class="arrow">→</span>Progreso · Cuerpo<span class="arrow">→</span>Progreso · Cuerpo de espaldas<span class="arrow">→</span>Progreso · Detalle de músculo<span class="arrow">→</span>Progreso · Ejercicios<span class="arrow">→</span>Progreso · Historial<span class="arrow">→</span>Historial · Detalle<span class="arrow">→</span>Coach · Sin datos<span class="arrow">→</span>Coach<span class="arrow">→</span>Coach · Tu cuerpo hoy<span class="arrow">→</span>Progreso por ejercicio</div>
       <div class="grid">
         
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/coach-empty.jpg" alt="Coach · Sin datos" />
-            </div>
-            <figcaption>
-              <span class="num">01</span>
-              <span class="name">Coach · Sin datos</span>
-              <span class="desc">Atlas explica qué analizará y lleva al plan: nada de consejos inventados.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/coach.jpg" alt="Coach" />
-            </div>
-            <figcaption>
-              <span class="num">02</span>
-              <span class="name">Coach</span>
-              <span class="desc">Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/coach-recovery.jpg" alt="Coach · Tu cuerpo hoy" />
-            </div>
-            <figcaption>
-              <span class="num">03</span>
-              <span class="name">Coach · Tu cuerpo hoy</span>
-              <span class="desc">Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.</span>
-            </figcaption>
-          </figure>
           <figure class="phone-card">
             <div class="phone">
               <img src="screens/progress-empty.jpg" alt="Progreso · Cuerpo sin datos" />
             </div>
             <figcaption>
-              <span class="num">04</span>
+              <span class="num">01</span>
               <span class="name">Progreso · Cuerpo sin datos</span>
               <span class="desc">La figura ya se puede girar y tocar; Atlas explica qué aparecerá al registrar.</span>
             </figcaption>
@@ -613,7 +593,7 @@
               <img src="screens/progress-body.jpg" alt="Progreso · Cuerpo" />
             </div>
             <figcaption>
-              <span class="num">05</span>
+              <span class="num">02</span>
               <span class="name">Progreso · Cuerpo</span>
               <span class="desc">Figura girable con el dedo: rojo recién entrenado, ámbar recuperando, volt listo. Debajo, cuánto le falta a cada músculo.</span>
             </figcaption>
@@ -623,7 +603,7 @@
               <img src="screens/progress-body-back.jpg" alt="Progreso · Cuerpo de espaldas" />
             </div>
             <figcaption>
-              <span class="num">06</span>
+              <span class="num">03</span>
               <span class="name">Progreso · Cuerpo de espaldas</span>
               <span class="desc">Misma figura girada: la cara posterior con su estado.</span>
             </figcaption>
@@ -633,7 +613,7 @@
               <img src="screens/progress-body-detail.jpg" alt="Progreso · Detalle de músculo" />
             </div>
             <figcaption>
-              <span class="num">07</span>
+              <span class="num">04</span>
               <span class="name">Progreso · Detalle de músculo</span>
               <span class="desc">En lenguaje claro: hace cuánto lo entrenaste, cuánto suele necesitar y cuándo estará listo.</span>
             </figcaption>
@@ -643,7 +623,7 @@
               <img src="screens/progress.jpg" alt="Progreso · Ejercicios" />
             </div>
             <figcaption>
-              <span class="num">08</span>
+              <span class="num">05</span>
               <span class="name">Progreso · Ejercicios</span>
               <span class="desc">Tus ejercicios por grupo muscular con tu mejor peso real, la última vez y si subes o bajas.</span>
             </figcaption>
@@ -653,7 +633,7 @@
               <img src="screens/history.jpg" alt="Progreso · Historial" />
             </div>
             <figcaption>
-              <span class="num">09</span>
+              <span class="num">06</span>
               <span class="name">Progreso · Historial</span>
               <span class="desc">El mes del calendario manda: resumen del mes y sus entrenos; filtros en una hoja.</span>
             </figcaption>
@@ -663,9 +643,39 @@
               <img src="screens/history-detail.jpg" alt="Historial · Detalle" />
             </div>
             <figcaption>
-              <span class="num">10</span>
+              <span class="num">07</span>
               <span class="name">Historial · Detalle</span>
               <span class="desc">Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/coach-empty.jpg" alt="Coach · Sin datos" />
+            </div>
+            <figcaption>
+              <span class="num">08</span>
+              <span class="name">Coach · Sin datos</span>
+              <span class="desc">Atlas explica qué analizará y lleva al plan: nada de consejos inventados.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/coach.jpg" alt="Coach" />
+            </div>
+            <figcaption>
+              <span class="num">09</span>
+              <span class="name">Coach</span>
+              <span class="desc">Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/coach-recovery.jpg" alt="Coach · Tu cuerpo hoy" />
+            </div>
+            <figcaption>
+              <span class="num">10</span>
+              <span class="name">Coach · Tu cuerpo hoy</span>
+              <span class="desc">Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.</span>
             </figcaption>
           </figure>
           <figure class="phone-card">

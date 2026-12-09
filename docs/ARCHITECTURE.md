@@ -148,6 +148,14 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
 - **Recuperación en contexto**: `useBodyStatus` y `useSessionConflicts` alimentan Atlas en el inicio,
   `SessionRecoveryHint` (agenda del plan y detalle de sesión) y `BodyReadiness` (antes de un entreno
   libre). El inicio no lista músculos: solo un mensaje breve de Atlas cuando importa.
+- **Entreno activo**: cabecera con reloj y una barra segmentada por ejercicio; cada ejercicio muestra
+  «Hoy: …» con el mismo objetivo de `nextTargets` que el coach; descanso con anillo de cuenta atrás;
+  un entreno libre vacío muestra a Atlas y `BodyReadiness`.
+- **Resumen**: veredicto de Atlas (`summaryVerdict`: récords > comparación con la sesión equivalente >
+  primera referencia), cifras en una fila y «La próxima vez».
+- **Hojas (`Sheet`)**: el efecto de foco depende solo de `open`; `onClose` va por ref. Si dependiera de
+  `onClose` (función nueva en cada render), cada tecla devolvería el foco al panel y cerraría el
+  teclado en iOS. `tests/e2e/typing.spec.ts` teclea letra a letra para detectarlo.
 - **Inicio**: anillos con sus cifras a todo el ancho y la semana justo debajo (un solo bloque); la
   tarjeta de hoy enseña los ejercicios con su dosis.
 - `HeroGlow` (halo superior) y las superficies `bg-surface/70` con borde son el lenguaje común de

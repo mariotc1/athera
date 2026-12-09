@@ -182,10 +182,52 @@
     }
   },
   {
+    "id": "active-empty",
+    "title": "Entreno libre · Vacío",
+    "flow": "Entrenar",
+    "description": "Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "active-sets",
     "title": "Entreno · Sugerencias",
     "flow": "Entrenar",
     "description": "Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-rest",
+    "title": "Entreno · Descanso",
+    "flow": "Entrenar",
+    "description": "Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "workout-summary",
+    "title": "Entreno · Resumen",
+    "flow": "Entrenar",
+    "description": "Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -490,48 +532,6 @@
     }
   },
   {
-    "id": "coach-empty",
-    "title": "Coach · Sin datos",
-    "flow": "Progreso",
-    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach",
-    "title": "Coach",
-    "flow": "Progreso",
-    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-recovery",
-    "title": "Coach · Tu cuerpo hoy",
-    "flow": "Progreso",
-    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
@@ -620,6 +620,48 @@
     "title": "Historial · Detalle",
     "flow": "Progreso",
     "description": "Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-empty",
+    "title": "Coach · Sin datos",
+    "flow": "Progreso",
+    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Coach",
+    "flow": "Progreso",
+    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-recovery",
+    "title": "Coach · Tu cuerpo hoy",
+    "flow": "Progreso",
+    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -823,34 +865,6 @@
     "full": {
       "width": 786,
       "height": 1752
-    }
-  },
-  {
-    "id": "workout-summary",
-    "title": "Resumen del entrenamiento",
-    "flow": "Entrenar",
-    "description": "Cierre del entrenamiento con métricas y comparación.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1800
-    }
-  },
-  {
-    "id": "active-empty",
-    "title": "Entrenamiento libre",
-    "flow": "Entrenar",
-    "description": "Entrenamiento vacío con acceso directo a añadir ejercicios.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
     }
   },
   {
