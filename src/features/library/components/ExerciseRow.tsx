@@ -13,6 +13,7 @@ export function ExerciseRow({
   to,
   onSelect,
   trailing,
+  detail,
 }: {
   exercise: Exercise;
   favorite?: boolean;
@@ -20,6 +21,8 @@ export function ExerciseRow({
   to?: string;
   onSelect?: () => void;
   trailing?: ReactNode;
+  /** Sustituye la línea secundaria (por defecto, músculos y equipamiento). */
+  detail?: ReactNode;
 }) {
   const content = (
     <>
@@ -32,7 +35,7 @@ export function ExerciseRow({
             <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-0.5 text-[0.625rem] font-bold tracking-wide text-text-2 uppercase">Propio</span>
           ) : null}
         </span>
-        <span className="mt-0.5 block truncate text-caption text-text-2">{exerciseSubtitle(exercise)}</span>
+        <span className="mt-0.5 block truncate text-caption text-text-2">{detail ?? exerciseSubtitle(exercise)}</span>
       </span>
       {onSelect ? (
         <span
@@ -48,7 +51,7 @@ export function ExerciseRow({
       {trailing}
     </>
   );
-  const cls = 'flex min-h-[68px] w-full items-center gap-3 px-4 py-2.5 transition-colors active:bg-surface-2';
+  const cls = cn('flex min-h-16 w-full items-center gap-3 px-4 py-2 transition-colors active:bg-surface-2', selected && 'bg-accent/[0.06]');
   if (onSelect) {
     return (
       <button type="button" className={cls} onClick={onSelect} aria-pressed={selected}>

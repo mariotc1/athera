@@ -97,5 +97,6 @@ test('empezar por grupo muscular abre el buscador ya filtrado', async ({ page })
   await expect(page.getByText('Pecho').first()).toBeVisible();
   // El buscador se abre solo, con el filtro del grupo activo.
   await expect(page.getByRole('searchbox', { name: 'Buscar ejercicio' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pecho', pressed: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pecho', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Press de banca con barra/ }).first()).toBeVisible();
 });

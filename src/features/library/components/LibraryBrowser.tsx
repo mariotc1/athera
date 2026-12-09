@@ -1,25 +1,27 @@
-import { useMemo, useState } from 'react';
-import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ChevronLeft, Footprints, Search, SearchX, StretchHorizontal, UserRound, X } from 'lucide-react';
 import { filterExercises } from '@/domain/exerciseSearch';
+import { GROUP_MUSCLES, MUSCULAR_GROUPS } from '@/domain/muscles';
 import { EQUIPMENT, type Equipment, type Exercise, type TrainingGroup } from '@/domain/types';
-import { MUSCULAR_GROUPS } from '@/domain/muscles';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
-import { Button, Chip, ChipGroup, EmptyState, Segmented, Sheet, Skeleton } from '@/ui';
-import { useExercises, useFavoriteIds, useRecentExerciseIds } from '../hooks/useExercises';
+import { formatWeight } from '@/lib/format';
+import { Chip, EmptyState, Skeleton } from '@/ui';
+import { usePreferences } from '@/features/profile/hooks/usePreferences';
+import { useExercises, useFavoriteIds, useLastPerformance, useRecentExerciseIds } from '../hooks/useExercises';
 import { ExerciseRow } from './ExerciseRow';
+import { MuscleThumb } from './ExerciseVisual';
 
-type Scope = 'all' | 'favorites' | 'recent' | 'custom';
+const GROUPS: TrainingGroup[] = [...MUSCULAR_GROUPS, 'cardio', 'mobility'];
+const HOME_LIST = 5;
 
-const SCOPES = [
-  { value: 'all', label: 'Todos' },
-  { value: 'favorites', label: 'Favoritos' },
-  { value: 'recent', label: 'Recientes' },
-  { value: 'custom', label: 'Propios' },
-] as const;
+type Collection = TrainingGroup | 'custom';
 
-const GROUP_FILTERS: TrainingGroup[] = [...MUSCULAR_GROUPS, 'cardio', 'mobility'];
-
+/**
+ * Buscador de ejercicios compartido por la biblioteca, el entreno activo y el planificador.
+ * Sin escribir nada enseña lo que usas (recientes y favoritos) y una cuadrícula por músculo;
+ * al elegir un grupo, la lista se filtra y el equipamiento aparece como segundo filtro.
+ */
 export function LibraryBrowser({
   selectedIds,
   onToggle,
@@ -39,139 +41,161 @@ export function LibraryBrowser({
   const exercises = useExercises();
   const favorites = useFavoriteIds();
   const recent = useRecentExerciseIds();
+  const last = useLastPerformance();
+  const prefs = usePreferences();
   const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<Scope>('all');
-  const [group, setGroup] = useState<TrainingGroup | null>(initialGroup);
-  const [equipment, setEquipment] = useState<Equipment[]>([]);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [collection, setCollection] = useState<Collection | null>(initialGroup);
+  const [equipment, setEquipment] = useState<Equipment | null>(null);
+
+  const unit = prefs?.weightUnit ?? 'kg';
+  const byId = useMemo(() => new Map((exercises ?? []).map((e) => [e.id, e])), [exercises]);
+  const inCollection = useMemo(() => {
+    if (!exercises || !collection) return [];
+    return collection === 'custom' ? filterExercises(exercises, { source: 'custom' }) : filterExercises(exercises, { group: collection });
+  }, [exercises, collection]);
+  const counts = useMemo(() => new Map(GROUPS.map((g) => [g, exercises ? filterExercises(exercises, { group: g }).length : 0])), [exercises]);
 
   const results = useMemo(() => {
     if (!exercises) return undefined;
-    const onlyIds =
-      scope === 'favorites' ? favorites : scope === 'recent' ? new Set(recent ?? []) : undefined;
-    const list = filterExercises(exercises, {
-      query,
-      group,
-      equipment,
-      onlyIds,
-      source: scope === 'custom' ? 'custom' : 'all',
-    });
-    if (scope === 'recent' && recent && !query) {
-      const order = new Map(recent.map((id, i) => [id, i]));
-      list.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    }
-    return list;
-  }, [exercises, favorites, recent, query, scope, group, equipment]);
+    if (query) return filterExercises(exercises, { query, group: collection && collection !== 'custom' ? collection : null, source: collection === 'custom' ? 'custom' : 'all' });
+    return equipment ? inCollection.filter((e) => e.equipment.includes(equipment)) : inCollection;
+  }, [exercises, query, collection, equipment, inCollection]);
 
-  const activeFilters = equipment.length + (group ? 1 : 0);
-
-  const emptyCopy: Record<Scope, { title: string; description: string }> = {
-    all: { title: 'Sin resultados', description: 'Prueba con otro nombre o quita algún filtro.' },
-    favorites: { title: 'Aún no tienes favoritos', description: 'Marca con una estrella los ejercicios que más usas para encontrarlos rápido.' },
-    recent: { title: 'Sin ejercicios recientes', description: 'Aquí aparecerán los ejercicios de tus últimos entrenamientos.' },
-    custom: { title: 'Sin ejercicios propios', description: 'Crea tus propios ejercicios si no encuentras alguno en la biblioteca.' },
+  const pick = (c: Collection | null) => {
+    setCollection(c);
+    setEquipment(null);
   };
+
+  const detail = (e: Exercise, withMuscles: boolean): ReactNode => {
+    const eq = e.equipment.map((x) => t.equipment[x]).join(' · ');
+    // Solo el músculo principal: la marca del usuario siempre tiene que caber.
+    const muscles = withMuscles && e.type !== 'cardio' && e.primaryMuscles[0] ? t.muscles[e.primaryMuscles[0]] : '';
+    const l = last?.get(e.id);
+    const lastText = l ? (l.weightKg !== null ? `${formatWeight(l.weightKg, unit)} × ${l.reps}` : `${l.reps} reps`) : null;
+    return (
+      <>
+        {[muscles, eq].filter(Boolean).join(' · ')}
+        {lastText ? <span className="text-accent"> · última {lastText}</span> : null}
+      </>
+    );
+  };
+
+  const list = (items: Exercise[], withMuscles: boolean) => (
+    <ul className="divide-y divide-border/70 overflow-hidden rounded-[22px] border border-border bg-surface/70">
+      {items.map((e) => (
+        <li key={e.id}>
+          <ExerciseRow
+            exercise={e}
+            favorite={favorites?.has(e.id)}
+            selected={selectedIds?.includes(e.id)}
+            onSelect={onToggle ? () => onToggle(e) : undefined}
+            to={linkTo?.(e)}
+            detail={detail(e, withMuscles)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+
+  const recentList = (recent ?? []).map((id) => byId.get(id)).filter((e): e is Exercise => !!e).slice(0, HOME_LIST);
+  const favoriteList = (exercises ?? []).filter((e) => favorites?.has(e.id)).slice(0, HOME_LIST);
+  const customCount = (exercises ?? []).filter((e) => e.source === 'custom').length;
+  const equipmentHere = EQUIPMENT.filter((eq) => inCollection.some((e) => e.equipment.includes(eq)));
+  const title = collection === 'custom' ? 'Tus ejercicios' : collection ? t.groups[collection] : null;
 
   return (
     <div>
       <div className={cn('sticky z-10 -mx-4 space-y-3 px-4 pt-1 pb-3 backdrop-blur-xl lg:mx-0 lg:px-0', stickyBg, stickyTop)}>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-text-3" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar ejercicio"
-              aria-label="Buscar ejercicio"
-              className="h-11 w-full rounded-[13px] border border-border bg-surface pr-10 pl-10 text-text placeholder:text-text-3 focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-            />
-            {query ? (
-              <button type="button" aria-label="Borrar búsqueda" onClick={() => setQuery('')} className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-surface-3 text-text-2">
-                <X className="size-3.5" />
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-text-3" aria-hidden />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={title ? `Buscar en ${title.toLowerCase()}` : 'Buscar ejercicio'}
+            aria-label="Buscar ejercicio"
+            className="h-11 w-full rounded-[14px] border border-border bg-surface pr-10 pl-10 text-text placeholder:text-text-3 focus:border-accent focus:ring-3 focus:ring-accent/15 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query ? (
+            <button type="button" aria-label="Borrar búsqueda" onClick={() => setQuery('')} className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-surface-3 text-text-2">
+              <X className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
+        {collection ? (
+          <>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => pick(null)} className="-ml-1.5 flex min-h-9 items-center gap-0.5 rounded-full pr-2 text-caption font-semibold text-text-2 active:text-text" aria-label="Volver a todos los grupos">
+                <ChevronLeft className="size-4.5" aria-hidden /> Grupos
               </button>
+              <h3 className="ml-1 text-headline font-bold text-text">{title}</h3>
+              <span className="ml-1.5 text-caption text-text-3 tabular">{results?.length ?? 0}</span>
+            </div>
+            {!query && equipmentHere.length > 1 ? (
+              <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Equipamiento">
+                <Chip selected={equipment === null} onClick={() => setEquipment(null)}>
+                  Todo
+                </Chip>
+                {equipmentHere.map((eq) => (
+                  <Chip key={eq} selected={equipment === eq} onClick={() => setEquipment(equipment === eq ? null : eq)}>
+                    {t.equipment[eq]}
+                  </Chip>
+                ))}
+              </div>
             ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={() => setFiltersOpen(true)}
-            aria-label="Filtros"
-            className={cn('relative flex size-11 shrink-0 items-center justify-center rounded-[13px] border', activeFilters ? 'border-accent bg-accent-soft text-accent' : 'border-border bg-surface text-text-2')}
-          >
-            <SlidersHorizontal className="size-4.5" />
-            {activeFilters ? (
-              <span className="absolute -top-1 -right-1 flex size-4.5 items-center justify-center rounded-full bg-accent text-[0.625rem] font-bold text-accent-text">{activeFilters}</span>
-            ) : null}
-          </button>
-        </div>
-        <Segmented options={SCOPES} value={scope} onChange={setScope} size="sm" ariaLabel="Colección" />
-        <div className="relative -mx-4 lg:mx-0">
-          <div className="scrollbar-none flex gap-2 overflow-x-auto px-4 pr-10 lg:flex-wrap lg:px-0 lg:pr-0">
-            <Chip selected={group === null} onClick={() => setGroup(null)}>
-              Todos
-            </Chip>
-            {GROUP_FILTERS.map((g) => (
-              <Chip key={g} selected={group === g} onClick={() => setGroup(group === g ? null : g)}>
-                {t.groups[g]}
-              </Chip>
-            ))}
-          </div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-bg to-transparent lg:hidden" aria-hidden />
-        </div>
+          </>
+        ) : null}
       </div>
 
-      {!results ? (
-        <div className="space-y-2 pt-2">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-16 w-full" />
+      {!exercises || !results ? (
+        <div className="grid grid-cols-3 gap-2 pt-2">
+          {Array.from({ length: 9 }, (_, i) => (
+            <Skeleton key={i} className="h-28 rounded-[20px]" />
           ))}
         </div>
-      ) : results.length === 0 ? (
-        <EmptyState icon={<SearchX className="size-6" />} {...emptyCopy[query || activeFilters ? 'all' : scope]} />
+      ) : query || collection ? (
+        results.length ? (
+          list(results, !collection || collection === 'custom' || !!query)
+        ) : (
+          <EmptyState icon={<SearchX className="size-6" />} title="Sin resultados" description={collection === 'custom' && !query ? 'Crea tus propios ejercicios si no encuentras alguno en la biblioteca.' : 'Prueba con otro nombre.'} />
+        )
       ) : (
-        <>
-          <p className="px-1 pb-2 text-caption text-text-3">{results.length === 1 ? '1 ejercicio' : `${results.length} ejercicios`}</p>
-          <ul className="divide-y divide-border overflow-hidden rounded-[22px] border border-border bg-surface">
-            {results.map((e) => (
-              <li key={e.id}>
-                <ExerciseRow
-                  exercise={e}
-                  favorite={favorites?.has(e.id)}
-                  selected={selectedIds?.includes(e.id)}
-                  onSelect={onToggle ? () => onToggle(e) : undefined}
-                  to={linkTo?.(e)}
-                />
-              </li>
-            ))}
-          </ul>
-        </>
+        <div className="space-y-6">
+          {recentList.length ? (
+            <section aria-label="Recientes">
+              <h3 className="mb-2 px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Recientes</h3>
+              {list(recentList, true)}
+            </section>
+          ) : null}
+          {favoriteList.length ? (
+            <section aria-label="Favoritos">
+              <h3 className="mb-2 px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Favoritos</h3>
+              {list(favoriteList, true)}
+            </section>
+          ) : null}
+          <section aria-label="Por músculo">
+            <h3 className="mb-2 px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Por músculo</h3>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {GROUPS.map((g) => (
+                <GroupTile key={g} label={t.groups[g]} count={counts.get(g) ?? 0} onClick={() => pick(g)} visual={g === 'cardio' ? <Footprints className="size-7 text-accent" /> : g === 'mobility' ? <StretchHorizontal className="size-7 text-accent" /> : <MuscleThumb primary={GROUP_MUSCLES[g]} secondary={[]} />} />
+              ))}
+              {customCount ? <GroupTile label="Tus ejercicios" count={customCount} onClick={() => pick('custom')} visual={<UserRound className="size-7 text-accent" />} /> : null}
+            </div>
+          </section>
+        </div>
       )}
-
-      <Sheet
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-        title="Filtros"
-        footer={
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => { setEquipment([]); setGroup(null); }}>
-              Limpiar
-            </Button>
-            <Button className="min-w-0 flex-1" onClick={() => setFiltersOpen(false)}>
-              Ver resultados
-            </Button>
-          </div>
-        }
-      >
-        <h3 className="mb-2.5 text-caption font-semibold text-text-2">Equipamiento</h3>
-        <ChipGroup options={EQUIPMENT.map((v) => ({ value: v, label: t.equipment[v] }))} value={equipment} onChange={setEquipment} />
-        <h3 className="mt-5 mb-2.5 text-caption font-semibold text-text-2">Grupo muscular</h3>
-        <ChipGroup
-          multiple={false}
-          options={GROUP_FILTERS.map((v) => ({ value: v, label: t.groups[v] }))}
-          value={group ? [group] : []}
-          onChange={(v) => setGroup(v[0] === group ? null : (v[0] ?? null))}
-        />
-      </Sheet>
     </div>
+  );
+}
+
+function GroupTile({ label, count, visual, onClick }: { label: string; count: number; visual: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={`${label}, ${count} ejercicios`} className="flex flex-col items-center gap-1.5 rounded-[20px] border border-border bg-surface/70 px-2 pt-2.5 pb-2 active:scale-[0.98] active:bg-surface-2">
+      <span className="flex size-14 items-center justify-center overflow-hidden rounded-[16px] bg-surface-2" aria-hidden>
+        {visual}
+      </span>
+      <span className="w-full truncate text-center text-caption font-semibold text-text">{label}</span>
+      <span className="-mt-1 text-micro text-text-3 tabular">{count}</span>
+    </button>
   );
 }

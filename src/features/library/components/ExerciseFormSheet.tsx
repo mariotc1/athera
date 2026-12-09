@@ -1,75 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { customExerciseSchema, type CustomExerciseInput } from '@/domain/schemas';
-import {
-  EQUIPMENT,
-  EXERCISE_CATEGORIES,
-  MOVEMENT_PATTERNS,
-  MUSCLE_IDS,
-  type Difficulty,
-  type Equipment,
-  type Exercise,
-  type ExerciseCategory,
-  type ExerciseType,
-  type MovementPattern,
-  type MuscleId,
-} from '@/domain/types';
+import { GROUP_MUSCLES, MUSCLE_GROUP, MUSCULAR_GROUPS } from '@/domain/muscles';
+import { EQUIPMENT, MUSCLE_IDS, type Equipment, type Exercise, type ExerciseCategory, type ExerciseType, type MuscleId, type TrainingGroup } from '@/domain/types';
 import { t } from '@/i18n/es';
+import { cn } from '@/lib/cn';
 import { exerciseService } from '@/services/exerciseService';
 import { toast } from '@/stores/uiStore';
-import { Button, ChipGroup, Field, NumberStepper, Segmented, Select, Sheet, TextArea, TextInput } from '@/ui';
+import { Button, Chip, NumberStepper, Segmented, Sheet, TextInput } from '@/ui';
 
-interface FormValues {
-  nameEs: string;
-  nameEn: string;
-  category: ExerciseCategory;
-  type: ExerciseType;
-  primaryMuscles: MuscleId[];
-  secondaryMuscles: MuscleId[];
-  equipment: Equipment[];
-  movementPattern: MovementPattern;
-  difficulty: Difficulty;
-  defaultRestSec: number;
-  instructionsText: string;
-  tipsText: string;
-  mistakesText: string;
-}
+const GROUPS: TrainingGroup[] = [...MUSCULAR_GROUPS, 'cardio', 'mobility'];
 
-const EMPTY: FormValues = {
-  nameEs: '',
-  nameEn: '',
-  category: 'chest',
-  type: 'weight_reps',
-  primaryMuscles: [],
-  secondaryMuscles: [],
-  equipment: [],
-  movementPattern: 'isolation',
-  difficulty: 'intermediate',
-  defaultRestSec: 90,
-  instructionsText: '',
-  tipsText: '',
-  mistakesText: '',
+/** Categoría de la biblioteca que corresponde a cada grupo que elige el usuario. */
+const CATEGORY_OF: Record<TrainingGroup, ExerciseCategory> = {
+  chest: 'chest',
+  back: 'back',
+  shoulders: 'shoulders',
+  biceps: 'biceps',
+  triceps: 'triceps',
+  forearms: 'biceps',
+  quads: 'legs',
+  hamstrings: 'legs',
+  glutes: 'glutes',
+  calves: 'calves',
+  core: 'core',
+  cardio: 'cardio',
+  mobility: 'mobility',
+  full_body: 'legs',
 };
-
-function toForm(e: Exercise): FormValues {
-  return {
-    nameEs: e.nameEs,
-    nameEn: e.nameEn,
-    category: e.category,
-    type: e.type,
-    primaryMuscles: e.primaryMuscles,
-    secondaryMuscles: e.secondaryMuscles,
-    equipment: e.equipment,
-    movementPattern: e.movementPattern,
-    difficulty: e.difficulty,
-    defaultRestSec: e.defaultRestSec,
-    instructionsText: e.instructions.join('\n'),
-    tipsText: e.tips.join('\n'),
-    mistakesText: e.commonMistakes.join('\n'),
-  };
-}
-
-const splitLines = (s: string) => s.split('\n').map((l) => l.trim());
 
 const TYPE_OPTIONS = [
   { value: 'weight_reps', label: 'Peso' },
@@ -78,8 +36,31 @@ const TYPE_OPTIONS = [
   { value: 'cardio', label: 'Cardio' },
 ] as const;
 
-const muscleOptions = MUSCLE_IDS.map((m) => ({ value: m, label: t.muscles[m] }));
+interface Draft {
+  name: string;
+  group: TrainingGroup | null;
+  primary: MuscleId[];
+  secondary: MuscleId[];
+  equipment: Equipment | null;
+  type: ExerciseType;
+  rest: number;
+}
 
+function fromExercise(e?: Exercise): Draft {
+  if (!e) return { name: '', group: null, primary: [], secondary: [], equipment: null, type: 'weight_reps', rest: 90 };
+  const group: TrainingGroup = e.category === 'cardio' ? 'cardio' : e.category === 'mobility' ? 'mobility' : e.primaryMuscles[0] ? MUSCLE_GROUP[e.primaryMuscles[0]] : 'chest';
+  return { name: e.nameEs, group, primary: e.primaryMuscles, secondary: e.secondaryMuscles, equipment: e.equipment[0] ?? null, type: e.type, rest: e.defaultRestSec };
+}
+
+function Label({ children }: { children: string }) {
+  return <h3 className="mb-2 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{children}</h3>;
+}
+
+/**
+ * Crear o editar un ejercicio propio en cuatro decisiones: nombre, músculo, equipo y cómo se
+ * registra. Secundarios y descanso quedan en «Más detalles». Al editar se conservan los campos que
+ * ya no se piden (técnica, patrón, dificultad…).
+ */
 export function ExerciseFormSheet({
   open,
   onClose,
@@ -92,37 +73,54 @@ export function ExerciseFormSheet({
   exercise?: Exercise;
   onSaved?: (exercise: Exercise) => void;
 }) {
-  const { control, register, handleSubmit, reset, setError, formState } = useForm<FormValues>({ defaultValues: EMPTY });
+  // Se monta de nuevo en cada apertura (key) para partir siempre del estado correcto.
+  return (
+    <Sheet open={open} onClose={onClose} title={exercise ? 'Editar ejercicio' : 'Nuevo ejercicio'} full>
+      {open ? <ExerciseForm key={exercise?.id ?? 'new'} exercise={exercise} onClose={onClose} onSaved={onSaved} /> : null}
+    </Sheet>
+  );
+}
+
+function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onClose: () => void; onSaved?: (exercise: Exercise) => void }) {
+  const [d, setD] = useState<Draft>(() => fromExercise(exercise));
+  const [more, setMore] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const muscular = d.group !== null && d.group !== 'cardio' && d.group !== 'mobility';
+  const groupMuscles = d.group && muscular ? GROUP_MUSCLES[d.group] : [];
 
-  useEffect(() => {
-    if (open) reset(exercise ? toForm(exercise) : EMPTY);
-  }, [open, exercise, reset]);
+  const chooseGroup = (g: TrainingGroup) => {
+    const type: ExerciseType = g === 'cardio' ? 'cardio' : d.type === 'cardio' ? 'weight_reps' : d.type;
+    setD({ ...d, group: g, primary: g === 'cardio' || g === 'mobility' ? [] : GROUP_MUSCLES[g].slice(0, 1), secondary: d.secondary.filter((m) => !GROUP_MUSCLES[g].includes(m)), type });
+  };
+  const chooseEquipment = (eq: Equipment) => {
+    const type: ExerciseType = d.type === 'cardio' ? 'cardio' : eq === 'bodyweight' ? 'bodyweight_reps' : d.type === 'bodyweight_reps' ? 'weight_reps' : d.type;
+    setD({ ...d, equipment: d.equipment === eq ? null : eq, type });
+  };
+  const toggle = (list: MuscleId[], m: MuscleId) => (list.includes(m) ? list.filter((x) => x !== m) : [...list, m]);
 
-  const onSubmit = handleSubmit(async (v) => {
+  const save = async () => {
     const input: CustomExerciseInput = {
-      nameEs: v.nameEs,
-      nameEn: v.nameEn,
-      category: v.category,
-      type: v.type,
-      primaryMuscles: v.primaryMuscles,
-      secondaryMuscles: v.secondaryMuscles,
-      equipment: v.equipment,
-      movementPattern: v.movementPattern,
-      difficulty: v.difficulty,
-      defaultRestSec: v.defaultRestSec,
-      instructions: splitLines(v.instructionsText),
-      tips: splitLines(v.tipsText),
-      commonMistakes: splitLines(v.mistakesText),
+      nameEs: d.name,
+      nameEn: exercise?.nameEn ?? '',
+      category: d.group ? CATEGORY_OF[d.group] : 'chest',
+      type: d.type,
+      primaryMuscles: d.primary,
+      secondaryMuscles: d.secondary.filter((m) => !d.primary.includes(m)),
+      equipment: d.equipment ? [d.equipment] : [],
+      movementPattern: exercise?.movementPattern ?? (d.group === 'cardio' ? 'locomotion' : d.group === 'mobility' ? 'mobility' : d.group === 'core' ? 'core_stability' : 'isolation'),
+      difficulty: exercise?.difficulty ?? 'intermediate',
+      defaultRestSec: d.rest,
+      instructions: exercise?.instructions ?? [],
+      tips: exercise?.tips ?? [],
+      commonMistakes: exercise?.commonMistakes ?? [],
     };
+    const next: Record<string, string> = {};
+    if (!d.group) next.group = 'Elige qué músculo trabaja';
     const parsed = customExerciseSchema.safeParse(input);
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0];
-        if (typeof key === 'string' && key in EMPTY) setError(key as keyof FormValues, { message: issue.message });
-      }
-      return;
-    }
+    if (!parsed.success) for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
+    setErrors(next);
+    if (Object.keys(next).length) return;
     setSaving(true);
     try {
       const saved = exercise ? await exerciseService.updateCustom(exercise.id, input) : await exerciseService.createCustom(input);
@@ -134,90 +132,85 @@ export function ExerciseFormSheet({
     } finally {
       setSaving(false);
     }
-  });
-
-  const errors = formState.errors;
+  };
 
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title={exercise ? 'Editar ejercicio' : 'Nuevo ejercicio'}
-      description={exercise ? 'Los entrenamientos anteriores conservan el nombre y los músculos con los que se registraron.' : undefined}
-      full
-      footer={
-        <Button block size="lg" loading={saving} onClick={() => void onSubmit()}>
-          {exercise ? 'Guardar cambios' : 'Crear ejercicio'}
-        </Button>
-      }
-    >
-      <form className="space-y-5" onSubmit={(e) => void onSubmit(e)} noValidate>
-        <Field label="Nombre" htmlFor="ex-name" error={errors.nameEs?.message}>
-          <TextInput id="ex-name" placeholder="Ej. Remo en T" autoComplete="off" invalid={!!errors.nameEs} {...register('nameEs')} />
-        </Field>
-        <Field label="Nombre en inglés (opcional)" htmlFor="ex-name-en">
-          <TextInput id="ex-name-en" placeholder="Ej. T-bar Row" autoComplete="off" {...register('nameEn')} />
-        </Field>
-        <Field label="Cómo se registra">
-          <Controller control={control} name="type" render={({ field }) => <Segmented options={TYPE_OPTIONS} value={field.value} onChange={field.onChange} ariaLabel="Tipo de registro" />} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Categoría" htmlFor="ex-cat">
-            <Select id="ex-cat" {...register('category')}>
-              {EXERCISE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {t.categories[c]}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Patrón" htmlFor="ex-pattern">
-            <Select id="ex-pattern" {...register('movementPattern')}>
-              {MOVEMENT_PATTERNS.map((p) => (
-                <option key={p} value={p}>
-                  {t.patterns[p]}
-                </option>
-              ))}
-            </Select>
-          </Field>
+    <div className="space-y-6 pb-2">
+      <section>
+        <Label>Nombre</Label>
+        <TextInput aria-label="Nombre" placeholder="Ej. Remo en T" autoComplete="off" value={d.name} invalid={!!errors.nameEs} onChange={(e) => setD({ ...d, name: e.target.value })} maxLength={80} />
+        {errors.nameEs ? <p className="mt-1.5 text-caption text-danger">{errors.nameEs}</p> : null}
+      </section>
+
+      <section>
+        <Label>¿Qué trabaja?</Label>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Grupo muscular">
+          {GROUPS.map((g) => (
+            <Chip key={g} selected={d.group === g} onClick={() => chooseGroup(g)}>
+              {t.groups[g]}
+            </Chip>
+          ))}
         </div>
-        <Field label="Músculos principales" error={errors.primaryMuscles?.message}>
-          <Controller control={control} name="primaryMuscles" render={({ field }) => <ChipGroup options={muscleOptions} value={field.value} onChange={field.onChange} />} />
-        </Field>
-        <Field label="Músculos secundarios" error={errors.secondaryMuscles?.message} hint="Cuentan de forma parcial en el análisis de volumen.">
-          <Controller control={control} name="secondaryMuscles" render={({ field }) => <ChipGroup options={muscleOptions} value={field.value} onChange={field.onChange} />} />
-        </Field>
-        <Field label="Equipamiento" error={errors.equipment?.message}>
-          <Controller
-            control={control}
-            name="equipment"
-            render={({ field }) => <ChipGroup options={EQUIPMENT.map((v) => ({ value: v, label: t.equipment[v] }))} value={field.value} onChange={field.onChange} />}
-          />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Dificultad" htmlFor="ex-diff">
-            <Select id="ex-diff" {...register('difficulty')}>
-              {(['beginner', 'intermediate', 'advanced'] as const).map((d) => (
-                <option key={d} value={d}>
-                  {t.difficulty[d]}
-                </option>
+        {errors.group || errors.primaryMuscles ? <p className="mt-1.5 text-caption text-danger">{errors.group ?? errors.primaryMuscles}</p> : null}
+        {groupMuscles.length > 1 ? (
+          <div className="mt-3 rounded-[18px] bg-surface-2/70 p-3">
+            <p className="mb-2 text-caption text-text-2">Músculo principal</p>
+            <div className="flex flex-wrap gap-2">
+              {groupMuscles.map((m) => (
+                <Chip key={m} selected={d.primary.includes(m)} onClick={() => setD({ ...d, primary: toggle(d.primary, m) })} showCheck>
+                  {t.muscles[m]}
+                </Chip>
               ))}
-            </Select>
-          </Field>
-          <Field label="Descanso (s)" error={errors.defaultRestSec?.message}>
-            <Controller control={control} name="defaultRestSec" render={({ field }) => <NumberStepper label="descanso" value={field.value} onChange={field.onChange} step={15} max={900} />} />
-          </Field>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      <section>
+        <Label>Equipo</Label>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Equipamiento">
+          {EQUIPMENT.map((eq) => (
+            <Chip key={eq} selected={d.equipment === eq} onClick={() => chooseEquipment(eq)}>
+              {t.equipment[eq]}
+            </Chip>
+          ))}
         </div>
-        <Field label="Instrucciones" htmlFor="ex-how" hint="Un paso por línea.">
-          <TextArea id="ex-how" rows={4} {...register('instructionsText')} />
-        </Field>
-        <Field label="Consejos técnicos" htmlFor="ex-tips" hint="Uno por línea.">
-          <TextArea id="ex-tips" rows={2} {...register('tipsText')} />
-        </Field>
-        <Field label="Errores comunes" htmlFor="ex-err" hint="Uno por línea.">
-          <TextArea id="ex-err" rows={2} {...register('mistakesText')} />
-        </Field>
-      </form>
-    </Sheet>
+        {errors.equipment ? <p className="mt-1.5 text-caption text-danger">{errors.equipment}</p> : null}
+      </section>
+
+      <section>
+        <Label>Cómo lo apuntas</Label>
+        <Segmented options={TYPE_OPTIONS} value={d.type} onChange={(type) => setD({ ...d, type })} ariaLabel="Tipo de registro" />
+      </section>
+
+      <section>
+        <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="flex min-h-10 items-center gap-1 text-caption font-semibold text-text-2">
+          Más detalles <ChevronDown className={cn('size-3.5 transition-transform', more && 'rotate-180')} aria-hidden />
+        </button>
+        {more ? (
+          <div className="mt-3 space-y-5">
+            <div>
+              <Label>Músculos secundarios</Label>
+              <p className="-mt-1 mb-2 text-caption text-text-3">Cuentan una parte en tu volumen y tu recuperación.</p>
+              <div className="flex flex-wrap gap-2">
+                {MUSCLE_IDS.filter((m) => !d.primary.includes(m)).map((m) => (
+                  <Chip key={m} selected={d.secondary.includes(m)} onClick={() => setD({ ...d, secondary: toggle(d.secondary, m) })}>
+                    {t.muscles[m]}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label>Descanso entre series</Label>
+              <NumberStepper label="descanso" value={d.rest} onChange={(rest) => setD({ ...d, rest })} step={15} max={900} suffix="s" />
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      <Button block size="lg" loading={saving} onClick={() => void save()}>
+        {exercise ? 'Guardar cambios' : 'Crear ejercicio'}
+      </Button>
+    </div>
   );
 }
