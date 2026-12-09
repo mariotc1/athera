@@ -85,7 +85,7 @@ export async function openPhone() {
   async function logYesterday(exercises, { onSheet, onFirstSet, daysAgo = 1, weight = 60 } = {}) {
     await page.goto(`${BASE}/`);
     await btn('¿Entrenaste sin el móvil? Regístralo').click();
-    if (daysAgo > 1) await page.getByRole('radiogroup', { name: 'Día del entreno' }).getByRole('radio').nth(daysAgo - 1).click();
+    await page.getByRole('radiogroup', { name: 'Día del entreno' }).getByRole('radio').nth(daysAgo).click();
     if (onSheet) await onSheet();
     await btn('Otro entreno', false).click();
     await page.waitForURL(/entrenamiento/);

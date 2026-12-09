@@ -108,8 +108,11 @@ export interface PastWorkoutInput {
 /** Fecha e inicio del entreno: ahora, o el día pasado indicado (a las 18:00 locales). */
 function timing(now: IsoInstant, past?: PastWorkoutInput): Pick<Workout, 'date' | 'startedAt' | 'durationSec' | 'loggedAfter'> {
   if (!past) return { date: todayKey(), startedAt: now };
-  if (past.date >= todayKey()) throw new Error('Solo puedes registrar a posteriori entrenos de días anteriores');
-  return { date: past.date, startedAt: instantOnDate(past.date), durationSec: Math.round(past.durationMin * 60), loggedAfter: true };
+  if (past.date > todayKey()) throw new Error('No puedes registrar entrenos de días futuros');
+  const durationSec = Math.round(past.durationMin * 60);
+  // Hoy: acaba de terminar, así que termina ahora (nunca en el futuro). Otro día: a las 18:00.
+  const startedAt = past.date === todayKey() ? new Date(Date.parse(now) - durationSec * 1000).toISOString() : instantOnDate(past.date);
+  return { date: past.date, startedAt, durationSec, loggedAfter: true };
 }
 
 /** Serializa los inicios de entreno: dos toques rápidos nunca crean dos entrenos en curso. */
@@ -308,12 +311,19 @@ export const workoutService = {
       const durationSec = workout.loggedAfter
         ? Math.max(60, Math.round(durationOverrideSec ?? workout.durationSec ?? 3600))
         : Math.max(60, Math.round((Date.now() - Date.parse(workout.startedAt)) / 1000));
-      const endedAt = workout.loggedAfter ? new Date(Date.parse(workout.startedAt) + durationSec * 1000).toISOString() : nowIso();
+      // Un registro de hoy nunca termina en el futuro: si se alarga la duración, se adelanta el inicio.
+      let startedAt = workout.startedAt;
+      let endedAt = workout.loggedAfter ? new Date(Date.parse(startedAt) + durationSec * 1000).toISOString() : nowIso();
+      if (workout.loggedAfter && endedAt > nowIso()) {
+        endedAt = nowIso();
+        startedAt = new Date(Date.parse(endedAt) - durationSec * 1000).toISOString();
+      }
       if (workout.loggedAfter) for (const s of kept) await workoutRepository.updateSet(s.id, { completedAt: endedAt });
       const groups = groupsFromSnapshots(keptExercises.map((we) => we.snapshot));
 
       await workoutRepository.update(workoutId, {
         status: 'completed',
+        startedAt,
         endedAt,
         durationSec,
         feedback,
@@ -325,7 +335,7 @@ export const workoutService = {
       if (workout.scheduledSessionId) await scheduleRepository.update(workout.scheduledSessionId, { status: 'completed', workoutId });
 
       // Récords frente al historial anterior.
-      const prior = (await workoutRepository.listCompleted()).filter((w) => w.id !== workoutId && w.startedAt < workout.startedAt);
+      const prior = (await workoutRepository.listCompleted()).filter((w) => w.id !== workoutId && w.startedAt < startedAt);
       const priorIds = prior.map((w) => w.id);
       const historyEx = await workoutRepository.listExercisesForWorkouts(priorIds);
       const historySets = await workoutRepository.listSetsForWorkouts(priorIds);

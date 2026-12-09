@@ -146,8 +146,24 @@ describe('entrenamiento activo', () => {
     expect((await workoutRepository.get(w.id))?.durationSec).toBe(2400);
   });
 
-  it('no permite registrar a posteriori hoy ni días futuros', async () => {
-    await expect(workoutService.startFree('X', [], { date: '2026-11-23', durationMin: 30 })).rejects.toThrow(/días anteriores/);
+  it('no permite registrar a posteriori días futuros', async () => {
+    await expect(workoutService.startFree('X', [], { date: '2026-11-24', durationMin: 30 })).rejects.toThrow(/días futuros/);
+  });
+
+  it('registra un entreno de hoy que acaba de terminar, sin fechas futuras', async () => {
+    const [bench] = await lib('bench-press-barbell');
+    // Son las 10:00: un entreno de 2 h de hoy empezó a las 8:00.
+    const w = await workoutService.startFree('Hoy', [bench!], { date: '2026-11-23', durationMin: 120 });
+    expect(w).toMatchObject({ date: '2026-11-23', loggedAfter: true });
+    expect(new Date(w.startedAt).getHours()).toBe(8);
+    await completeAll(w.id, 60, 8);
+    // Tarda 5 minutos en apuntarlo y alarga la duración a 150 min: el final sigue siendo «ahora».
+    vi.setSystemTime(new Date('2026-11-23T10:05:00'));
+    await workoutService.finish(w.id, undefined, undefined, 150 * 60);
+    const saved = (await workoutRepository.get(w.id))!;
+    expect(saved).toMatchObject({ status: 'completed', date: '2026-11-23', durationSec: 9000 });
+    expect(Date.parse(saved.endedAt!)).toBeLessThanOrEqual(Date.now());
+    expect(Date.parse(saved.endedAt!) - Date.parse(saved.startedAt)).toBe(9000 * 1000);
   });
 
   it('no permite finalizar un entreno vacío', async () => {
