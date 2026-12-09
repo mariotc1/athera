@@ -26,12 +26,15 @@ export function LibraryBrowser({
   linkTo,
   initialGroup = null,
   stickyTop = 'top-[env(safe-area-inset-top)]',
+  stickyBg = 'bg-bg/92',
 }: {
   selectedIds?: readonly string[];
   onToggle?: (exercise: Exercise) => void;
   linkTo?: (exercise: Exercise) => string;
   initialGroup?: TrainingGroup | null;
   stickyTop?: string;
+  /** Fondo de la cabecera fija: debe coincidir con la superficie que la contiene. */
+  stickyBg?: string;
 }) {
   const exercises = useExercises();
   const favorites = useFavoriteIds();
@@ -71,7 +74,7 @@ export function LibraryBrowser({
 
   return (
     <div>
-      <div className={cn('sticky z-10 -mx-4 space-y-3 bg-bg/92 px-4 pt-1 pb-3 backdrop-blur-xl lg:mx-0 lg:px-0', stickyTop)}>
+      <div className={cn('sticky z-10 -mx-4 space-y-3 px-4 pt-1 pb-3 backdrop-blur-xl lg:mx-0 lg:px-0', stickyBg, stickyTop)}>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-text-3" aria-hidden />

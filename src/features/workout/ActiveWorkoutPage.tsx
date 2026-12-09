@@ -4,6 +4,8 @@ import { ChevronDown, Dumbbell, MoreHorizontal, Plus, Trash2 } from 'lucide-reac
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { nextTargets, type NextTarget } from '@/domain/nextTargets';
+import { MUSCULAR_GROUPS } from '@/domain/muscles';
+import type { TrainingGroup } from '@/domain/types';
 import type { Exercise } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
 import { formatClock, formatDateKey } from '@/lib/format';
@@ -51,7 +53,14 @@ export default function ActiveWorkoutPage() {
   const prefs = usePreferences();
   const navigate = useNavigate();
   const { starting, error } = useStartFromParams();
-  const [picking, setPicking] = useState(false);
+  // Desde «¿Qué entrenas hoy?» con un grupo elegido: el buscador se abre ya filtrado.
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('anadir');
+  const [pickGroup, setPickGroup] = useState<TrainingGroup | null>(() => ((MUSCULAR_GROUPS as string[]).includes(requested ?? '') ? (requested as TrainingGroup) : null));
+  const [picking, setPicking] = useState(() => pickGroup !== null);
+  useEffect(() => {
+    if (requested) setParams({}, { replace: true });
+  }, [requested, setParams]);
   const [finishing, setFinishing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -255,7 +264,18 @@ export default function ActiveWorkoutPage() {
         </div>
       </div>
 
-      <ExercisePicker open={picking} onClose={() => setPicking(false)} onConfirm={(l) => void addExercises(l)} />
+      <ExercisePicker
+        open={picking}
+        initialGroup={pickGroup}
+        onClose={() => {
+          setPicking(false);
+          setPickGroup(null);
+        }}
+        onConfirm={(l) => {
+          setPickGroup(null);
+          void addExercises(l);
+        }}
+      />
       <FinishWorkoutSheet
         open={finishing}
         onClose={() => setFinishing(false)}
@@ -263,6 +283,11 @@ export default function ActiveWorkoutPage() {
         hasActivity={doneSets > 0 || cardioDone > 0}
         saving={saving}
         durationMin={workout.loggedAfter ? Math.round((workout.durationSec ?? 3600) / 60) : undefined}
+        recap={{
+          elapsedSec: workout.loggedAfter ? undefined : elapsed,
+          exercises: exercises.filter((e) => sets.some((x) => x.workoutExerciseId === e.id && x.completed) || (e.cardio?.durationSec ?? 0) > 0).length,
+          sets: doneSets,
+        }}
         onConfirm={(fb, notes, minutes) => void finish(fb, notes, minutes)}
       />
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Entrenamiento">

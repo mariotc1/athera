@@ -33,5 +33,6 @@ test('se puede escribir en los buscadores y campos de las hojas', async ({ page 
 
   // Notas al finalizar (hoja con área de texto).
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
+  await page.getByRole('button', { name: /Añadir una nota/ }).click();
   await typeAndCheck(page, page.getByLabel('Notas'), 'Buenas sensaciones hoy');
 });

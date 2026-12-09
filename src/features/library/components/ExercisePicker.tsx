@@ -73,7 +73,7 @@ export function ExercisePicker({
           )
         }
       >
-        <LibraryBrowser selectedIds={selected.map((e) => e.id)} onToggle={toggle} initialGroup={initialGroup} stickyTop="-top-px" />
+        <LibraryBrowser selectedIds={selected.map((e) => e.id)} onToggle={toggle} initialGroup={initialGroup} stickyTop="-top-px" stickyBg="bg-bg-elevated/95" />
       </Sheet>
       <ExerciseFormSheet
         open={creating}
