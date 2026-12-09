@@ -182,76 +182,6 @@
     }
   },
   {
-    "id": "active-empty",
-    "title": "Entreno libre · Vacío",
-    "flow": "Entrenar",
-    "description": "Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "active-sets",
-    "title": "Entreno · Sugerencias",
-    "flow": "Entrenar",
-    "description": "Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "active-rest",
-    "title": "Entreno · Descanso",
-    "flow": "Entrenar",
-    "description": "Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "workout-summary",
-    "title": "Entreno · Resumen",
-    "flow": "Entrenar",
-    "description": "Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "home-start-sheet",
-    "title": "Empezar a entrenar",
-    "flow": "Entrenar",
-    "description": "Elegir sesión de hoy, entrenamiento libre o cardio.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2584
-    }
-  },
-  {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
     "flow": "Día a día",
@@ -868,10 +798,94 @@
     }
   },
   {
-    "id": "active-picker",
-    "title": "Añadir ejercicios",
+    "id": "home-start-sheet",
+    "title": "Empezar · ¿Qué entrenas hoy?",
     "flow": "Entrenar",
-    "description": "Selector con búsqueda y selección múltiple; acciones siempre visibles.",
+    "description": "Cada grupo dice si está listo o cuándo lo estará y abre el buscador ya filtrado; libre, cardio y registrar debajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-picker",
+    "title": "Entreno · Buscador filtrado",
+    "flow": "Entrenar",
+    "description": "Al elegir un grupo, el buscador se abre solo con ese grupo activo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-empty",
+    "title": "Entreno libre · Vacío",
+    "flow": "Entrenar",
+    "description": "Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-sets",
+    "title": "Entreno · Sugerencias",
+    "flow": "Entrenar",
+    "description": "Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-rest",
+    "title": "Entreno · Descanso",
+    "flow": "Entrenar",
+    "description": "Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "finish-sheet",
+    "title": "Entreno · Terminar",
+    "flow": "Entrenar",
+    "description": "Repaso de lo hecho, aviso de series pendientes y una sola pregunta útil: cómo acabas. Atlas dice qué hará con la respuesta.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "workout-summary",
+    "title": "Entreno · Resumen",
+    "flow": "Entrenar",
+    "description": "Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -886,20 +900,6 @@
     "title": "Detalles de la serie",
     "flow": "Entrenar",
     "description": "Tipo de serie, RIR y notas sin salir del entreno.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "finish-sheet",
-    "title": "Finalizar entrenamiento",
-    "flow": "Entrenar",
-    "description": "Valoración opcional y aviso de series sin completar.",
     "viewport": {
       "width": 786,
       "height": 1704
