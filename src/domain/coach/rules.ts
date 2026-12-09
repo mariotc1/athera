@@ -1,9 +1,10 @@
-import { addDaysKey, daysBetween, hoursBetween, weekStartOf } from '../dates';
+import { addDaysKey, daysBetween, weekStartOf } from '../dates';
 import { exerciseProgress, groupStats, inRange, muscleStats } from '../analytics';
 import { LOWER_BODY_GROUPS, MUSCLE_GROUP, MUSCULAR_GROUPS, UPPER_BODY_GROUPS } from '../muscles';
 import { groupsFromSnapshots, plannedSetsByMuscle } from '../planning';
-import { recoveryWindowHours } from '../recovery';
-import type { MuscleId, TrainingGroup } from '../types';
+import { bodyStatus, readyWhen, sessionConflicts, trainingMoment } from '../bodyStatus';
+import { recoveryEstimates } from './recoveryEstimates';
+import type { TrainingGroup } from '../types';
 import { t } from '@/i18n/es';
 import type { CoachContext, CoachRule, Insight } from './types';
 
@@ -79,41 +80,39 @@ export const upperLowerRule: CoachRule = (ctx) => {
 };
 
 /**
- * Recuperación: compara el tiempo desde el último estímulo de cada músculo con su ventana estimada
- * y con lo planificado para hoy. Lenguaje prudente: es una estimación, no un diagnóstico.
+ * Recuperación: lo planificado para hoy frente al descanso orientativo de cada músculo. Usa la
+ * misma estimación y el mismo criterio de conflicto que el mapa del cuerpo y Atlas
+ * (`recoveryEstimates` + `sessionConflicts`), así nunca se contradicen. Es una estimación.
  */
 export const recoveryRule: CoachRule = (ctx) => {
-  const recentWindow = inRange(ctx, { from: addDaysKey(ctx.today, -4), to: ctx.today });
-  const stats = muscleStats(recentWindow, ctx.effort);
-  const energyByDate = new Map(completed(ctx).map((w) => [w.date, w.feedback?.energy ?? null]));
   const todaySessions = ctx.sessions.filter((s) => s.date === ctx.today && s.status === 'planned');
-  const plannedToday = new Map<MuscleId, number>();
-  for (const s of todaySessions) for (const [m, v] of plannedSetsByMuscle(s.exercises, s.groups, ctx.exerciseMap, ctx.effort.secondaryWeight)) plannedToday.set(m, (plannedToday.get(m) ?? 0) + v);
-
-  const short = new Map<TrainingGroup, { hours: number; window: number; sets: number }>();
-  for (const st of stats.values()) {
-    if (!st.lastTrainedAt || st.lastSessionSets < 4) continue;
-    const hours = hoursBetween(st.lastTrainedAt, ctx.now);
-    const window = recoveryWindowHours(st.muscle, { sets: st.lastSessionSets, avgRir: st.lastSessionAvgRir, energy: energyByDate.get(st.lastTrained!) ?? null, multiplier: ctx.recoveryMultiplier });
-    if (hours >= window) continue;
-    if ((plannedToday.get(st.muscle) ?? 0) < 3) continue;
-    const g = MUSCLE_GROUP[st.muscle];
-    const prev = short.get(g);
-    if (!prev || hours / window < prev.hours / prev.window) short.set(g, { hours: Math.round(hours), window, sets: st.lastSessionSets });
-  }
-  return [...short].map(([g, v]) => ({
-    id: `recovery-${g}`,
-    category: 'recovery',
-    severity: 'warning',
-    title: `${t.groups[g]} aún se recupera`,
-    message: `Hoy toca ${groupName(g)} y lo entrenaste hace ${v.hours} h. Suele necesitar unas ${v.window} h: valora moverlo a otro día o hacer menos series.`,
-    evidence: [
-      `${v.sets} series en la última sesión de ${groupName(g)}.`,
-      `Unas ${v.window} h de descanso orientativo según el tamaño del músculo, las series, el RIR y tu energía. Es una estimación.`,
-    ],
-    action: { label: 'Ver tu cuerpo', to: '/progreso' },
-    priority: 80,
-  }));
+  if (!todaySessions.length) return [];
+  const body = bodyStatus(recoveryEstimates(ctx, ctx.effort, ctx.recoveryMultiplier, ctx.today, ctx.now), ctx.now);
+  const at = trainingMoment(ctx.today, ctx.now);
+  // Un solo aviso por sesión, con todos sus grupos afectados: nada de una tarjeta por músculo.
+  return todaySessions.flatMap((session): Insight[] => {
+    const conflicts = sessionConflicts(plannedSetsByMuscle(session.exercises, session.groups, ctx.exerciseMap, ctx.effort.secondaryWeight), body, at);
+    if (!conflicts.length) return [];
+    const groups = [...new Set(conflicts.map((c) => MUSCLE_GROUP[c.muscle]))];
+    const names = groups.map(groupName);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names[0]!;
+    const latest = conflicts[0]!;
+    return [
+      {
+        id: `recovery-${session.id}`,
+        category: 'recovery',
+        severity: 'warning',
+        title: `${session.name}: ${list} ${groups.length > 1 ? 'aún se recuperan' : 'aún se recupera'}`,
+        message: `Lo entrenaste hace ${latest.hoursSince} h y suele necesitar unas ${latest.windowHours} h. Valora hacer menos series o moverla a otro día.`,
+        evidence: [
+          ...conflicts.slice(0, 4).map((c) => `${t.muscles[c.muscle]}: listo ${readyWhen(c.readyAt!, ctx.now)}.`),
+          'Ventana orientativa según el tamaño del músculo, las series (los secundarios cuentan una fracción), el RIR y tu energía. Es una estimación.',
+        ],
+        action: { label: 'Ver tu cuerpo', to: '/progreso' },
+        priority: 80,
+      },
+    ];
+  });
 };
 
 /** Trabajo intenso del mismo grupo en dos días consecutivos (últimos 7 días). */

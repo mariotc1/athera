@@ -52,17 +52,27 @@ export default function HomePage() {
   if (!prefs || !sessions || !todaySessions || !active || inProgress === undefined) return <PageSkeleton />;
 
   const firstName = prefs.displayName.trim().split(/\s+/)[0];
+  const weekStrip = (
+    <div className="mt-4">
+      <WeekDots weekStart={weekStart} sessions={sessions} freeWorkouts={freeWorkouts ?? []} />
+    </div>
+  );
 
   const render = (w: HomeWidget) => {
     switch (w) {
       case 'streak':
         return rings ? (
-          <section aria-label="Tu semana en anillos">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Esta semana</h2>
+          <section aria-label="Esta semana">
+            <div className="mb-3 flex items-center gap-2">
               <WeekRingsInfo rings={rings} />
+              <h2 className="flex-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Esta semana</h2>
+              <Link to="/plan" className="-mr-1 inline-flex min-h-9 items-center gap-0.5 px-1 text-caption font-semibold text-accent">
+                Plan <ChevronRight className="size-3.5" aria-hidden />
+              </Link>
             </div>
             <WeekRings rings={rings} />
+            {/* La semana va pegada a sus anillos: es la misma información, día a día. */}
+            {weekStrip}
           </section>
         ) : null;
       case 'today':
@@ -74,6 +84,8 @@ export default function HomePage() {
       case 'coach':
         return brief ? <AtlasCard brief={brief} /> : null;
       case 'week':
+        // Con los anillos visibles la semana ya aparece bajo ellos.
+        if (prefs.homeWidgets.includes('streak')) return null;
         return (
           <section aria-label="Tu semana">
             <div className="mb-2 flex items-center justify-between">
@@ -82,7 +94,7 @@ export default function HomePage() {
                 Plan <ChevronRight className="size-3.5" aria-hidden />
               </Link>
             </div>
-            <WeekDots weekStart={weekStart} sessions={sessions} freeWorkouts={freeWorkouts ?? []} />
+            {weekStrip}
           </section>
         );
       case 'upcoming':
@@ -116,11 +128,14 @@ export default function HomePage() {
         </header>
 
         <div className="space-y-5 px-5 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:px-0">
-          {prefs.homeWidgets.map((w) => (
-            <div key={w} className={w === 'today' || w === 'streak' ? 'lg:col-span-1' : undefined}>
-              {render(w)}
-            </div>
-          ))}
+          {prefs.homeWidgets.map((w) => {
+            const node = render(w);
+            return node ? (
+              <div key={w} className={w === 'today' || w === 'streak' ? 'lg:col-span-1' : undefined}>
+                {node}
+              </div>
+            ) : null;
+          })}
           <button
             type="button"
             onClick={() => setPastOpen(true)}

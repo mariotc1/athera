@@ -1,6 +1,6 @@
 import type { AnalyticsInput } from './analytics';
-import type { MuscleStatus } from './bodyStatus';
-import { musclesForGroups } from './muscles';
+import { readyWhen, sessionConflicts, trainingMoment, type MuscleStatus } from './bodyStatus';
+import { LOWER_BODY_GROUPS, MUSCLE_GROUP, UPPER_BODY_GROUPS } from './muscles';
 import type { Insight } from './coach/types';
 import type { DateKey, MuscleId, ScheduledSession } from './types';
 import { isWorkingSet } from './workoutMetrics';
@@ -28,6 +28,9 @@ export interface AtlasBriefInput {
   /** Estado del cuerpo (ver `bodyStatus`), para avisar si hoy toca algo que aún se recupera. */
   body?: Map<MuscleId, MuscleStatus>;
   muscleName?: (m: MuscleId) => string;
+  /** Series ponderadas que pide cada sesión a cada músculo (ver `plannedSetsByMuscle`). */
+  plannedLoad?: (s: ScheduledSession) => ReadonlyMap<MuscleId, number>;
+  now?: Date;
 }
 
 /** Mejor serie de trabajo (más peso, luego más reps) del último entreno completado con ese ejercicio. */
@@ -42,25 +45,24 @@ export function lastBestSet(exerciseId: string, data: AnalyticsInput, before: Da
   return null;
 }
 
-export function atlasBrief({ today, data, todaySessions, nextSession, insights, exerciseName, formatKg, body, muscleName }: AtlasBriefInput): AtlasBrief {
+export function atlasBrief(input: AtlasBriefInput): AtlasBrief {
+  const { today, data, todaySessions, nextSession, insights, exerciseName, formatKg, body, muscleName } = input;
   const pending = todaySessions.filter((s) => s.status === 'planned');
   const doneToday = data.workouts.filter((w) => w.status === 'completed' && w.date === today);
   const warning = insights.find((i) => i.severity === 'warning');
 
-  // 0. Hoy toca un músculo entrenado hace muy poco: mejor saberlo antes de empezar.
-  if (body && muscleName) {
+  const now = input.now ?? new Date();
+
+  // 0. Hoy toca un músculo que aún no ha cumplido su descanso: mejor saberlo antes de empezar.
+  if (body && muscleName && input.plannedLoad) {
     for (const session of pending) {
-      const tired = musclesForGroups(session.groups)
-        .map((m) => body.get(m))
-        .filter((s): s is MuscleStatus => s?.state === 'recent')
-        .sort((a, b) => b.hoursLeft - a.hoursLeft);
+      const tired = sessionConflicts(input.plannedLoad(session), body, trainingMoment(today, now));
       if (!tired.length) continue;
-      const names = tired.slice(0, 2).map((s) => muscleName(s.muscle).toLowerCase());
-      const left = Math.round(tired[0]!.hoursLeft);
+      const names = tired.slice(0, 2).map((s, i) => (i ? muscleName(s.muscle).toLowerCase() : muscleName(s.muscle)));
       return {
         mood: 'thinking',
-        text: `Hoy toca ${session.name}, pero ${names.join(' y ')} ${names.length > 1 ? 'aún se recuperan' : 'aún se recupera'} (faltan unas ${left} h). Valora bajar las series o moverla.`,
-        evidence: tired.slice(0, 3).map((s) => `${muscleName(s.muscle)}: entrenado hace ${s.hoursSince} h de unas ${s.windowHours} h orientativas.`),
+        text: `${names.join(' y ')} ${names.length > 1 ? 'aún se recuperan' : 'aún se recupera'} (listo ${readyWhen(tired[0]!.readyAt!, now)}). Hoy, menos series o mueve ${session.name}.`,
+        evidence: tired.slice(0, 3).map((s) => `${muscleName(s.muscle)}: entrenado hace ${s.hoursSince} h; suele necesitar unas ${s.windowHours} h.`),
         to: '/progreso',
       };
     }
@@ -89,6 +91,23 @@ export function atlasBrief({ today, data, todaySessions, nextSession, insights, 
     const ids = new Set(doneToday.map((w) => w.id));
     const sets = data.sets.filter((s) => ids.has(s.workoutId) && s.completed && isWorkingSet(s)).length;
     return { mood: 'cheer', text: `${sets} ${sets === 1 ? 'serie' : 'series'} de trabajo hoy. Buen trabajo: ahora, a recuperar.`, to: '/historial' };
+  }
+
+  // 4. Día sin sesión tras entrenar fuerte: qué conviene hoy, en una frase.
+  if (body && muscleName && !pending.length) {
+    const recent = [...body.values()].filter((s) => s.state === 'recent').sort((a, b) => b.hoursLeft - a.hoursLeft);
+    if (recent.length) {
+      const groups = new Set(recent.map((s) => MUSCLE_GROUP[s.muscle]));
+      const lower = [...groups].every((g) => LOWER_BODY_GROUPS.includes(g));
+      const upper = [...groups].every((g) => UPPER_BODY_GROUPS.includes(g));
+      const tip = lower ? 'Si entrenas hoy, mejor tren superior.' : upper ? 'Si entrenas hoy, mejor pierna.' : 'Hoy, descanso o algo suave.';
+      return {
+        mood: 'idle',
+        text: `${muscleName(recent[0]!.muscle)} aún se recupera (listo ${readyWhen(recent[0]!.readyAt!, now)}). ${tip}`,
+        evidence: recent.slice(0, 3).map((s) => `${muscleName(s.muscle)}: entrenado hace ${s.hoursSince} h; suele necesitar unas ${s.windowHours} h.`),
+        to: '/progreso',
+      };
+    }
   }
 
   if (pending[0]) return { mood: 'happy', text: `Primera vez con ${pending[0].name}: apunta cada serie y la próxima tendrás tu referencia.`, to: `/plan/sesion/${pending[0].id}` };

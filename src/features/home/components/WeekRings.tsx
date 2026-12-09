@@ -10,8 +10,8 @@ const META: Record<RingKey, { label: string; unit: string; color: string; source
   minutes: { label: 'Minutos', unit: 'min', color: 'var(--ring-minutes)', source: { plan: 'tu plan', profile: 'tu perfil' } },
 };
 
-const SIZE = 136;
-const STROKE = 13;
+const SIZE = 128;
+const STROKE = 12;
 const GAP = 4;
 
 function Track({ ring, index }: { ring: Ring; index: number }) {
@@ -40,28 +40,31 @@ function Track({ ring, index }: { ring: Ring; index: number }) {
   );
 }
 
-/** Anillos de la semana: tres metas concéntricas con su leyenda. Toca para ver el progreso. */
+/**
+ * Anillos de la semana: tres metas concéntricas y, a su derecha, sus cifras en filas que llegan
+ * hasta el borde, para que el bloque ocupe todo el ancho sin perder la alineación izquierda.
+ */
 export function WeekRings({ rings }: { rings: Ring[] }) {
   const summary = rings.map((r) => `${META[r.key].label}: ${r.value}${r.target ? ` de ${r.target}` : ''}`).join('. ');
   return (
-    <Link to="/progreso" aria-label={`Anillos de la semana. ${summary}. Ver progreso`} className="flex items-center gap-6 rounded-[28px] active:opacity-80">
+    <Link to="/progreso" aria-label={`Anillos de la semana. ${summary}. Ver progreso`} className="flex items-center gap-5 rounded-[28px] active:opacity-80">
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="shrink-0 -rotate-90" aria-hidden>
         {rings.map((ring, i) => (
           <Track key={ring.key} ring={ring} index={i} />
         ))}
       </svg>
-      <ul className="min-w-0 flex-1 space-y-2.5">
+      <ul className="min-w-0 flex-1 divide-y divide-border/70">
         {rings.map((ring) => {
           const meta = META[ring.key];
           return (
-            <li key={ring.key}>
-              <p className="text-micro font-semibold tracking-[0.14em] uppercase" style={{ color: meta.color }}>
+            <li key={ring.key} className="flex items-baseline justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
+              <span className="text-micro font-semibold tracking-[0.14em] uppercase" style={{ color: meta.color }}>
                 {meta.label}
-              </p>
-              <p className="mt-0.5 flex items-baseline gap-1 tabular">
+              </span>
+              <span className="flex items-baseline gap-1 tabular">
                 <span className="text-[1.5rem] leading-none font-bold tracking-[-0.03em] text-text">{formatInt(ring.value)}</span>
                 <span className="text-caption font-semibold text-text-3">{ring.target ? `/ ${formatInt(ring.target)}` : meta.unit}</span>
-              </p>
+              </span>
             </li>
           );
         })}

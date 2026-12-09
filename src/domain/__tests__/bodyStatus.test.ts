@@ -3,7 +3,7 @@ import { bodyStatus, formatAgo, readyWhen, recoveringMuscles, statusText } from 
 import type { RecoveryEstimate } from '@/domain/coach/recoveryEstimates';
 
 const now = new Date('2026-12-08T10:00:00');
-const est = (muscle: RecoveryEstimate['muscle'], hoursSince: number, windowHours: number, state: RecoveryEstimate['state']): RecoveryEstimate => ({ muscle, hoursSince, windowHours, state, lastSessionSets: 6 });
+const est = (muscle: RecoveryEstimate['muscle'], hoursSince: number, windowHours: number, state: RecoveryEstimate['state']): RecoveryEstimate => ({ muscle, hoursSince, windowHours, state, lastSessionSets: 6, primary: true });
 
 describe('estado del cuerpo', () => {
   const status = bodyStatus([est('quads', 20, 60, 'recent'), est('chest', 30, 45, 'recovering'), est('biceps', 50, 36, 'likely_ready')], now);

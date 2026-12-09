@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
-import { Check, ChevronRight, Clock, Dumbbell, Moon, Play, WandSparkles } from 'lucide-react';
+import { Check, ChevronRight, Clock, Moon, Play, WandSparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { ScheduledSession, Workout } from '@/domain/types';
+import type { PlannedExercise, ScheduledSession, Workout } from '@/domain/types';
 import { formatDateKey } from '@/lib/format';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { Badge, Button, IconButton } from '@/ui';
+import { MASCOT_NAME } from '@/ui/Mascot';
+import { planService } from '@/services/planService';
+import { useExerciseMap } from '@/features/library/hooks/useExercises';
+
+/** Ejercicios visibles en la tarjeta de hoy: lo justo para saber qué toca sin empujar la semana. */
+const PREVIEW = 4;
 
 function Shell({ eyebrow, accent, children }: { eyebrow: ReactNode; accent?: boolean; children: ReactNode }) {
   return (
@@ -44,6 +50,7 @@ export function TodayPanel({
   onStartFree: () => void;
 }) {
   const navigate = useNavigate();
+  const exerciseMap = useExerciseMap();
 
   if (inProgress) {
     return (
@@ -71,6 +78,8 @@ export function TodayPanel({
   const main = pending[0];
 
   if (main) {
+    const shown = main.exercises.slice(0, PREVIEW);
+    const rest = main.exercises.length - shown.length;
     return (
       <Shell
         accent
@@ -79,22 +88,26 @@ export function TodayPanel({
             <span className="text-accent">Hoy</span>
             {main.isDemo ? <Badge tone="outline">Ejemplo</Badge> : null}
             {pending.length > 1 ? <Badge>+{pending.length - 1} más</Badge> : null}
+            <span className="ml-auto flex items-center gap-1 tracking-normal normal-case">
+              <Clock className="size-3.5" aria-hidden />~{main.estimatedMin} min
+            </span>
           </>
         }
       >
         <Title>{main.name}</Title>
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-text-2">
-          <span className="flex items-center gap-1.5">
-            <Dumbbell className="size-3.5 text-text-3" aria-hidden />
-            {main.exercises.length ? `${main.exercises.length} ejercicios` : t.sessionKinds[main.kind]}
-          </span>
-          {main.estimatedMin ? (
-            <span className="flex items-center gap-1.5">
-              <Clock className="size-3.5 text-text-3" aria-hidden />~{main.estimatedMin} min
-            </span>
-          ) : null}
-          {main.groups.length ? <span className="truncate">{main.groups.map((g) => t.groups[g]).join(' · ')}</span> : null}
-        </p>
+        {shown.length ? (
+          <ul className="mt-2.5 space-y-1 text-caption" aria-label="Ejercicios de hoy">
+            {shown.map((pe) => (
+              <li key={pe.key} className="flex items-baseline gap-3">
+                <span className="min-w-0 flex-1 truncate text-text-2">{exerciseMap?.get(pe.exerciseId)?.nameEs ?? 'Ejercicio'}</span>
+                <span className="shrink-0 font-semibold text-text tabular">{plannedDose(pe)}</span>
+              </li>
+            ))}
+            {rest > 0 ? <li className="text-text-3">+{rest} {rest === 1 ? 'ejercicio más' : 'ejercicios más'}</li> : null}
+          </ul>
+        ) : (
+          <p className="mt-1.5 text-caption text-text-2">{main.groups.length ? main.groups.map((g) => t.groups[g]).join(' · ') : t.sessionKinds[main.kind]}</p>
+        )}
         <div className="mt-4 flex gap-2.5">
           <Button size="lg" className="flex-1" icon={<Play className="size-5 fill-current" />} onClick={() => navigate(`/entrenamiento?sesion=${main.id}`)}>
             Empezar
@@ -151,15 +164,33 @@ export function TodayPanel({
 
   return (
     <Shell accent eyebrow={<span className="text-accent">Empieza aquí</span>}>
-      <Title>Tu semana en un minuto</Title>
-      <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-2.5">
+      <Title>Planifica tu semana</Title>
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
         <Button size="lg" className="min-w-0 whitespace-nowrap" icon={<WandSparkles className="size-5" />} onClick={() => navigate('/plan/asistente')}>
-          Crear plan
+          Con {MASCOT_NAME}
         </Button>
-        <Button size="lg" variant="secondary" className="min-w-0 whitespace-nowrap" onClick={onStartFree}>
-          Entreno libre
+        <Button
+          size="lg"
+          variant="secondary"
+          className="min-w-0 whitespace-nowrap"
+          onClick={async () => {
+            await planService.ensureActivePlan();
+            navigate('/plan/semanal');
+          }}
+        >
+          Crear mi plan
         </Button>
       </div>
+      <button type="button" onClick={onStartFree} className="mt-2 flex min-h-10 w-full items-center justify-center text-caption font-semibold text-text-2 active:text-text">
+        o empieza un entreno libre
+      </button>
     </Shell>
   );
+}
+
+/** «4 × 8–12», «3 × 10» o «20 min»: lo que pide cada ejercicio, en una cifra. */
+function plannedDose(pe: PlannedExercise): string {
+  if (pe.durationMin && !pe.repsMax) return `${pe.durationMin} min`;
+  const reps = pe.repsMin && pe.repsMax ? (pe.repsMin === pe.repsMax ? `${pe.repsMin}` : `${pe.repsMin}–${pe.repsMax}`) : '';
+  return reps ? `${pe.sets} × ${reps}` : `${pe.sets} series`;
 }

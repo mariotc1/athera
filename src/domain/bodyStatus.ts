@@ -1,5 +1,5 @@
 import type { RecoveryEstimate } from './coach/recoveryEstimates';
-import { MUSCLE_IDS, type MuscleId } from './types';
+import { MUSCLE_IDS, type DateKey, type MuscleId } from './types';
 
 /**
  * Estado de cada músculo contado como lo entendería cualquiera: cuánto hace que lo entrenaste,
@@ -84,4 +84,28 @@ export function statusText(s: MuscleStatus, now: Date): { title: string; body: s
     title: `Le quedan unas ${Math.max(1, Math.round(s.hoursLeft))} h`,
     body: `${ago}. Estará listo ${readyWhen(s.readyAt!, now)}.`,
   };
+}
+
+/** Series ponderadas que una sesión pide a un músculo para considerar que lo carga de verdad. */
+export const CONFLICT_SETS = 3;
+
+/** Momento de referencia de un día de entreno: ahora si es hoy (o ya pasó), o las 17:00 de ese día. */
+export function trainingMoment(date: DateKey, now: Date): Date {
+  const at = new Date(`${date}T17:00:00`);
+  return at.getTime() < now.getTime() ? now : at;
+}
+
+/**
+ * Músculos que una sesión cargaría (al menos `CONFLICT_SETS` series ponderadas) antes de que
+ * terminen su descanso orientativo. Es la única regla de «aún se recupera» de la app: la usan
+ * Atlas, el coach y el plan, así nunca se contradicen.
+ */
+export function sessionConflicts(plannedSets: ReadonlyMap<MuscleId, number>, status: ReadonlyMap<MuscleId, MuscleStatus>, at: Date): MuscleStatus[] {
+  const out: MuscleStatus[] = [];
+  for (const [muscle, sets] of plannedSets) {
+    const s = status.get(muscle);
+    if (!s?.readyAt || sets < CONFLICT_SETS || s.readyAt.getTime() <= at.getTime()) continue;
+    out.push(s);
+  }
+  return out.sort((a, b) => b.readyAt!.getTime() - a.readyAt!.getTime());
 }

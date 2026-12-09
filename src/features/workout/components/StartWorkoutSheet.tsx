@@ -12,6 +12,7 @@ import { useExercises } from '@/features/library/hooks/useExercises';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { sessionMeta } from '@/features/planner/planText';
 import { LogPastWorkoutSheet } from './LogPastWorkoutSheet';
+import { BodyReadiness } from '@/features/anatomy/components/RecoveryHints';
 
 /** Opciones para empezar a entrenar: sesión de hoy, entrenamiento libre o cardio. */
 export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -53,6 +54,7 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
     <>
       <Sheet open={open && !cardioOpen && !pastOpen} onClose={onClose} title="Empezar a entrenar">
         <div className="space-y-2.5">
+          <BodyReadiness />
           {todaySessions?.map((s) =>
             option(<CalendarCheck className="size-5" />, s.name, `Planificada hoy · ${sessionMeta(s)}`, () => void start(() => workoutService.startFromSession(s.id)), s.id),
           )}

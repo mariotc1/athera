@@ -16,13 +16,14 @@ const DURATIONS = [30, 45, 60, 75, 90] as const;
 const DAYS_BACK = 14;
 
 function dayLabel(d: DateKey, today: DateKey): { top: string; bottom: string } {
+  if (d === today) return { top: 'Hoy', bottom: formatDateKey(d, 'd MMM') };
   if (d === addDaysKey(today, -1)) return { top: 'Ayer', bottom: formatDateKey(d, 'd MMM') };
   return { top: capitalize(formatDateKey(d, 'EEE')), bottom: formatDateKey(d, 'd MMM') };
 }
 
 /**
- * Registrar un entreno ya hecho en un día anterior: para quien no usa el móvil
- * mientras entrena o se olvidó de apuntarlo.
+ * Registrar un entreno ya hecho (hoy o en los últimos días): para quien no usa el móvil
+ * mientras entrena o se olvidó de apuntarlo. Un registro de hoy termina en el momento de guardarlo.
  */
 export function LogPastWorkoutSheet({
   open,
@@ -40,11 +41,11 @@ export function LogPastWorkoutSheet({
 }) {
   const navigate = useNavigate();
   const today = todayKey();
-  const [date, setDate] = useState<DateKey>(initialDate ?? addDaysKey(today, -1));
+  const [date, setDate] = useState<DateKey>(initialDate ?? today);
   const [minutes, setMinutes] = useState<number>(DURATIONS.reduce((a, b) => (Math.abs(b - defaultMinutes) < Math.abs(a - defaultMinutes) ? b : a)));
   const [busy, setBusy] = useState(false);
   const sessions = useLoggableSessions(sessionId ? null : date);
-  const days = Array.from({ length: DAYS_BACK }, (_, i) => addDaysKey(today, -(i + 1)));
+  const days = Array.from({ length: DAYS_BACK + 1 }, (_, i) => addDaysKey(today, -i));
 
   const start = async (target: { sessionId: string } | 'free') => {
     const past: PastWorkoutInput = { date, durationMin: minutes };
@@ -63,7 +64,7 @@ export function LogPastWorkoutSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Registrar entreno pasado">
+    <Sheet open={open} onClose={onClose} title="Registrar un entreno">
       <div className="space-y-6">
         <MascotBubble mood="happy">¿Entrenaste sin el móvil? Sin problema: apúntalo ahora y cuenta igual para tu progreso.</MascotBubble>
 
@@ -128,7 +129,7 @@ export function LogPastWorkoutSheet({
                 type="button"
                 disabled={busy}
                 onClick={() => void start({ sessionId: s.id })}
-                className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 text-left active:bg-surface-2"
+                className="flex w-full items-center gap-3 rounded-[20px] border border-border bg-surface/70 p-3.5 text-left active:bg-surface-2"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-accent-soft text-accent">
                   <CalendarCheck className="size-5" aria-hidden />
@@ -144,7 +145,7 @@ export function LogPastWorkoutSheet({
               type="button"
               disabled={busy}
               onClick={() => void start('free')}
-              className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 text-left active:bg-surface-2"
+              className="flex w-full items-center gap-3 rounded-[20px] border border-border bg-surface/70 p-3.5 text-left active:bg-surface-2"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2 text-text-2">
                 <Dumbbell className="size-5" aria-hidden />

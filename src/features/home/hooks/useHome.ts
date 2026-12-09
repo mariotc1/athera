@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { atlasBrief, type AtlasBrief } from '@/domain/atlasBrief';
+import { plannedSetsByMuscle } from '@/domain/planning';
 import { todayKey } from '@/domain/dates';
 import type { ScheduledSession, UserPreferences } from '@/domain/types';
 import { weekRings, type Ring } from '@/domain/weekRings';
@@ -40,6 +41,7 @@ export function useAtlasBrief(prefs: UserPreferences | undefined, todaySessions:
       formatKg: (kg) => formatWeight(kg, prefs.weightUnit),
       body,
       muscleName: (m) => t.muscles[m],
+      plannedLoad: (session) => plannedSetsByMuscle(session.exercises, session.groups, exerciseMap, prefs.secondaryMuscleWeight),
     });
   }, [data, prefs, todaySessions, nextSession, insights, exerciseMap, body]);
 }

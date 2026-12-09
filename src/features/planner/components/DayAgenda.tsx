@@ -10,6 +10,7 @@ import { Badge, Button } from '@/ui';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
 import { sessionMeta } from '../planText';
 import { SessionStatusBadge } from './SessionStatusBadge';
+import { SessionRecoveryHint } from '@/features/anatomy/components/RecoveryHints';
 
 const PREVIEW = 4;
 
@@ -62,6 +63,7 @@ function SessionPanel({ session, exerciseMap }: { session: ScheduledSession; exe
           </ul>
         ) : null}
       </Link>
+      <SessionRecoveryHint session={session} />
 
       {session.status === 'planned' && session.date === today ? (
         <Button size="lg" block className="mt-5" icon={<Play className="size-5 fill-current" />} onClick={() => navigate(`/entrenamiento?sesion=${session.id}`)}>

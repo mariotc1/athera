@@ -34,7 +34,9 @@ describe('coach local', () => {
     };
     const out = recoveryRule(ctx({ ...build([{ w, ...s }]), sessions: [planned] }));
     expect(out.length).toBeGreaterThan(0);
-    expect(out[0]!.message).toMatch(/Suele necesitar unas \d+ h: valora moverlo a otro día o hacer menos series/);
+    expect(out).toHaveLength(1); // un solo aviso por sesión
+    expect(out[0]!.title).toMatch(/^Pierna: .*aún se recupera/);
+    expect(out[0]!.message).toMatch(/suele necesitar unas \d+ h\. Valora hacer menos series o moverla/);
     expect(out[0]!.evidence.join(' ')).toMatch(/Es una estimación/);
     // Sin nada planificado hoy no hay aviso.
     expect(recoveryRule(ctx(build([{ w, ...s }])))).toEqual([]);

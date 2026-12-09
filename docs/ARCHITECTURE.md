@@ -136,15 +136,20 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
 - **Plan**: selector de día (`DayPicker`) + agenda del día (`DayAgenda`) en lugar de la semana en
   vertical. La agenda incluye los entrenos completados fuera del plan (`useWeekFreeWorkouts`), que
   también marcan el día en el inicio.
-- **Progreso**: tres vistas de la misma pestaña (`ProgressShell`, cuyo título es el propio selector):
+- **Progreso**: tres vistas de la misma pestaña (`ProgressShell`: `PageHeader` como el resto de secciones y debajo el selector):
   Cuerpo (`/progreso`), Ejercicios (`/progreso/ejercicios`) e Historial (`/historial`).
   `/progreso/anatomia` redirige a Cuerpo. Cuerpo usa `RotatableBody` (las vistas anterior y posterior
   son dos caras de una pieza 3D que se gira con el dedo; un toque sin arrastrar selecciona) y
   `useBodyStatus`. Historial sigue al mes del calendario y lleva su resumen; los filtros viven en una hoja.
 - **Entreno activo**: las series nacen vacías y muestran en gris la sugerencia de
   `suggestSetValues` (ver METHODOLOGY); completar una serie vacía la aplica.
-- **Coach**: titular de Atlas (`coachHeadline`), filtros por tema y la tarjeta «Tu cuerpo hoy», que
-  enlaza con Progreso › Cuerpo (una sola fuente para la recuperación: `useBodyStatus`).
+- **Coach**: titular de Atlas (`coachHeadline`), «Tu cuerpo hoy» (enlaza con Progreso › Cuerpo),
+  observaciones con filtros y «Tu próximo objetivo» (`nextTargets`).
+- **Recuperación en contexto**: `useBodyStatus` y `useSessionConflicts` alimentan Atlas en el inicio,
+  `SessionRecoveryHint` (agenda del plan y detalle de sesión) y `BodyReadiness` (antes de un entreno
+  libre). El inicio no lista músculos: solo un mensaje breve de Atlas cuando importa.
+- **Inicio**: anillos con sus cifras a todo el ancho y la semana justo debajo (un solo bloque); la
+  tarjeta de hoy enseña los ejercicios con su dosis.
 - `HeroGlow` (halo superior) y las superficies `bg-surface/70` con borde son el lenguaje común de
   las pantallas principales.
 - Las cabeceras usan `calc(env(safe-area-inset-top) + X)`: en PWA de iOS el sistema difumina el
