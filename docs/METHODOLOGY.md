@@ -71,6 +71,23 @@ base (36 h pequeño · 48 h mediano · 60 h grande)
 
 Se comunica como estimación (ver «Estado del cuerpo»), nunca como músculo «recuperado».
 
+### Músculos principales y secundarios (`coach/recoveryEstimates.ts`)
+
+- Cada serie suma 1 al músculo principal y una **fracción configurable** (por defecto 0,5) a cada
+  secundario. Menos series ponderadas → factor de series menor → ventana más corta: un secundario
+  se recupera antes que el principal de la misma sesión, pero no se ignora.
+- Una sesión con menos de 1 serie ponderada para un músculo no se considera fatigante para él.
+- **Manda la sesión cuya ventana termina más tarde** dentro de los últimos 6 días. Antes solo se
+  miraba la última sesión que tocó el músculo, y un roce ligero como secundario «borraba» la fatiga
+  de una sesión dura anterior. Ahora es conservador por construcción.
+
+### Una sola regla de conflicto (`bodyStatus.sessionConflicts`)
+
+Una sesión planificada entra en conflicto con un músculo si le pide al menos 3 series ponderadas y
+el músculo no habrá terminado su descanso a la hora de entrenar (ahora si es hoy, o las 17:00 de ese
+día). La usan Atlas en el inicio, el aviso del coach, la agenda del plan y el detalle de sesión, así
+nunca se contradicen. Antes de un entreno libre se muestran los grupos listos y los que descansan.
+
 ## Conflictos de calendario (`scheduling.ts`)
 
 Al mover una sesión se evalúa cada fecha candidata: fecha pasada, día ocupado, solapamiento de
@@ -155,10 +172,21 @@ mensaje enlaza a su origen y, cuando procede, muestra la evidencia.
 
 ## Entrenos registrados a posteriori
 
-Un entreno de un día anterior se registra con `loggedAfter: true`: empieza a las 18:00 locales de
-ese día, la duración la indica el usuario y no se arranca el temporizador de descanso. Los récords
+Un entreno ya hecho se registra con `loggedAfter: true`; la duración la indica el usuario y no se
+arranca el temporizador de descanso. Si es de **hoy**, termina en el momento de registrarlo (empezó
+hace «duración»); si al guardar se alarga la duración, se adelanta el inicio para que nunca termine
+en el futuro. Si es de otro día, empieza a las 18:00 locales. Así la recuperación cuenta desde una
+hora realista. Los récords
 se detectan frente a los entrenos anteriores a esa fecha; los entrenos posteriores ya guardados no
 se reevalúan (sí al recalcular récords desde el historial).
+
+## Próximo objetivo (`nextTargets.ts`)
+
+Coach propone qué superar en cada ejercicio reciente (últimas 4 semanas) con **doble progresión**:
+si la serie top llegó al techo del rango planificado (o a 12 sin rango), se sube carga (2 kg en
+mancuernas, 2,5 kg en el resto, 5 lb en libras) y se vuelve al suelo del rango (u 8); si no, una
+repetición más con el mismo peso. Se priorizan los ejercicios de la próxima sesión planificada y se
+indica si llevas varias sesiones sin mejorar.
 
 ## Coach (`coach/rules.ts`)
 
