@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, ChevronDown, ChevronRight, Minus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { daysBetween, todayKey } from '@/domain/dates';
-import { exerciseBoard, type BoardEntry } from '@/domain/exerciseBoard';
+import { exerciseBoard, type BoardEntry, type BoardSection } from '@/domain/exerciseBoard';
 import type { WeightUnit } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
@@ -35,21 +35,9 @@ export default function ProgressPage() {
             </Button>
           </section>
         ) : (
-          <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
-            {board.map((section) => (
-              <section key={section.group} aria-label={t.groups[section.group]}>
-                <h2 className="mb-2 flex items-baseline justify-between px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">
-                  {t.groups[section.group]}
-                  <span className="tabular">{section.entries.length}</span>
-                </h2>
-                <ul className="divide-y divide-border/70 overflow-hidden rounded-[24px] border border-border bg-surface/70">
-                  {section.entries.map((e) => (
-                    <li key={e.exerciseId}>
-                      <ExerciseRow entry={e} unit={prefs.weightUnit} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
+          <div className="overflow-hidden rounded-[24px] border border-border bg-surface/70 lg:max-w-2xl">
+            {board.map((section, i) => (
+              <GroupSection key={section.group} section={section} unit={prefs.weightUnit} first={i === 0} />
             ))}
           </div>
         )}
@@ -58,12 +46,47 @@ export default function ProgressPage() {
   );
 }
 
+/** Grupos sin actividad en estas semanas empiezan plegados: lo reciente manda. */
+const RECENT_DAYS = 14;
+
+function GroupSection({ section, unit, first }: { section: BoardSection; unit: WeightUnit; first: boolean }) {
+  const today = todayKey();
+  const recent = section.entries.some((e) => daysBetween(e.last.date, today) <= RECENT_DAYS);
+  const [open, setOpen] = useState(recent);
+  const top = section.entries.reduce((a, b) => ((b.best.weightKg ?? 0) > (a.best.weightKg ?? 0) ? b : a));
+  return (
+    <section aria-label={t.groups[section.group]} className={cn(!first && 'border-t border-border/70')}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 px-4 pt-3.5 pb-2 text-left">
+        <span className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{t.groups[section.group]}</span>
+        <span className="text-micro text-text-3 tabular">· {section.entries.length}</span>
+        {!open ? (
+          <span className="ml-auto truncate text-caption text-text-2">
+            {top.best.weightKg !== null ? `${top.name} ${formatWeight(top.best.weightKg, unit)}` : top.name}
+          </span>
+        ) : (
+          <span className="ml-auto" />
+        )}
+        <ChevronDown className={cn('size-4 shrink-0 text-text-3 transition-transform', open && 'rotate-180')} aria-hidden />
+      </button>
+      {open ? (
+        <ul className="pb-1.5">
+          {section.entries.map((e) => (
+            <li key={e.exerciseId}>
+              <ExerciseRow entry={e} unit={unit} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
 function ExerciseRow({ entry, unit }: { entry: BoardEntry; unit: WeightUnit }) {
   const loaded = entry.best.weightKg !== null;
   const show = (l: BoardEntry['last']) => (l.weightKg !== null ? `${formatWeight(l.weightKg, unit)} × ${l.reps}` : `${l.reps} reps`);
   const ago = formatRelativeDays(daysBetween(entry.last.date, todayKey()));
   return (
-    <Link to={`/progreso/ejercicio/${entry.exerciseId}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-surface-2">
+    <Link to={`/progreso/ejercicio/${entry.exerciseId}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-surface-2">
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold text-text">{entry.name}</span>
         <span className="mt-0.5 flex items-center gap-1.5 text-caption text-text-2">
@@ -74,7 +97,7 @@ function ExerciseRow({ entry, unit }: { entry: BoardEntry; unit: WeightUnit }) {
         </span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-[1.25rem] leading-none font-bold tracking-[-0.02em] text-text tabular">{loaded ? formatWeight(entry.best.weightKg!, unit) : entry.best.reps}</span>
+        <span className="block text-[1.125rem] leading-none font-bold tracking-[-0.02em] text-text tabular">{loaded ? formatWeight(entry.best.weightKg!, unit) : entry.best.reps}</span>
         <span className="mt-1 block text-micro text-text-3 tabular">{loaded ? `× ${entry.best.reps} · mejor` : 'reps · mejor'}</span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />

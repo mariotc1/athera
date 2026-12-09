@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarX2, History, Moon, SlidersHorizontal } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -10,7 +10,7 @@ import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { capitalize, formatDateKey, formatDurationShort, formatVolume } from '@/lib/format';
 import { historyService } from '@/services/historyService';
-import { Button, EmptyState, Field, PageSkeleton, SectionTitle, Segmented, Select, Sheet } from '@/ui';
+import { Button, Chip, EmptyState, PageSkeleton, SectionTitle, Segmented, Select, Sheet } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { SessionStatusBadge } from '@/features/planner/components/SessionStatusBadge';
 import { MonthCalendar } from './components/MonthCalendar';
@@ -69,6 +69,10 @@ export default function HistoryPage() {
     durationSec: monthDone.reduce((n, x) => n + (x.workout.durationSec ?? 0), 0),
     volumeKg: monthDone.reduce((n, x) => n + x.totals.volumeKg, 0),
   };
+  // Constancia: días distintos con al menos un entreno completado, en el mes y en el año.
+  const trainedDays = (prefix: string) => new Set(summaries.filter((x) => x.workout.status === 'completed' && x.workout.date.startsWith(prefix)).map((x) => x.workout.date)).size;
+  const monthDays = trainedDays(monthPrefix);
+  const yearDays = trainedDays(String(ym.y));
 
   return (
     <ProgressShell view="history">
@@ -107,7 +111,15 @@ export default function HistoryPage() {
           <div className="flex items-start justify-between gap-3 px-1">
             <div className="min-w-0">
               <h2 className="text-headline font-bold text-text">{capitalize(formatDateKey(`${monthPrefix}-01`, "MMMM 'de' yyyy"))}</h2>
-              <p className="mt-0.5 text-caption text-text-2 tabular">
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-caption text-text-2">
+                <span>
+                  <span className="text-[1.125rem] font-bold text-text tabular">{monthDays}</span> {monthDays === 1 ? 'día entrenado' : 'días entrenados'}
+                </span>
+                <span>
+                  <span className="font-bold text-text tabular">{yearDays}</span> en todo {ym.y}
+                </span>
+              </p>
+              <p className="mt-0.5 text-caption text-text-3 tabular">
                 {month.sessions
                   ? [`${month.sessions} ${month.sessions === 1 ? 'entreno' : 'entrenos'}`, month.sets ? `${month.sets} series` : null, month.durationSec ? formatDurationShort(month.durationSec) : null, month.volumeKg ? formatVolume(month.volumeKg, unit) : null].filter(Boolean).join(' · ')
                   : 'Sin entrenos este mes'}
@@ -165,8 +177,8 @@ export default function HistoryPage() {
           </div>
         }
       >
-        <div className="space-y-4">
-          <Field label="Tipo">
+        <div className="space-y-5">
+          <FilterBlock label="Tipo">
             <Segmented
               options={[
                 { value: 'all', label: 'Todo' },
@@ -177,36 +189,54 @@ export default function HistoryPage() {
               onChange={setType}
               ariaLabel="Tipo de actividad"
             />
-          </Field>
-          <Field label="Grupo muscular" htmlFor="h-group">
-            <Select id="h-group" value={group} onChange={(e) => setGroup(e.target.value as TrainingGroup | '')}>
-              <option value="">Todos</option>
+          </FilterBlock>
+          <FilterBlock label="Grupo muscular">
+            <div className="flex flex-wrap gap-2">
+              <Chip selected={group === ''} onClick={() => setGroup('')}>
+                Todos
+              </Chip>
               {MUSCULAR_GROUPS.map((g) => (
-                <option key={g} value={g}>
+                <Chip key={g} selected={group === g} onClick={() => setGroup(group === g ? '' : g)}>
                   {t.groups[g]}
-                </option>
+                </Chip>
               ))}
-            </Select>
-          </Field>
-          <Field label="Ejercicio" htmlFor="h-ex">
-            <Select id="h-ex" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
-              <option value="">Todos los ejercicios</option>
-              {exerciseOptions.map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Estado" htmlFor="h-status">
-            <Select id="h-status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-              <option value="completed">Completados</option>
-              <option value="abandoned">Abandonados</option>
-              <option value="all">Todos</option>
-            </Select>
-          </Field>
+            </div>
+          </FilterBlock>
+          {exerciseOptions.length ? (
+            <FilterBlock label="Ejercicio">
+              <Select aria-label="Ejercicio" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
+                <option value="">Todos los ejercicios</option>
+                {exerciseOptions.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            </FilterBlock>
+          ) : null}
+          <FilterBlock label="Estado">
+            <Segmented
+              options={[
+                { value: 'completed', label: 'Completados' },
+                { value: 'abandoned', label: 'Abandonados' },
+                { value: 'all', label: 'Todos' },
+              ]}
+              value={status}
+              onChange={setStatus}
+              ariaLabel="Estado"
+            />
+          </FilterBlock>
         </div>
       </Sheet>
     </ProgressShell>
+  );
+}
+
+function FilterBlock({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="mb-2 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{label}</p>
+      {children}
+    </div>
   );
 }
