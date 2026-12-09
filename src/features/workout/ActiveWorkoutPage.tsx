@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { ChevronDown, Dumbbell, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { workoutTotals } from '@/domain/workoutMetrics';
+import { todayKey } from '@/domain/dates';
+import { nextTargets, type NextTarget } from '@/domain/nextTargets';
 import type { Exercise } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
 import { formatClock, formatDateKey } from '@/lib/format';
@@ -9,7 +11,11 @@ import { haptic } from '@/lib/haptics';
 import { workoutService, WorkoutInProgressError } from '@/services/workoutService';
 import { gamificationService } from '@/services/gamificationService';
 import { confirmAction, toast } from '@/stores/uiStore';
-import { Button, EmptyState, IconButton, ListRow, ProgressBar, Sheet, Skeleton } from '@/ui';
+import { Button, EmptyState, IconButton, ListRow, Sheet, Skeleton } from '@/ui';
+import { MascotBubble } from '@/ui/Mascot';
+import { cn } from '@/lib/cn';
+import { useTrainingData } from '@/features/coach/hooks/useCoach';
+import { BodyReadiness } from '@/features/anatomy/components/RecoveryHints';
 import { ExercisePicker } from '@/features/library/components/ExercisePicker';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useActiveWorkout } from './hooks/useWorkout';
@@ -50,6 +56,18 @@ export default function ActiveWorkoutPage() {
   const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const now = useNow(1000, !!bundle);
+  const history = useTrainingData();
+  // Objetivo de hoy por ejercicio: la misma doble progresión que propone el coach.
+  const targets = useMemo(() => {
+    if (!history || !prefs) return new Map<string, NextTarget>();
+    const lbStep = 5 * 0.45359237;
+    const list = nextTargets(history, {
+      today: todayKey(),
+      limit: 200,
+      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+    });
+    return new Map(list.map((tg) => [tg.exerciseId, tg]));
+  }, [history, prefs]);
 
   if (bundle === undefined || (bundle === null && starting)) {
     return (
@@ -87,7 +105,6 @@ export default function ActiveWorkoutPage() {
   const { workout, exercises, sets } = bundle;
   const unit = prefs?.weightUnit ?? 'kg';
   const elapsed = Math.floor((now - Date.parse(workout.startedAt)) / 1000);
-  const totals = workoutTotals(exercises, sets);
   const totalSets = sets.length;
   const doneSets = sets.filter((s) => s.completed).length;
   const cardioDone = exercises.filter((e) => e.snapshot.type === 'cardio' && ((e.cardio?.durationSec ?? 0) > 0 || (e.cardio?.distanceKm ?? 0) > 0)).length;
@@ -148,16 +165,31 @@ export default function ActiveWorkoutPage() {
 
   return (
     <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-30 border-b border-border/50 bg-bg/92 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 py-2.5">
+      <header className="sticky top-0 z-30 border-b border-border/50 bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 pt-2.5 pb-2">
           <IconButton label="Minimizar (el entrenamiento sigue en curso)" onClick={() => navigate('/')}>
             <ChevronDown className="size-6" />
           </IconButton>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[0.72rem] font-semibold tracking-[0.08em] text-text-3 uppercase">
-              {workout.loggedAfter ? `Registro · ${formatDateKey(workout.date, "EEE d 'de' MMM")}` : 'En curso'}
-            </p>
             <p className="truncate text-body font-semibold text-text">{workout.name}</p>
+            <p className="flex items-center gap-1.5 text-caption text-text-3">
+              {workout.loggedAfter ? (
+                <span className="truncate">Registro · {formatDateKey(workout.date, "EEE d 'de' MMM")}</span>
+              ) : (
+                <>
+                  <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />
+                  <span className="font-bold text-accent tabular" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
+                    {formatClock(elapsed)}
+                  </span>
+                </>
+              )}
+              {totalSets ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="tabular">{doneSets}/{totalSets} series</span>
+                </>
+              ) : null}
+            </p>
           </div>
           <IconButton label="Más opciones" onClick={() => setMenuOpen(true)}>
             <MoreHorizontal className="size-5" />
@@ -166,33 +198,33 @@ export default function ActiveWorkoutPage() {
             Finalizar
           </Button>
         </div>
-        <div className="mx-auto max-w-2xl px-4 pb-3">
-          <ProgressBar value={progressValue} max={Math.max(1, progressMax)} tone={progressMax > 0 && progressValue === progressMax ? 'success' : 'accent'} label="Progreso del entrenamiento" />
-          <div className="mt-2 flex items-center justify-between gap-3 text-[0.72rem] font-semibold text-text-3">
-            <span className="tabular">{doneSets}/{totalSets} series completadas</span>
-            <span className="flex items-center gap-1.5">
-              {workout.loggedAfter ? (
-                <span className="font-bold text-accent">{Math.round((workout.durationSec ?? 0) / 60)} min</span>
-              ) : (
-                <span className="tabular font-bold text-accent" aria-label={`Tiempo transcurrido ${formatClock(elapsed)}`}>
-                  {formatClock(elapsed)}
+        {/* Un segmento por ejercicio: de un vistazo, cuánto llevas y dónde estás. */}
+        <div className="mx-auto flex max-w-2xl gap-1 px-4 pb-3" role="progressbar" aria-label="Progreso del entrenamiento" aria-valuemin={0} aria-valuemax={Math.max(1, progressMax)} aria-valuenow={progressValue}>
+          {exercises.length ? (
+            exercises.map((e) => {
+              const own = sets.filter((x) => x.workoutExerciseId === e.id);
+              const pct = e.snapshot.type === 'cardio' ? ((e.cardio?.durationSec ?? 0) > 0 ? 1 : 0) : own.length ? own.filter((x) => x.completed).length / own.length : 0;
+              return (
+                <span key={e.id} className={cn('h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3', e.id === currentId && 'ring-1 ring-accent/50')}>
+                  <span className={cn('block h-full rounded-full transition-[width] duration-500', pct === 1 ? 'bg-success' : 'bg-accent')} style={{ width: `${pct * 100}%` }} />
                 </span>
-              )}
-              <span aria-hidden>·</span>
-              <span className="tabular">{totals.completedExercises}/{exercises.length} ejercicios</span>
-            </span>
-          </div>
+              );
+            })
+          ) : (
+            <span className="h-1.5 flex-1 rounded-full bg-surface-3" />
+          )}
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl space-y-3 px-3 pt-3 pb-[calc(11rem+env(safe-area-inset-bottom))]">
         {exercises.length === 0 ? (
-          <EmptyState
-            icon={<Plus className="size-6" />}
-            title="Añade tu primer ejercicio"
-            description="Busca en la biblioteca y añade los ejercicios a medida que entrenas."
-            actions={<Button onClick={() => setPicking(true)}>Añadir ejercicio</Button>}
-          />
+          <motion.div className="space-y-4 pt-4" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
+            <MascotBubble mood="happy">{workout.loggedAfter ? '¿Qué hiciste? Añade los ejercicios y apunta tus series.' : '¿Qué toca hoy? Mira qué tienes listo y añade el primer ejercicio.'}</MascotBubble>
+            {!workout.loggedAfter ? <BodyReadiness /> : null}
+            <Button size="lg" block icon={<Plus className="size-5" />} onClick={() => setPicking(true)}>
+              Añadir ejercicio
+            </Button>
+          </motion.div>
         ) : (
           exercises.map((we, i) => (
             <ExerciseBlock
@@ -206,6 +238,7 @@ export default function ActiveWorkoutPage() {
               count={exercises.length}
               onNext={() => goNext(i)}
               autoRest={!workout.loggedAfter}
+              target={targets.get(we.exerciseId)}
             />
           ))
         )}

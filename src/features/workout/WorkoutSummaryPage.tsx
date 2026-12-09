@@ -1,28 +1,46 @@
+import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { motion } from 'motion/react';
-import { ArrowDownRight, ArrowUpRight, Check, Minus } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowDownRight, ArrowUpRight, Minus, Target } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { todayKey } from '@/domain/dates';
+import { nextTargets } from '@/domain/nextTargets';
 import { groupsFromSnapshots } from '@/domain/planning';
+import type { PersonalRecord, WeightUnit } from '@/domain/types';
 import { workoutTotals } from '@/domain/workoutMetrics';
+import { summaryVerdict, type SummaryVerdict } from '@/domain/workoutSummary';
 import { t } from '@/i18n/es';
-import { capitalize, formatDateKey, formatDuration, formatInt, formatVolume } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { capitalize, formatDateKey, formatDurationShort, formatInt, formatVolume, formatWeight } from '@/lib/format';
 import { workoutService } from '@/services/workoutService';
-import { Badge, Button, Card, CardHeader, EmptyState, MetricCard, PageSkeleton } from '@/ui';
+import { Button, EmptyState, HeroGlow, PageSkeleton } from '@/ui';
+import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
+import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useWorkoutBundle, useWorkoutRecords } from './hooks/useWorkout';
 import { RecordList } from './components/RecordList';
+import { recordValue } from './recordText';
 
-function Delta({ current, previous, format }: { current: number; previous: number; format: (n: number) => string }) {
-  const diff = current - previous;
-  const pct = previous > 0 ? Math.round((diff / previous) * 100) : null;
-  const Icon = diff > 0 ? ArrowUpRight : diff < 0 ? ArrowDownRight : Minus;
-  return (
-    <span className={cn('tabular inline-flex items-center gap-0.5 text-caption font-semibold', diff > 0 ? 'text-success' : diff < 0 ? 'text-warning' : 'text-text-3')}>
-      <Icon className="size-3.5" aria-hidden />
-      {diff === 0 ? 'igual' : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}${pct !== null ? ` (${pct > 0 ? '+' : ''}${pct} %)` : ''}`}
-    </span>
-  );
+const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
+
+/** Lo que dice Atlas, en una frase y sin culpabilizar. */
+function verdictText(v: SummaryVerdict, records: PersonalRecord[], unit: WeightUnit): { title: string; body: string } {
+  switch (v.kind) {
+    case 'records': {
+      const r = records[0]!;
+      return { title: v.count === 1 ? '¡Nuevo récord!' : `¡${v.count} récords nuevos!`, body: `${r.exerciseName}: ${recordValue(r, unit)}. Lo has superado con datos, no con sensaciones.` };
+    }
+    case 'more':
+      return { title: `Un ${v.pct} % más que la última vez`, body: 'Has movido más carga que en tu sesión anterior equivalente. Así se progresa.' };
+    case 'less':
+      return { title: 'Sesión hecha', body: `Hoy un ${v.pct} % menos de volumen que la última vez. Los días flojos también suman: lo importante es venir.` };
+    case 'same':
+      return { title: 'Al mismo nivel', body: 'Igual que tu sesión anterior. Consolidar también es progresar; la próxima, a por una repetición más.' };
+    case 'first':
+      return { title: 'Primera referencia', body: 'Es la primera vez con esta sesión: ya tienes tus números para superarlos la próxima.' };
+    case 'done':
+      return { title: 'Entreno completado', body: 'Queda guardado en tu historial y cuenta para tu semana.' };
+  }
 }
 
 export default function WorkoutSummaryPage() {
@@ -30,10 +48,26 @@ export default function WorkoutSummaryPage() {
   const bundle = useWorkoutBundle(id);
   const records = useWorkoutRecords(id);
   const prefs = usePreferences();
+  const data = useTrainingData();
   const previous = useLiveQuery(() => (id ? workoutService.findPreviousComparable(id) : null), [id]);
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
 
-  if (bundle === undefined || records === undefined) return <PageSkeleton />;
+  const targets = useMemo(() => {
+    if (!bundle || !data || !prefs) return [];
+    const ids = bundle.exercises.map((e) => e.exerciseId);
+    const lbStep = 5 * 0.45359237;
+    return nextTargets(data, {
+      today: todayKey(),
+      priority: ids,
+      limit: 20,
+      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+    })
+      .filter((tg) => ids.includes(tg.exerciseId))
+      .slice(0, 3);
+  }, [bundle, data, prefs]);
+
+  if (bundle === undefined || records === undefined || previous === undefined) return <PageSkeleton />;
   if (!bundle || bundle.workout.status !== 'completed') {
     return (
       <div className="flex min-h-dvh items-center justify-center">
@@ -48,91 +82,137 @@ export default function WorkoutSummaryPage() {
   const groups = groupsFromSnapshots(exercises.map((e) => e.snapshot));
   const prevTotals = previous ? workoutTotals(previous.exercises, previous.sets) : null;
   const partial = workout.plannedExercises !== undefined && totals.completedExercises < workout.plannedExercises;
+  const verdict = summaryVerdict({ records: records.length, volumeKg: totals.volumeKg, previousVolumeKg: prevTotals ? prevTotals.volumeKg : null });
+  const text = verdictText(verdict, records, unit);
+  const celebrate = verdict.kind === 'records' || verdict.kind === 'more';
+  const stats = [
+    { label: 'Tiempo', value: formatDurationShort(workout.durationSec ?? 0) },
+    { label: 'Series', value: formatInt(totals.workingSets) },
+    { label: 'Reps', value: formatInt(totals.totalReps) },
+    { label: 'Volumen', value: totals.volumeKg ? formatVolume(totals.volumeKg, unit) : '—' },
+  ];
+  const show = (v: { weightKg: number | null; reps: number }) => (v.weightKg !== null ? `${formatWeight(v.weightKg, unit)} × ${v.reps}` : `${v.reps} reps`);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="text-center">
-        <motion.div
-          initial={{ scale: 0.6 }}
-          animate={{ scale: 1 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.05 }}
-          className="mx-auto flex size-16 items-center justify-center rounded-full bg-success text-white shadow-[0_10px_30px_-10px_var(--success)]"
+    <div className="relative min-h-dvh">
+      <HeroGlow height={520} />
+      <div className="relative mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <header className="flex flex-col items-center text-center">
+          <div className="relative">
+            {celebrate && !reduce
+              ? [0, 1].map((i) => (
+                  <motion.span
+                    key={i}
+                    aria-hidden
+                    className="absolute inset-0 rounded-full border-2 border-accent"
+                    initial={{ scale: 0.6, opacity: 0.7 }}
+                    animate={{ scale: 2.1, opacity: 0 }}
+                    transition={{ duration: 1.4, delay: 0.3 + i * 0.35, ease: 'easeOut' }}
+                  />
+                ))
+              : null}
+            <motion.div
+              initial={reduce ? false : { scale: 0.4, y: 20, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.05 }}
+            >
+              <Mascot mood={celebrate ? 'cheer' : 'happy'} className="size-24" />
+            </motion.div>
+          </div>
+          <p className="mt-4 text-micro font-semibold tracking-[0.16em] text-text-3 uppercase">
+            {capitalize(formatDateKey(workout.date))} · {partial ? `${totals.completedExercises}/${workout.plannedExercises} ejercicios` : 'Completado'}
+          </p>
+          <h1 className="mt-1.5 text-[2rem] leading-[1.05] font-bold tracking-[-0.04em] text-balance text-text">{workout.name}</h1>
+          {groups.length ? <p className="mt-1 text-caption text-text-2">{groups.map((g) => t.groups[g]).join(' · ')}</p> : null}
+        </header>
+
+        <motion.section
+          aria-label={`${MASCOT_NAME} dice`}
+          initial={reduce ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.35 }}
+          className="relative mt-6 rounded-[24px] border border-accent/25 bg-surface/80 px-5 py-4 text-center"
         >
-          <Check className="size-8" strokeWidth={3} />
-        </motion.div>
-        <p className="mt-4 text-caption font-semibold text-text-2">{capitalize(formatDateKey(workout.date))}</p>
-        <h1 className="mt-1 text-display font-bold text-text">{workout.name}</h1>
-        <div className="mt-2 flex justify-center gap-2">
-          <Badge tone="success">Completado</Badge>
-          {partial ? <Badge tone="warning">Parcial · {totals.completedExercises}/{workout.plannedExercises} ejercicios</Badge> : null}
-        </div>
-      </motion.div>
+          <span aria-hidden className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rotate-45 border-t border-l border-accent/25 bg-surface" />
+          <p className="text-micro font-semibold tracking-[0.14em] text-accent uppercase">{MASCOT_NAME}</p>
+          <p className="mt-1 text-title font-bold text-text">{text.title}</p>
+          <p className="mt-1 text-caption text-text-2">{text.body}</p>
+        </motion.section>
 
-      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        <MetricCard label="Duración" value={formatDuration(workout.durationSec ?? 0)} />
-        <MetricCard label="Ejercicios" value={totals.completedExercises} />
-        <MetricCard label="Series de trabajo" value={totals.workingSets} hint={totals.warmupSets ? `+${totals.warmupSets} de calentamiento` : undefined} />
-        <MetricCard label="Repeticiones" value={formatInt(totals.totalReps)} />
-        <MetricCard label="Volumen" value={totals.volumeKg ? formatVolume(totals.volumeKg, unit) : '—'} hint="Peso × repeticiones" />
-        {totals.cardioSeconds ? <MetricCard label="Cardio" value={formatDuration(totals.cardioSeconds)} hint={totals.cardioDistanceKm ? `${totals.cardioDistanceKm} km` : undefined} /> : null}
-      </div>
+        <dl className={cn(SURFACE, 'mt-4 grid grid-cols-4 divide-x divide-border py-4')}>
+          {stats.map((m) => (
+            <div key={m.label} className="min-w-0 px-2 text-center">
+              <dt className="text-micro font-semibold tracking-[0.08em] text-text-3 uppercase">{m.label}</dt>
+              <dd className="mt-1 truncate text-[1.0625rem] leading-none font-bold tracking-[-0.02em] text-text tabular">{m.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-      <div className="mt-5 space-y-4">
-        {records.length ? (
-          <Card className="p-4">
-            <CardHeader title={records.length === 1 ? 'Nuevo récord personal' : `${records.length} récords personales`} subtitle="Comparado con todo tu historial en ese ejercicio." />
-            <div className="mt-3">
+        <div className="mt-4 space-y-4">
+          {records.length ? (
+            <section aria-label="Récords" className={cn(SURFACE, 'border-accent/25 p-4')}>
               <RecordList records={records} unit={unit} />
-            </div>
-          </Card>
-        ) : null}
+            </section>
+          ) : null}
 
-        {groups.length ? (
-          <Card className="p-4">
-            <CardHeader title="Grupos trabajados" />
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {groups.map((g) => (
-                <Badge key={g} tone="accent">
-                  {t.groups[g]}
-                </Badge>
-              ))}
-            </div>
-          </Card>
-        ) : null}
+          {previous && prevTotals && totals.volumeKg ? (
+            <section aria-label="Frente a la vez anterior" className={cn(SURFACE, 'p-4')}>
+              <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Frente al {formatDateKey(previous.workout.date, "d 'de' MMM")}</h2>
+              <dl className="mt-3 grid grid-cols-3 gap-3">
+                {[
+                  { label: 'Volumen', cur: totals.volumeKg, prev: prevTotals.volumeKg, fmt: (n: number) => formatVolume(n, unit) },
+                  { label: 'Series', cur: totals.workingSets, prev: prevTotals.workingSets, fmt: (n: number) => formatInt(n) },
+                  { label: 'Reps', cur: totals.totalReps, prev: prevTotals.totalReps, fmt: (n: number) => formatInt(n) },
+                ].map((row) => (
+                  <div key={row.label}>
+                    <dt className="text-caption text-text-2">{row.label}</dt>
+                    <dd className="mt-0.5">
+                      <Delta current={row.cur} previous={row.prev} format={row.fmt} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
 
-        <Card className="p-4">
-          <CardHeader title="Frente a la sesión anterior" subtitle={previous ? `«${previous.workout.name}» · ${formatDateKey(previous.workout.date, "d 'de' MMMM")}` : undefined} />
-          {previous && prevTotals ? (
-            <dl className="mt-3 space-y-2.5">
-              {[
-                { label: 'Volumen', cur: totals.volumeKg, prev: prevTotals.volumeKg, fmt: (n: number) => formatVolume(n, unit) },
-                { label: 'Series de trabajo', cur: totals.workingSets, prev: prevTotals.workingSets, fmt: (n: number) => formatInt(n) },
-                { label: 'Repeticiones', cur: totals.totalReps, prev: prevTotals.totalReps, fmt: (n: number) => formatInt(n) },
-                { label: 'Duración', cur: workout.durationSec ?? 0, prev: previous.workout.durationSec ?? 0, fmt: (n: number) => formatDuration(n) },
-              ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3 text-caption">
-                  <dt className="text-text-2">{row.label}</dt>
-                  <dd className="flex items-center gap-2">
-                    <span className="tabular font-semibold text-text">{row.fmt(row.cur)}</span>
-                    <Delta current={row.cur} previous={row.prev} format={row.fmt} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="mt-2 text-caption text-text-2">Es la primera vez que registras esta sesión. La próxima vez verás aquí la comparación.</p>
-          )}
-        </Card>
-      </div>
+          {targets.length ? (
+            <section aria-label="La próxima vez" className={cn(SURFACE, 'p-4')}>
+              <h2 className="flex items-center gap-2 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">
+                <Target className="size-4 text-accent" aria-hidden /> La próxima vez
+              </h2>
+              <ul className="mt-2 divide-y divide-border/70">
+                {targets.map((tg) => (
+                  <li key={tg.exerciseId} className="flex items-center gap-3 py-2.5 last:pb-0">
+                    <span className="min-w-0 flex-1 truncate font-semibold text-text">{tg.name}</span>
+                    <span className="shrink-0 text-caption text-text-3 tabular">{show(tg.last)} →</span>
+                    <span className="shrink-0 font-bold text-accent tabular">{show(tg.next)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
 
-      <div className="mt-6 flex flex-col gap-2.5">
-        <Button size="lg" block onClick={() => navigate('/', { replace: true })}>
-          Volver al inicio
-        </Button>
-        <Button variant="secondary" block onClick={() => navigate(`/historial/${workout.id}`, { replace: true })}>
-          Ver detalle del entrenamiento
-        </Button>
+        <div className="mt-6 flex flex-col gap-1">
+          <Button size="lg" block onClick={() => navigate('/', { replace: true })}>
+            Hecho
+          </Button>
+          <Link to={`/historial/${workout.id}`} replace className="flex min-h-11 items-center justify-center text-caption font-semibold text-text-2" aria-label="Ver detalle del entrenamiento">
+            Ver todas las series
+          </Link>
+        </div>
       </div>
     </div>
+  );
+}
+
+function Delta({ current, previous, format }: { current: number; previous: number; format: (n: number) => string }) {
+  const diff = current - previous;
+  const Icon = diff > 0 ? ArrowUpRight : diff < 0 ? ArrowDownRight : Minus;
+  return (
+    <span className={cn('inline-flex items-center gap-0.5 font-bold tabular', diff > 0 ? 'text-success' : diff < 0 ? 'text-warning' : 'text-text-3')}>
+      <Icon className="size-4" aria-hidden />
+      {diff === 0 ? 'igual' : `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))}`}
+    </span>
   );
 }

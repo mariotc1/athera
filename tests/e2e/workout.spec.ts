@@ -35,7 +35,7 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
   await expect(page.getByText('960 kg')).toBeVisible();
 
   // 8. Ver el registro en el historial.
-  await page.getByRole('button', { name: 'Ver detalle del entrenamiento' }).click();
+  await page.getByRole('link', { name: 'Ver detalle del entrenamiento' }).click();
   await expect(page.getByText('Press de banca con barra')).toBeVisible();
   await expect(page.getByText('60 kg × 8').first()).toBeVisible();
   await page.goto('/historial');

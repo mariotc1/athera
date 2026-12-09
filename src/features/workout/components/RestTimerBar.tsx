@@ -18,13 +18,11 @@ export function RestTimerBar() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-          className="pointer-events-auto relative overflow-hidden rounded-[22px] border border-border bg-surface shadow-raised"
+          className="pointer-events-auto relative overflow-hidden rounded-[24px] border border-border bg-bg-elevated/95 shadow-raised backdrop-blur-xl"
           role="timer"
           aria-live={finished ? 'assertive' : 'off'}
         >
-          <div className="absolute inset-y-0 left-0 bg-accent/12 transition-[width] duration-300" style={{ width: `${Math.min(100, progress * 100)}%` }} aria-hidden />
-          <div className="absolute inset-x-0 top-0 h-px bg-accent/30" aria-hidden />
-          <div className="relative flex items-center gap-2 p-2.5 pl-4">
+          <div className="relative flex items-center gap-2 p-2.5 pl-3">
             {finished ? (
               <>
                 <span className="flex size-10 items-center justify-center rounded-xl bg-success-soft text-success ring-1 ring-success/15">
@@ -36,10 +34,13 @@ export function RestTimerBar() {
                 </div>
               </>
             ) : (
-              <div className="min-w-0 flex-1">
-                <p className="text-[0.68rem] font-bold tracking-[0.1em] text-text-3 uppercase">{paused ? 'Pausa' : 'Descanso'}</p>
-                <p className="tabular text-[2rem] leading-none font-bold tracking-tight text-text">{formatClock(remainingSec)}</p>
-              </div>
+              <>
+                <CountdownRing progress={progress} paused={paused} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[0.68rem] font-bold tracking-[0.1em] text-text-3 uppercase">{paused ? 'Pausa' : 'Descanso'}</p>
+                  <p className="tabular text-[1.75rem] leading-none font-bold tracking-tight text-text">{formatClock(remainingSec)}</p>
+                </div>
+              </>
             )}
             {!finished ? (
               <>
@@ -75,5 +76,28 @@ export function RestTimerBar() {
         </motion.div>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+/** Anillo que se vacía con el descanso: se lee de reojo, sin mirar los números. */
+function CountdownRing({ progress, paused }: { progress: number; paused: boolean }) {
+  const r = 20;
+  const c = 2 * Math.PI * r;
+  const left = Math.max(0, 1 - Math.min(1, progress));
+  return (
+    <svg viewBox="0 0 48 48" className="size-12 shrink-0 -rotate-90" aria-hidden>
+      <circle cx="24" cy="24" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="5" />
+      <circle
+        cx="24"
+        cy="24"
+        r={r}
+        fill="none"
+        stroke={paused ? 'var(--text-3)' : 'var(--accent)'}
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeDasharray={`${c * left} ${c}`}
+        className="transition-[stroke-dasharray] duration-300"
+      />
+    </svg>
   );
 }
