@@ -15,6 +15,7 @@ import { MoveSessionSheet } from './components/MoveSessionSheet';
 import { DatePickerSheet } from './components/DatePickerSheet';
 import { plannedSummary, sessionMeta } from './planText';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
+import { SessionRecoveryHint } from '@/features/anatomy/components/RecoveryHints';
 
 export default function SessionDetailPage() {
   const { id } = useParams();
@@ -113,6 +114,7 @@ export default function SessionDetailPage() {
             Registrar lo que hice
           </Button>
         ) : null}
+        {planned && !loggable ? <SessionRecoveryHint session={session} /> : null}
         {planned ? (
           <Button
             block

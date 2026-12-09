@@ -52,13 +52,22 @@ describe('atlasBrief', () => {
     expect(b.to).toBe('/plan/sesion/ses');
   });
 
-  it('avisa antes de nada si hoy toca un músculo entrenado hace muy poco', () => {
-    const body = bodyStatus([{ muscle: 'chest', hoursSince: 18, windowHours: 60, state: 'recent', lastSessionSets: 8 }], new Date('2026-11-25T10:00:00'));
-    const b = atlasBrief(input({ data: history(), todaySessions: [session({ groups: ['chest'] })], body, muscleName: (m) => (m === 'chest' ? 'Pectoral' : m) }));
-    expect(b.text).toBe('Hoy toca Empuje, pero pectoral aún se recupera (faltan unas 42 h). Valora bajar las series o moverla.');
+  it('avisa antes de nada si hoy toca un músculo que aún no ha descansado', () => {
+    const now = new Date('2026-11-25T10:00:00');
+    const body = bodyStatus([{ muscle: 'chest', hoursSince: 18, windowHours: 60, state: 'recent', lastSessionSets: 8, primary: true }], now);
+    const base = { data: history(), body, now, muscleName: (m: string) => (m === 'chest' ? 'Pectoral' : m) };
+    const b = atlasBrief(input({ ...base, todaySessions: [session()], plannedLoad: () => new Map([['chest', 3]]) }));
+    expect(b.text).toBe('Pectoral aún se recupera (listo el viernes). Hoy, menos series o mueve Empuje.');
     expect(b.to).toBe('/progreso');
-    // Sin solape con músculos recientes, vuelve a la referencia a superar.
-    expect(atlasBrief(input({ data: history(), todaySessions: [session({ groups: ['quads'] })], body, muscleName: String })).text).toMatch(/^Tu referencia/);
+    // Una carga ligera (menos de 3 series ponderadas) no es conflicto: vuelve la referencia a superar.
+    expect(atlasBrief(input({ ...base, todaySessions: [session()], plannedLoad: () => new Map([['chest', 1.5]]) })).text).toMatch(/^Tu referencia/);
+  });
+
+  it('en un día sin sesión tras entrenar pierna sugiere tren superior', () => {
+    const now = new Date('2026-11-25T10:00:00');
+    const body = bodyStatus([{ muscle: 'quads', hoursSince: 16, windowHours: 60, state: 'recent', lastSessionSets: 8, primary: true }], now);
+    const b = atlasBrief(input({ body, now, muscleName: (m) => (m === 'quads' ? 'Cuádriceps' : m) }));
+    expect(b.text).toBe('Cuádriceps aún se recupera (listo el viernes). Si entrenas hoy, mejor tren superior.');
   });
 
   it('sin referencia prioriza los avisos del coach', () => {
