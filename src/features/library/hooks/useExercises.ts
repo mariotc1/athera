@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { exerciseRepository } from '@/db/repositories';
 import { exerciseService } from '@/services/exerciseService';
 import type { Exercise } from '@/domain/types';
+import { exerciseBoard, type BoardEntry } from '@/domain/exerciseBoard';
+import { useTrainingData } from '@/features/coach/hooks/useCoach';
 
 export function useExercises(): Exercise[] | undefined {
   return useLiveQuery(() => exerciseRepository.listActive(), []);
@@ -25,4 +27,10 @@ export function useFavoriteIds(): Set<string> | undefined {
 
 export function useRecentExerciseIds(): string[] | undefined {
   return useLiveQuery(() => exerciseService.recentExerciseIds(), []);
+}
+
+/** Última serie top de cada ejercicio entrenado, para enseñarla al elegir («última 60 kg × 8»). */
+export function useLastPerformance(): Map<string, BoardEntry['last']> | undefined {
+  const data = useTrainingData();
+  return useMemo(() => (data ? new Map(exerciseBoard(data).flatMap((s) => s.entries.map((e) => [e.exerciseId, e.last] as const))) : undefined), [data]);
 }

@@ -48,8 +48,12 @@ export function NumericCell({
         setDraft(format(value));
         // iOS ignora select() dentro del propio foco: se selecciona en el siguiente ciclo para
         // que lo que escribas sustituya al valor en lugar de añadirse detrás.
+        // Si ya has empezado a escribir cuando llega, no se toca: seleccionar se comería tu primera tecla.
         const el = e.currentTarget;
-        window.setTimeout(() => el.setSelectionRange(0, el.value.length), 0);
+        const initial = el.value;
+        window.setTimeout(() => {
+          if (document.activeElement === el && el.value === initial && initial) el.setSelectionRange(0, initial.length);
+        }, 0);
       }}
       onChange={(e) => {
         const raw = e.target.value;

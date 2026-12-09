@@ -13,14 +13,13 @@ export default function LibraryPage() {
       <PageHeader
         back="/plan"
         title="Ejercicios"
-        subtitle="Biblioteca integrada y tus ejercicios propios."
         actions={
           <Button size="sm" variant="subtle" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>
             Crear
           </Button>
         }
       />
-      <div className="px-4 lg:px-0">
+      <div className="px-5 lg:px-0">
         <LibraryBrowser linkTo={(e) => `/ejercicios/${e.id}`} />
       </div>
       <ExerciseFormSheet open={creating} onClose={() => setCreating(false)} onSaved={(e) => navigate(`/ejercicios/${e.id}`)} />

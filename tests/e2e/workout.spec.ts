@@ -28,14 +28,15 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
   // 7. Completar con valoración.
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click();
   await expect(page.getByText('Hay 1 serie sin completar')).toBeVisible();
-  await page.getByRole('button', { name: /^4\s*Alta$/ }).click();
+  await page.getByRole('radio', { name: '4 Bien' }).click();
+  await expect(page.getByText(/Recuperación habitual/)).toBeVisible();
   await page.getByRole('button', { name: 'Guardar entrenamiento' }).click();
   await expect(page.getByRole('heading', { name: 'Empuje test' })).toBeVisible();
   await expect(page.getByText('Completado')).toBeVisible();
   await expect(page.getByText('960 kg')).toBeVisible();
 
   // 8. Ver el registro en el historial.
-  await page.getByRole('button', { name: 'Ver detalle del entrenamiento' }).click();
+  await page.getByRole('link', { name: 'Ver detalle del entrenamiento' }).click();
   await expect(page.getByText('Press de banca con barra')).toBeVisible();
   await expect(page.getByText('60 kg × 8').first()).toBeVisible();
   await page.goto('/historial');
@@ -86,4 +87,16 @@ test('registrar a posteriori un entreno de ayer desde el inicio', async ({ page 
   // Cuenta en los anillos de la semana o en el historial, según si ayer fue de esta semana.
   await page.goto('/historial');
   await expect(page.getByRole('link', { name: /Entrenamiento/ }).first()).toBeVisible();
+});
+
+test('empezar por grupo muscular abre el buscador ya filtrado', async ({ page }) => {
+  await onboard(page, 'skip');
+  await page.getByRole('button', { name: /entreno libre/i }).first().click();
+  await page.getByRole('button', { name: /^Entrenar Pecho/ }).click();
+  await expect(page).toHaveURL(/\/entrenamiento$/);
+  await expect(page.getByText('Pecho').first()).toBeVisible();
+  // El buscador se abre solo, con el filtro del grupo activo.
+  await expect(page.getByRole('searchbox', { name: 'Buscar ejercicio' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pecho', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Press de banca con barra/ }).first()).toBeVisible();
 });

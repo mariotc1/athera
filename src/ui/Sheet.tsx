@@ -42,13 +42,22 @@ export function Sheet({ open, onClose, title, description, children, footer, ful
   const panelRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
   useScrollLock(open);
+  // `onClose` suele ser una función nueva en cada render. Si fuera dependencia del efecto de foco,
+  // cada tecla (que vuelve a renderizar al padre) devolvería el foco al panel y cerraría el teclado.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const t = window.setTimeout(() => panelRef.current?.focus(), 30);
+    // Solo enfoca el panel si nada dentro tiene ya el foco (p. ej. un buscador con autoFocus).
+    const t = window.setTimeout(() => {
+      if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus();
+    }, 30);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -56,7 +65,7 @@ export function Sheet({ open, onClose, title, description, children, footer, ful
       document.removeEventListener('keydown', onKey);
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.y > 110 || info.velocity.y > 600) onClose();

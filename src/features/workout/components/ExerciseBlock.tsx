@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Copy, History, Info, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import type { NextTarget } from '@/domain/nextTargets';
 import { suggestSetValues } from '@/domain/setSuggestion';
 import { describeSet } from '@/domain/workoutMetrics';
 import type { ExerciseSet, WeightUnit, WorkoutExercise } from '@/domain/types';
@@ -30,6 +31,7 @@ export function ExerciseBlock({
   count,
   onNext,
   autoRest = true,
+  target,
 }: {
   we: WorkoutExercise;
   sets: ExerciseSet[];
@@ -41,6 +43,8 @@ export function ExerciseBlock({
   onNext: () => void;
   /** Arranca el descanso al completar una serie (no tiene sentido al registrar a posteriori). */
   autoRest?: boolean;
+  /** Objetivo de hoy según la doble progresión (el mismo que propone el coach). */
+  target?: NextTarget;
 }) {
   const prev = usePreviousPerformance(we.exerciseId, we.workoutId);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -79,14 +83,15 @@ export function ExerciseBlock({
 
   const prevSummary = prev?.sets.length ? prev.sets.map((s) => (s.type === 'warmup' ? `C ${describeSet(s, we.snapshot, fmt)}` : describeSet(s, we.snapshot, fmt))).join(' · ') : null;
   const repsRange = we.plannedRepsMin && we.plannedRepsMax ? (we.plannedRepsMin === we.plannedRepsMax ? String(we.plannedRepsMin) : `${we.plannedRepsMin}–${we.plannedRepsMax}`) : null;
-  const target = we.plannedSets && !isCardio ? `Objetivo: ${we.plannedSets} × ${repsRange ?? '—'}` : null;
+  const plan = we.plannedSets && !isCardio ? `Plan: ${we.plannedSets} × ${repsRange ?? '—'}` : null;
+  const todayGoal = target ? (target.next.weightKg !== null ? `${fmt(target.next.weightKg)} × ${target.next.reps}` : `${target.next.reps} reps`) : null;
 
   return (
     <section
       id={`we-${we.id}`}
       className={cn(
-        'scroll-mt-28 rounded-[24px] border bg-surface transition-[border-color,box-shadow,background-color]',
-        expanded ? 'border-accent/35 shadow-raised ring-1 ring-accent/10' : 'border-border/70 shadow-card',
+        'scroll-mt-32 rounded-[24px] border transition-[border-color,box-shadow,background-color]',
+        expanded ? 'border-accent/35 bg-surface shadow-raised ring-1 ring-accent/10' : 'border-border bg-surface/70',
       )}
     >
       <div className="flex items-center gap-3 p-3.5 pb-3">
@@ -113,7 +118,7 @@ export function ExerciseBlock({
         {expanded ? (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }} className="overflow-hidden">
             <div className="space-y-3 px-2.5 pb-3">
-              {prevSummary || target ? (
+              {prevSummary || plan || todayGoal ? (
                 <div className="mx-1 flex items-start gap-2 rounded-2xl bg-surface-2/80 px-3 py-2.5 ring-1 ring-border/50">
                   <History className="mt-0.5 size-4 shrink-0 text-text-3" aria-hidden />
                   <div className="min-w-0 flex-1 text-caption">
@@ -122,7 +127,13 @@ export function ExerciseBlock({
                         <span className="font-semibold text-text">Última vez</span> <span className="text-text-3">({formatDateKey(prev!.date, 'd MMM')})</span> · <span className="tabular">{prevSummary}</span>
                       </p>
                     ) : null}
-                    {target ? <p className={cn('text-text-3', prevSummary && 'mt-0.5')}>{target}</p> : null}
+                    {todayGoal ? (
+                      <p className="mt-1 font-semibold text-accent">
+                        Hoy: <span className="tabular">{todayGoal}</span>
+                        <span className="font-normal text-text-3"> · {target!.reason === 'more_weight' ? 'sube peso' : '+1 repetición'}</span>
+                      </p>
+                    ) : null}
+                    {plan ? <p className={cn('text-text-3', (prevSummary || todayGoal) && 'mt-0.5')}>{plan}</p> : null}
                   </div>
                   {prevSummary ? (
                     <button

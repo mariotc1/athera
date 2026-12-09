@@ -218,6 +218,9 @@ export const es = {
     session_volume: 'Volumen en una sesión',
   } satisfies Record<PersonalRecordType, string>,
 
+  /** Energía al acabar (1-5), tal y como se pregunta al terminar un entreno. */
+  energy: ['', 'Reventado', 'Cansado', 'Normal', 'Bien', 'Con energía'] as const,
+
   feelings: {
     great: 'Excelente',
     good: 'Bien',

@@ -180,6 +180,14 @@ hora realista. Los récords
 se detectan frente a los entrenos anteriores a esa fecha; los entrenos posteriores ya guardados no
 se reevalúan (sí al recalcular récords desde el historial).
 
+## Valoración al terminar
+
+Solo se pregunta **cómo acabas** (energía 1-5: reventado, cansado, normal, bien, con energía),
+porque es lo único que usa la app: alarga la ventana de recuperación (+20 % con 1, +10 % con 2) y
+alimenta el aviso de fatiga del coach. Atlas dice el efecto al elegir. La dificultad 1-10 y la
+«sensación» dejaron de preguntarse porque no alimentaban ningún cálculo; los entrenos antiguos las
+conservan y se muestran en su detalle.
+
 ## Próximo objetivo (`nextTargets.ts`)
 
 Coach propone qué superar en cada ejercicio reciente (últimas 4 semanas) con **doble progresión**:

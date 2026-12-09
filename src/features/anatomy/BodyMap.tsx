@@ -20,6 +20,7 @@ export function BodyMap({
   className,
   interactive = true,
   glow,
+  viewBox = VIEWBOX,
 }: {
   view: 'front' | 'back';
   fill: MuscleFill;
@@ -30,6 +31,8 @@ export function BodyMap({
   interactive?: boolean;
   /** Músculos que brillan (estado destacado). */
   glow?: (muscle: MuscleId) => boolean;
+  /** Recorte del lienzo (p. ej. solo el tren superior en miniaturas). */
+  viewBox?: string;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const muscles = view === 'front' ? FRONT_MUSCLES : BACK_MUSCLES;
@@ -40,7 +43,7 @@ export function BodyMap({
     }
   };
   return (
-    <svg viewBox={VIEWBOX} className={className} role={interactive ? 'group' : 'img'} aria-label={label ?? (view === 'front' ? 'Vista anterior' : 'Vista posterior')}>
+    <svg viewBox={viewBox} className={className} role={interactive ? 'group' : 'img'} aria-label={label ?? (view === 'front' ? 'Vista anterior' : 'Vista posterior')}>
       <defs>
         <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--body-base)' }} />

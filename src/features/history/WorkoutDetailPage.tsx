@@ -62,7 +62,7 @@ export default function WorkoutDetailPage() {
     { label: 'Volumen', value: totals.volumeKg ? formatVolume(totals.volumeKg, unit) : '—' },
   ];
   const feedback = [
-    workout.feedback?.energy ? `Energía ${workout.feedback.energy}/5` : null,
+    workout.feedback?.energy ? `Acabaste: ${t.energy[workout.feedback.energy].toLowerCase()}` : null,
     workout.feedback?.difficulty ? `Dificultad ${workout.feedback.difficulty}/10` : null,
     workout.feedback?.feeling ? t.feelings[workout.feedback.feeling] : null,
   ].filter((x): x is string => !!x);
