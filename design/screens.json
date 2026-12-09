@@ -406,62 +406,6 @@
     }
   },
   {
-    "id": "library",
-    "title": "Ejercicios",
-    "flow": "Biblioteca",
-    "description": "Búsqueda, colecciones y filtros rápidos por grupo muscular.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 13106
-    }
-  },
-  {
-    "id": "library-filters",
-    "title": "Filtros de ejercicios",
-    "flow": "Biblioteca",
-    "description": "Equipamiento y grupo muscular en una hoja inferior.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 13106
-    }
-  },
-  {
-    "id": "exercise-detail",
-    "title": "Detalle de ejercicio",
-    "flow": "Biblioteca",
-    "description": "Técnica, músculos, equipamiento y acceso al historial.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1928
-    }
-  },
-  {
-    "id": "library-form",
-    "title": "Nuevo ejercicio",
-    "flow": "Biblioteca",
-    "description": "Crear un ejercicio propio con nombre, registro y categoría.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 13106
-    }
-  },
-  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
@@ -900,6 +844,76 @@
     "title": "Detalles de la serie",
     "flow": "Entrenar",
     "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "library",
+    "title": "Ejercicios · Por músculo",
+    "flow": "Biblioteca",
+    "description": "Recientes con tu última marca y una cuadrícula de grupos con su silueta: sin filas de filtros.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "library-group",
+    "title": "Ejercicios · Grupo",
+    "flow": "Biblioteca",
+    "description": "Al tocar un grupo: miniatura anatómica en cada ejercicio, equipo y tu última serie; el equipamiento como segundo filtro.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "library-search",
+    "title": "Ejercicios · Búsqueda",
+    "flow": "Biblioteca",
+    "description": "La búsqueda recorre toda la biblioteca y muestra músculo, equipo y tu última marca.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "exercise-detail",
+    "title": "Ejercicio · Ficha",
+    "flow": "Biblioteca",
+    "description": "Primero tu historial (última, mejor y próxima), luego los músculos; la técnica queda plegada.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "library-form",
+    "title": "Ejercicio · Nuevo",
+    "flow": "Biblioteca",
+    "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
     "viewport": {
       "width": 786,
       "height": 1704

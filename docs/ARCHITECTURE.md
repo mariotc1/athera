@@ -153,6 +153,13 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
   un entreno libre vacío muestra a Atlas y `BodyReadiness`.
 - **Resumen**: veredicto de Atlas (`summaryVerdict`: récords > comparación con la sesión equivalente >
   primera referencia), cifras en una fila y «La próxima vez».
+- **Ejercicios (`LibraryBrowser`)**: un solo buscador para la biblioteca, el entreno y el plan. Sin
+  texto muestra recientes y favoritos (con tu última marca, `useLastPerformance`) y una cuadrícula
+  por músculo; al elegir grupo aparece el equipamiento como segundo filtro. `ExerciseVisual` dibuja
+  una miniatura anatómica recortada (tren superior, inferior o cuerpo entero) con los principales
+  encendidos; cardio y movilidad mantienen su icono. El formulario de ejercicio propio pide nombre,
+  qué trabaja, equipo y cómo se apunta; secundarios y descanso en «Más detalles». La ficha muestra
+  última, mejor y próxima marca antes que el mapa muscular; la técnica va plegada.
 - **Hojas (`Sheet`)**: el efecto de foco depende solo de `open`; `onClose` va por ref. Si dependiera de
   `onClose` (función nueva en cada render), cada tecla devolvería el foco al panel y cerraría el
   teclado en iOS. `tests/e2e/typing.spec.ts` teclea letra a letra para detectarlo.
