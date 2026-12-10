@@ -47,29 +47,44 @@ export function AtlasAsks({ children, mood = 'happy' }: { children: string; mood
 /**
  * Reacción de Atlas a la respuesta actual: explica qué hará con ella. Va debajo de las
  * opciones como un globo pequeño con su avatar, para leerse de un vistazo sin competir con la
- * pregunta. Cambia con un fundido cada vez que el texto cambia y se anuncia a los lectores de
- * pantalla.
+ * pregunta. Cada vez que el texto cambia, Atlas «escribe» un instante (como al preguntar) y
+ * luego responde; si se toca varias veces seguidas, solo responde a la última. Con movimiento
+ * reducido el texto cambia directamente. Se anuncia a los lectores de pantalla.
  */
 export function AtlasReacts({ text, tone = 'default' }: { text: string; tone?: 'default' | 'warning' }) {
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(text);
+  const typing = shown !== text;
+  useEffect(() => {
+    if (!typing) return;
+    const id = window.setTimeout(() => setShown(text), reduce ? 0 : 450);
+    return () => window.clearTimeout(id);
+  }, [typing, text, reduce]);
   const warning = tone === 'warning';
   return (
     <div className="flex min-h-[3.25rem] items-start gap-2.5" aria-live="polite">
-      <Mascot mood={warning ? 'thinking' : 'happy'} className="mt-0.5 size-8 shrink-0" float={false} />
+      <Mascot mood={typing || warning ? 'thinking' : 'happy'} className="mt-0.5 size-8 shrink-0" float={false} />
       <AnimatePresence mode="wait" initial={false}>
-        <motion.p
-          key={text}
-          initial={{ opacity: 0, x: -6 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, transition: { duration: 0.1 } }}
-          transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-          className={cn(
-            'min-w-0 rounded-[18px] rounded-tl-[6px] border px-3.5 py-2.5 text-[0.9375rem] leading-snug',
-            warning ? 'border-warning/35 bg-warning/10 text-text' : 'border-border bg-surface/70 text-text-2',
-          )}
-        >
-          <span className="sr-only">{MASCOT_NAME}: </span>
-          {text}
-        </motion.p>
+        {typing ? (
+          <motion.span key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} className="rounded-[18px] rounded-tl-[6px] border border-border bg-surface/70 px-3.5 py-3">
+            <Typing />
+          </motion.span>
+        ) : (
+          <motion.p
+            key={shown}
+            initial={{ opacity: 0, x: -6 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+            className={cn(
+              'min-w-0 rounded-[18px] rounded-tl-[6px] border px-3.5 py-2.5 text-[0.9375rem] leading-snug',
+              warning ? 'border-warning/35 bg-warning/10 text-text' : 'border-border bg-surface/70 text-text-2',
+            )}
+          >
+            <span className="sr-only">{MASCOT_NAME}: </span>
+            {shown}
+          </motion.p>
+        )}
       </AnimatePresence>
     </div>
   );
