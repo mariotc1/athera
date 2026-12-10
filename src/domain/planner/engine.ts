@@ -303,6 +303,8 @@ export function generatePlan(profile: PlanningProfile, library: readonly Exercis
   for (const split of splits) {
     for (const days of muscular ? dayOptions : [[] as Weekday[]]) {
       for (let offset = 0; offset < Math.max(1, split.sessions.length); offset++) {
+        // Avisos propios de este candidato: no se arrastran a los demás que se comparan.
+        const candidateWarnings = [...warnings];
         const usedInWeek = new Map<string, number>();
         const sessions: ProposedSession[] = days.map((wd, i) => {
           const bp = split.sessions[(i + offset) % split.sessions.length]!;
@@ -356,13 +358,20 @@ export function generatePlan(profile: PlanningProfile, library: readonly Exercis
               s.estimatedMin = estimateSessionMinutes(s.exercises, libMap);
               remaining--;
             }
-            if (remaining > 0) warnings.push(`No hay tiempo ni días libres suficientes para ${remaining} ${remaining === 1 ? 'sesión' : 'sesiones'} de cardio adicionales.`);
+            if (remaining > 0) {
+              const placed = cardioWanted - remaining;
+              candidateWarnings.push(
+                placed
+                  ? `Solo caben ${placed} de los ${cardioWanted} días de cardio. Para el resto, añade un día de entreno o alarga alguna sesión.`
+                  : `No cabe el cardio: añade un día de entreno o alarga alguna sesión.`,
+              );
+            }
           }
         }
 
         sessions.sort((a, b) => a.weekday - b.weekday);
         const { score, breakdown } = scoreCandidate(sessions, profile, libMap);
-        const proposal: PlanProposal = { splitType: split.type, name: split.label, sessions, score, breakdown, explanation: [], warnings: [...warnings], variant };
+        const proposal: PlanProposal = { splitType: split.type, name: split.label, sessions, score, breakdown, explanation: [], warnings: candidateWarnings, variant };
         candidates.push(proposal);
         if (!best || score > best.score) best = proposal;
       }

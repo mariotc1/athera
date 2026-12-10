@@ -98,3 +98,16 @@ describe('asistente de planificación', () => {
     expect(plan.sessions.filter((s) => s.exercises.some((e) => coreIds.has(e.exerciseId))).length).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('avisos del plan propuesto', () => {
+  it('no repite avisos de otras alternativas comparadas', async () => {
+    const { generatePlan } = await import('@/domain/planner/engine');
+    const { defaultPlanningProfile } = await import('@/domain/onboarding');
+    const { LIBRARY_EXERCISES } = await import('@/db/seed/exercises');
+    const library = LIBRARY_EXERCISES.map((e) => ({ ...e, source: 'library' as const, archived: false, createdAt: '', updatedAt: '' }));
+    const profile = { ...defaultPlanningProfile({ experience: 'intermediate', objectives: ['fat_loss'], daysPerWeek: 4, minutesPerSession: 45 }), includeCardio: true, cardioSessions: 4 };
+    const plan = generatePlan(profile, library);
+    expect(new Set(plan.warnings).size).toBe(plan.warnings.length);
+    expect(plan.warnings.length).toBeLessThanOrEqual(2);
+  });
+});
