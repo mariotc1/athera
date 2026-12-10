@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { cn } from '@/lib/cn';
+import { Mascot, MASCOT_NAME, type MascotMood } from '@/ui/Mascot';
+
+/** Tres puntos que laten mientras Atlas «escribe». */
+function Typing() {
+  return (
+    <span className="flex h-5 items-center gap-1" aria-label={`${MASCOT_NAME} está escribiendo`}>
+      {[0, 1, 2].map((i) => (
+        <motion.span key={i} className="size-1.5 rounded-full bg-text-3" animate={{ opacity: [0.3, 1, 0.3], y: [0, -2, 0] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Atlas pregunta: avatar y globo de conversación. La primera vez escribe un instante antes de
+ * hablar (como en un chat); con movimiento reducido el texto aparece directamente.
+ */
+export function AtlasAsks({ children, mood = 'happy' }: { children: string; mood?: MascotMood }) {
+  const reduce = useReducedMotion();
+  const [typing, setTyping] = useState(!reduce);
+  useEffect(() => {
+    if (reduce) return;
+    const id = window.setTimeout(() => setTyping(false), 520);
+    return () => window.clearTimeout(id);
+  }, [reduce]);
+  return (
+    <div className="flex items-end gap-3">
+      <motion.div initial={reduce ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
+        <Mascot mood={typing ? 'thinking' : mood} className="size-14" />
+      </motion.div>
+      <motion.div
+        layout
+        initial={reduce ? false : { opacity: 0, y: 8, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+        className="min-w-0 origin-bottom-left rounded-[22px] rounded-bl-[6px] bg-surface-2 px-4 py-3"
+      >
+        {typing ? <Typing /> : <h1 className="text-[1.375rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance text-text">{children}</h1>}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Reacción de Atlas a la respuesta actual: explica qué hará con ella. Cambia con un fundido
+ * suave cada vez que el texto cambia y se anuncia a los lectores de pantalla.
+ */
+export function AtlasReacts({ text, tone = 'default', className }: { text: string; tone?: 'default' | 'warning'; className?: string }) {
+  return (
+    <div className={cn('min-h-[3.5rem]', className)} aria-live="polite">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.p
+          key={text}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.2 }}
+          className={cn('flex gap-2.5 rounded-[18px] px-4 py-3 text-caption', tone === 'warning' ? 'bg-warning/10 text-text' : 'bg-accent/[0.07] text-text')}
+        >
+          <span className={cn('mt-[3px] size-2 shrink-0 rounded-full', tone === 'warning' ? 'bg-warning' : 'bg-accent')} aria-hidden />
+          <span>
+            <span className="font-semibold">{MASCOT_NAME}: </span>
+            {text}
+          </span>
+        </motion.p>
+      </AnimatePresence>
+    </div>
+  );
+}
