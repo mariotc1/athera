@@ -188,6 +188,19 @@ alimenta el aviso de fatiga del coach. Atlas dice el efecto al elegir. La dificu
 «sensación» dejaron de preguntarse porque no alimentaban ningún cálculo; los entrenos antiguos las
 conservan y se muestran en su detalle.
 
+## Respuestas del asistente (`planner/assistantProfile.ts`)
+
+- **Objetivo** (uno principal): fija el cardio recomendado (perder grasa 2, resistencia 3, estar en
+  forma y deporte 1, músculo y fuerza 0). Es un punto de partida editable; el motor aún no usa el
+  objetivo para otras decisiones (pendiente de la revisión del algoritmo).
+- **Días**: los marcados son los días de entreno; con siete se entrena en seis y el motor elige el
+  descanso.
+- **Dónde entrenas**: gimnasio (todo), casa (mancuernas, bandas, kettlebell y peso corporal) o sin
+  material (peso corporal).
+- **Molestias**: rodillas → sin sentadilla ni zancada; zona lumbar → sin bisagra de cadera ni
+  cargas; hombros → sin empuje vertical. Conservador y orientativo, no sustituye a un profesional.
+- **Prioridades**: hasta tres grupos.
+
 ## Próximo objetivo (`nextTargets.ts`)
 
 Coach propone qué superar en cada ejercicio reciente (últimas 4 semanas) con **doble progresión**:

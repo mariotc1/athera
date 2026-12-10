@@ -700,48 +700,6 @@
     }
   },
   {
-    "id": "assistant-step1",
-    "title": "Asistente · Días",
-    "flow": "Asistente",
-    "description": "Días disponibles y frecuencia semanal.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1752
-    }
-  },
-  {
-    "id": "assistant-step4",
-    "title": "Asistente · Grupos",
-    "flow": "Asistente",
-    "description": "Grupos a trabajar y prioridades opcionales.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1752
-    }
-  },
-  {
-    "id": "assistant-step7",
-    "title": "Asistente · Preferencias",
-    "flow": "Asistente",
-    "description": "Preferencias, ejercicios a evitar y restricciones.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1752
-    }
-  },
-  {
     "id": "home-start-sheet",
     "title": "Empezar · ¿Qué entrenas hoy?",
     "flow": "Entrenar",
@@ -914,6 +872,174 @@
     "title": "Ejercicio · Nuevo",
     "flow": "Biblioteca",
     "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-goal",
+    "title": "Atlas · Objetivo",
+    "flow": "Asistente",
+    "description": "Atlas pregunta en un globo; la respuesta del onboarding llega marcada y Atlas explica qué hará con ella.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-days",
+    "title": "Atlas · Días",
+    "flow": "Asistente",
+    "description": "Una sola pregunta: los días que vas a entrenar. Atajos para que Atlas los reparta.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-days-seven",
+    "title": "Atlas · Siete días",
+    "flow": "Asistente",
+    "description": "Estado límite: si marcas los siete, Atlas avisa de que dejará uno de descanso.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-time",
+    "title": "Atlas · Tiempo",
+    "flow": "Asistente",
+    "description": "Una cifra grande y cinco opciones; Atlas traduce el tiempo a ejercicios por sesión.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-place",
+    "title": "Atlas · Dónde",
+    "flow": "Asistente",
+    "description": "Gimnasio, casa o sin material, en lugar de una lista de equipamiento.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-focus",
+    "title": "Atlas · Prioridades",
+    "flow": "Asistente",
+    "description": "Tocas los músculos en la figura; se encienden y Atlas confirma.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-focus-full",
+    "title": "Atlas · Máximo de prioridades",
+    "flow": "Asistente",
+    "description": "Estado límite: con tres prioridades Atlas explica por qué no admite más.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-cardio",
+    "title": "Atlas · Cardio",
+    "flow": "Asistente",
+    "description": "Días de cardio con el recomendado para tu objetivo marcado como «Ideal».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-limits",
+    "title": "Atlas · Molestias",
+    "flow": "Asistente",
+    "description": "Rodillas, zona lumbar u hombros en lugar de patrones de movimiento.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-building",
+    "title": "Atlas · Creando",
+    "flow": "Asistente",
+    "description": "Atlas monta la semana: los días se rellenan con el plan real y los pasos llevan sus cifras.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-result",
+    "title": "Atlas · Tu semana",
+    "flow": "Asistente",
+    "description": "La semana de un vistazo, el resumen y cada sesión editable en el sitio.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-why",
+    "title": "Atlas · Por qué así",
+    "flow": "Asistente",
+    "description": "Atlas explica la distribución en mensajes, a demanda.",
     "viewport": {
       "width": 786,
       "height": 1704
