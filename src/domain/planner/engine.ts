@@ -225,11 +225,20 @@ function scoreCandidate(sessions: ProposedSession[], profile: PlanningProfile, l
     }
   }
 
-  // Concentración: rachas de 3+ días seguidos.
+  // Concentración: cada racha de 3+ días seguidos penaliza más cuanto más larga, pero se
+  // nombra una sola vez (con su longitud) para que la explicación no la repita día a día.
+  const runs: number[] = [];
   let run = 1;
-  for (let i = 1; i < days.length; i++) {
-    run = days[i]! - days[i - 1]! === 1 ? run + 1 : 1;
-    if (run >= 3) add('Tres o más días seguidos de entrenamiento', -6);
+  for (let i = 1; i <= days.length; i++) {
+    if (i < days.length && days[i]! - days[i - 1]! === 1) run++;
+    else {
+      if (run >= 3) runs.push(run);
+      run = 1;
+    }
+  }
+  if (runs.length) {
+    const longest = Math.max(...runs);
+    add(`${longest} días seguidos de entrenamiento`, -6 * runs.reduce((a, r) => a + r - 2, 0));
   }
   // Reparto: recompensa días de descanso intercalados.
   const gaps = days.slice(1).map((d, i) => d - days[i]!);
@@ -303,6 +312,8 @@ export function generatePlan(profile: PlanningProfile, library: readonly Exercis
   for (const split of splits) {
     for (const days of muscular ? dayOptions : [[] as Weekday[]]) {
       for (let offset = 0; offset < Math.max(1, split.sessions.length); offset++) {
+        // Avisos propios de este candidato: no se arrastran a los demás que se comparan.
+        const candidateWarnings = [...warnings];
         const usedInWeek = new Map<string, number>();
         const sessions: ProposedSession[] = days.map((wd, i) => {
           const bp = split.sessions[(i + offset) % split.sessions.length]!;
@@ -356,13 +367,20 @@ export function generatePlan(profile: PlanningProfile, library: readonly Exercis
               s.estimatedMin = estimateSessionMinutes(s.exercises, libMap);
               remaining--;
             }
-            if (remaining > 0) warnings.push(`No hay tiempo ni días libres suficientes para ${remaining} ${remaining === 1 ? 'sesión' : 'sesiones'} de cardio adicionales.`);
+            if (remaining > 0) {
+              const placed = cardioWanted - remaining;
+              candidateWarnings.push(
+                placed
+                  ? `Solo caben ${placed} de los ${cardioWanted} días de cardio. Para el resto, añade un día de entreno o alarga alguna sesión.`
+                  : `No cabe el cardio: añade un día de entreno o alarga alguna sesión.`,
+              );
+            }
           }
         }
 
         sessions.sort((a, b) => a.weekday - b.weekday);
         const { score, breakdown } = scoreCandidate(sessions, profile, libMap);
-        const proposal: PlanProposal = { splitType: split.type, name: split.label, sessions, score, breakdown, explanation: [], warnings: [...warnings], variant };
+        const proposal: PlanProposal = { splitType: split.type, name: split.label, sessions, score, breakdown, explanation: [], warnings: candidateWarnings, variant };
         candidates.push(proposal);
         if (!best || score > best.score) best = proposal;
       }
@@ -391,15 +409,16 @@ function explain(p: PlanProposal, profile: PlanningProfile, alternatives: number
     `Estructura de ${p.name} en ${strength.length} ${strength.length === 1 ? 'día' : 'días'} de fuerza (${dayNames.join(', ')}), adecuada para ${t.experience[profile.experience].toLowerCase()}s con tu disponibilidad.`,
   );
   const restDays = 7 - new Set(p.sessions.map((s) => s.weekday)).size;
-  lines.push(`Deja ${restDays} ${restDays === 1 ? 'día' : 'días'} de descanso, repartidos para no concentrar todo el trabajo seguido.`);
+  if (restDays === 0) lines.push('Sin días de descanso, como elegiste: la carga se reparte para no repetir músculo en días seguidos, pero vigila la fatiga.');
+  else lines.push(`Deja ${restDays} ${restDays === 1 ? 'día' : 'días'} de descanso, repartidos para no concentrar todo el trabajo seguido.`);
   const rewards = p.breakdown.filter((b) => b.points > 0 && /veces por semana/.test(b.label)).map((b) => b.label.toLowerCase());
   if (rewards.length) lines.push(`Frecuencia: ${rewards.slice(0, 4).join('; ')}. Entrenar cada grupo dos veces por semana suele favorecer la progresión.`);
   if (profile.priorityGroups.length) lines.push(`Tus prioridades (${profile.priorityGroups.map((g) => t.groups[g].toLowerCase()).join(', ')}) van al principio de las sesiones y reciben una serie extra cuando el tiempo lo permite.`);
   const maxMin = Math.max(...p.sessions.map((s) => s.estimatedMin));
   const minMin = Math.min(...p.sessions.map((s) => s.estimatedMin));
   lines.push(minMin === maxMin ? `Cada sesión dura unos ${maxMin} minutos estimados, dentro del tiempo que indicaste.` : `Las sesiones duran entre ${minMin} y ${maxMin} minutos estimados, dentro del tiempo que indicaste.`);
-  const penalties = p.breakdown.filter((b) => b.points < 0);
-  if (penalties.length) lines.push(`Compromisos detectados: ${penalties.map((b) => b.label.toLowerCase()).join('; ')}.`);
+  const penalties = [...new Set(p.breakdown.filter((b) => b.points < 0).map((b) => b.label.toLowerCase()))];
+  if (penalties.length) lines.push(`Compromisos detectados: ${penalties.join('; ')}.`);
   if (profile.equipment.length) lines.push(`Solo se usan ejercicios con el equipamiento disponible (${profile.equipment.map((e) => t.equipment[e].toLowerCase()).join(', ')}).`);
   if (alternatives > 1) lines.push(`Se compararon ${alternatives} distribuciones distintas; esta obtuvo ${p.score} puntos. Puedes regenerar para ver otra alternativa.`);
   return lines;
