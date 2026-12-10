@@ -161,7 +161,7 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
   qué trabaja, equipo y cómo se apunta; secundarios y descanso en «Más detalles». La ficha muestra
   última, mejor y próxima marca antes que el mapa muscular; la técnica va plegada.
 - **Planifica con Atlas (`features/assistant`)**: siete preguntas en formato conversación (`AtlasAsks`
-  escribe y pregunta; `AtlasReacts`, un globo pequeño con su avatar bajo las opciones, explica qué hará con cada respuesta; textos en `atlasCopy.ts`).
+  escribe y pregunta; `AtlasReacts`, un globo pequeño con su avatar bajo las opciones que «escribe» un instante en cada cambio, explica qué hará con cada respuesta; textos en `atlasCopy.ts`).
   Las respuestas cotidianas («en casa», «me molestan las rodillas») se traducen a datos del motor en
   `domain/planner/assistantProfile.ts`, separado de la interfaz y con tests. Lo contado en el
   onboarding llega respondido. `BuildingPlan` revela el plan ya calculado día a día con sus cifras
