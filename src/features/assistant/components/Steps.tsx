@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Activity, BicepsFlexed, Building2, Check, Dumbbell, Flame, HeartPulse, House, PersonStanding, Plus, ShieldCheck, Trophy, X, type LucideIcon } from 'lucide-react';
+import { Activity, BicepsFlexed, Building2, Check, Dumbbell, Flame, HeartPulse, House, PersonStanding, Plus, ShieldCheck, SlidersHorizontal, Trophy, X, type LucideIcon } from 'lucide-react';
 import { MUSCLE_GROUP, MUSCULAR_GROUPS } from '@/domain/muscles';
 import { spreadTrainingDays } from '@/domain/onboarding';
 import {
@@ -16,15 +16,16 @@ import {
   type Discomfort,
   type TrainingPlace,
 } from '@/domain/planner/assistantProfile';
-import { EQUIPMENT, type ExperienceLevel, type MuscleId, type PlanningProfile, type TrainingGroup, type TrainingObjective, type Weekday } from '@/domain/types';
+import { EQUIPMENT, type Equipment, type MuscleId, type PlanningProfile, type TrainingGroup, type TrainingObjective, type Weekday } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptics';
-import { Chip, Segmented, Switch } from '@/ui';
+import { Chip, Switch } from '@/ui';
+import { confirmAction } from '@/stores/uiStore';
 import { BodyMap } from '@/features/anatomy/BodyMap';
 import { ChoiceCard } from '@/features/onboarding/components/StepLayout';
 import { AtlasReacts } from './AtlasSays';
-import { cardioReaction, daysReaction, DISCOMFORT_LABEL, focusReaction, GOAL_REACTION, LEVEL_LABEL, limitsReaction, minutesReaction, PLACE_REACTION } from '../atlasCopy';
+import { cardioReaction, daysReaction, DISCOMFORT_LABEL, equipmentReaction, focusReaction, GOAL_REACTION, limitsReaction, minutesReaction, PLACE_REACTION } from '../atlasCopy';
 
 export interface StepProps {
   profile: PlanningProfile;
@@ -37,7 +38,7 @@ function Label({ children }: { children: ReactNode }) {
   return <h2 className="mb-2.5 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{children}</h2>;
 }
 
-// 1 · Objetivo y nivel ------------------------------------------------------------------
+// 1 · Objetivo ------------------------------------------------------------------
 
 const GOALS: { value: TrainingObjective; icon: LucideIcon; title: string }[] = [
   { value: 'hypertrophy', icon: BicepsFlexed, title: 'Ganar músculo' },
@@ -48,6 +49,7 @@ const GOALS: { value: TrainingObjective; icon: LucideIcon; title: string }[] = [
   { value: 'performance', icon: Trophy, title: 'Mi deporte' },
 ];
 
+/** La experiencia ya llega del onboarding (y se cambia en Perfil): aquí solo se pregunta el objetivo. */
 export function GoalStep({ profile, onChange }: StepProps) {
   const goal = profile.objectives[0] ?? 'hypertrophy';
   return (
@@ -67,15 +69,6 @@ export function GoalStep({ profile, onChange }: StepProps) {
           />
         ))}
       </div>
-      <section>
-        <Label>Tu experiencia</Label>
-        <Segmented
-          options={(['beginner', 'intermediate', 'advanced'] as const).map((v) => ({ value: v, label: LEVEL_LABEL[v] }))}
-          value={profile.experience}
-          onChange={(experience: ExperienceLevel) => onChange({ ...profile, experience })}
-          ariaLabel="Experiencia"
-        />
-      </section>
       <AtlasReacts text={GOAL_REACTION[goal]} />
     </div>
   );
@@ -83,11 +76,28 @@ export function GoalStep({ profile, onChange }: StepProps) {
 
 // 2 · Días ------------------------------------------------------------------------------
 
+/**
+ * Por defecto se deja al menos un día de descanso: marcar el séptimo pide aceptar el riesgo
+ * explícitamente. Una vez aceptado, no se vuelve a preguntar en este paso.
+ */
 export function DaysStep({ profile, onChange }: StepProps) {
   const days = profile.availableDays;
-  const toggle = (d: Weekday) => {
+  const [allSeven, setAllSeven] = useState(days.length > MAX_TRAINING_DAYS);
+  const toggle = async (d: Weekday) => {
     tap();
-    onChange(withDays(profile, days.includes(d) ? days.filter((x) => x !== d) : [...days, d]));
+    if (days.includes(d)) return onChange(withDays(profile, days.filter((x) => x !== d)));
+    if (days.length >= MAX_TRAINING_DAYS && !allSeven) {
+      const ok = await confirmAction({
+        title: '¿Entrenar los 7 días?',
+        description: 'Sin ningún día de descanso el cuerpo no llega a recuperarse del todo: rindes peor y aumenta el riesgo de sobrecarga o lesión. Te recomiendo descansar al menos un día.',
+        confirmLabel: 'Entiendo el riesgo, los 7',
+        cancelLabel: 'Mejor descanso uno',
+        destructive: true,
+      });
+      if (!ok) return;
+      setAllSeven(true);
+    }
+    onChange(withDays(profile, [...days, d]));
   };
   return (
     <div className="space-y-6">
@@ -100,7 +110,7 @@ export function DaysStep({ profile, onChange }: StepProps) {
               type="button"
               aria-pressed={on}
               aria-label={t.weekdays[d]}
-              onClick={() => toggle(d)}
+              onClick={() => void toggle(d)}
               className={cn(
                 'flex h-[5.5rem] flex-col items-center justify-between rounded-[18px] border py-3 transition-[background-color,border-color,transform] active:scale-95',
                 on ? 'border-accent bg-accent text-accent-text' : 'border-border bg-surface/70 text-text-2',
@@ -136,7 +146,7 @@ export function DaysStep({ profile, onChange }: StepProps) {
 
 // 3 · Tiempo ----------------------------------------------------------------------------
 
-const MINUTES = [30, 45, 60, 75, 90] as const;
+const MINUTES = [30, 45, 60, 75, 90, 120] as const;
 
 export function TimeStep({ profile, onChange }: StepProps) {
   const values = profile.availableDays.map((d) => profile.minutesPerDay[d] ?? 60);
@@ -150,7 +160,7 @@ export function TimeStep({ profile, onChange }: StepProps) {
             <span className="text-[4rem] leading-none font-bold tracking-[-0.05em] text-text tabular">{common}</span>
             <span className="ml-1 text-title font-semibold text-text-3">min</span>
           </p>
-          <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Minutos por sesión">
+          <div className="grid grid-cols-6 gap-1.5" role="radiogroup" aria-label="Minutos por sesión">
             {MINUTES.map((m) => (
               <button
                 key={m}
@@ -171,9 +181,9 @@ export function TimeStep({ profile, onChange }: StepProps) {
       ) : (
         <ul className="divide-y divide-border/70 overflow-hidden rounded-[22px] border border-border bg-surface/70">
           {profile.availableDays.map((d) => (
-            <li key={d} className="flex items-center gap-3 px-4 py-2.5">
-              <span className="w-10 font-semibold text-text">{t.weekdaysShort[d]}</span>
-              <div className="flex flex-1 justify-end gap-1">
+            <li key={d} className="flex items-center gap-2 px-3 py-2.5">
+              <span className="w-9 shrink-0 font-semibold text-text">{t.weekdaysShort[d]}</span>
+              <div className="flex min-w-0 flex-1 gap-1">
                 {MINUTES.map((m) => (
                   <button
                     key={m}
@@ -181,7 +191,7 @@ export function TimeStep({ profile, onChange }: StepProps) {
                     aria-pressed={profile.minutesPerDay[d] === m}
                     aria-label={`${m} minutos el ${t.weekdays[d]}`}
                     onClick={() => onChange(withMinutes(profile, m, d))}
-                    className={cn('h-9 w-11 rounded-[11px] text-caption font-semibold tabular', profile.minutesPerDay[d] === m ? 'bg-accent text-accent-text' : 'bg-surface-2 text-text-2')}
+                    className={cn('h-10 min-w-0 flex-1 rounded-[11px] text-caption font-semibold tabular', profile.minutesPerDay[d] === m ? 'bg-accent text-accent-text' : 'bg-surface-2 text-text-2')}
                   >
                     {m}
                   </button>
@@ -214,9 +224,18 @@ const PLACES: { value: TrainingPlace; icon: LucideIcon; title: string; descripti
   { value: 'bodyweight', icon: PersonStanding, title: 'Sin material', description: 'Solo con mi peso' },
 ];
 
+/**
+ * Tres sitios cubren casi a todo el mundo; «Elijo mi material» es la cuarta opción, para quien
+ * tiene algo concreto (p. ej. solo una barra y una polea). Al elegirla se parte del material
+ * que ya estaba marcado y se ajusta tocando.
+ */
 export function PlaceStep({ profile, onChange }: StepProps) {
   const place = placeOf(profile.equipment);
   const [custom, setCustom] = useState(place === null);
+  const toggle = (e: Equipment) => {
+    tap();
+    onChange({ ...profile, equipment: profile.equipment.includes(e) ? profile.equipment.filter((x) => x !== e) : [...profile.equipment, e] });
+  };
   return (
     <div className="space-y-6">
       <div className="space-y-2.5" role="radiogroup" aria-label="Dónde entrenas">
@@ -234,27 +253,39 @@ export function PlaceStep({ profile, onChange }: StepProps) {
             description={p.description}
           />
         ))}
-      </div>
-      {custom ? (
-        <section>
-          <Label>Tu material</Label>
-          <div className="flex flex-wrap gap-2">
-            {EQUIPMENT.map((e) => (
-              <Chip key={e} showCheck selected={profile.equipment.includes(e)} onClick={() => onChange({ ...profile, equipment: profile.equipment.includes(e) ? profile.equipment.filter((x) => x !== e) : [...profile.equipment, e] })}>
-                {t.equipment[e]}
-              </Chip>
-            ))}
+        <ChoiceCard
+          selected={custom}
+          onClick={() => {
+            tap();
+            setCustom(true);
+          }}
+          icon={<SlidersHorizontal className="size-5" />}
+          title="Elijo mi material"
+          description="Marca exactamente lo que tienes"
+        />
+        {custom ? (
+          <div className="grid grid-cols-3 gap-1.5 pt-1" role="group" aria-label="Tu material">
+            {EQUIPMENT.map((e) => {
+              const on = profile.equipment.includes(e);
+              return (
+                <button
+                  key={e}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(e)}
+                  className={cn(
+                    'flex min-h-14 items-center justify-center rounded-[16px] border px-2 text-center text-caption leading-tight font-semibold transition-[background-color,border-color,transform] active:scale-95',
+                    on ? 'border-accent bg-accent text-accent-text' : 'border-border bg-surface/70 text-text-2',
+                  )}
+                >
+                  {t.equipment[e]}
+                </button>
+              );
+            })}
           </div>
-        </section>
-      ) : (
-        <button type="button" onClick={() => setCustom(true)} className="flex min-h-10 items-center gap-1.5 text-caption font-semibold text-text-2">
-          <Plus className="size-4" aria-hidden /> Elegir mi material uno a uno
-        </button>
-      )}
-      <AtlasReacts
-        text={custom || !place ? (profile.equipment.length ? `Usaré solo: ${profile.equipment.map((e) => t.equipment[e].toLowerCase()).join(', ')}.` : 'Marca al menos un material.') : PLACE_REACTION[place]}
-        tone={custom && !profile.equipment.length ? 'warning' : 'default'}
-      />
+        ) : null}
+      </div>
+      <AtlasReacts text={custom || !place ? equipmentReaction(profile.equipment) : PLACE_REACTION[place]} tone={custom && !profile.equipment.length ? 'warning' : 'default'} />
     </div>
   );
 }
@@ -304,7 +335,7 @@ export function FocusStep({ profile, onChange }: StepProps) {
           </Chip>
         ))}
       </div>
-      <AtlasReacts text={full ? `Hasta ${MAX_PRIORITIES} prioridades: si todo es prioridad, nada lo es. Quita una para cambiarla.` : focusReaction(priorities)} tone={full ? 'warning' : 'default'} />
+      <AtlasReacts text={full ? `Máximo ${MAX_PRIORITIES}: si todo es prioridad, nada lo es. Quita una para cambiarla.` : focusReaction(priorities)} tone={full ? 'warning' : 'default'} />
     </div>
   );
 }

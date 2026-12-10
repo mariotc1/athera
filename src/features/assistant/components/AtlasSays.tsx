@@ -45,26 +45,30 @@ export function AtlasAsks({ children, mood = 'happy' }: { children: string; mood
 }
 
 /**
- * Reacción de Atlas a la respuesta actual: explica qué hará con ella. Cambia con un fundido
- * suave cada vez que el texto cambia y se anuncia a los lectores de pantalla.
+ * Reacción de Atlas a la respuesta actual: explica qué hará con ella. Va debajo de las
+ * opciones como un globo pequeño con su avatar, para leerse de un vistazo sin competir con la
+ * pregunta. Cambia con un fundido cada vez que el texto cambia y se anuncia a los lectores de
+ * pantalla.
  */
-export function AtlasReacts({ text, tone = 'default', className }: { text: string; tone?: 'default' | 'warning'; className?: string }) {
+export function AtlasReacts({ text, tone = 'default' }: { text: string; tone?: 'default' | 'warning' }) {
+  const warning = tone === 'warning';
   return (
-    <div className={cn('min-h-[3.5rem]', className)} aria-live="polite">
+    <div className="flex min-h-[3.25rem] items-start gap-2.5" aria-live="polite">
+      <Mascot mood={warning ? 'thinking' : 'happy'} className="mt-0.5 size-8 shrink-0" float={false} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.p
           key={text}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.2 }}
-          className={cn('flex gap-2.5 rounded-[18px] px-4 py-3 text-caption', tone === 'warning' ? 'bg-warning/10 text-text' : 'bg-accent/[0.07] text-text')}
+          initial={{ opacity: 0, x: -6 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, transition: { duration: 0.1 } }}
+          transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+          className={cn(
+            'min-w-0 rounded-[18px] rounded-tl-[6px] border px-3.5 py-2.5 text-[0.9375rem] leading-snug',
+            warning ? 'border-warning/35 bg-warning/10 text-text' : 'border-border bg-surface/70 text-text-2',
+          )}
         >
-          <span className={cn('mt-[3px] size-2 shrink-0 rounded-full', tone === 'warning' ? 'bg-warning' : 'bg-accent')} aria-hidden />
-          <span>
-            <span className="font-semibold">{MASCOT_NAME}: </span>
-            {text}
-          </span>
+          <span className="sr-only">{MASCOT_NAME}: </span>
+          {text}
         </motion.p>
       </AnimatePresence>
     </div>
