@@ -57,18 +57,18 @@ export function withGoal(profile: PlanningProfile, goal: TrainingObjective): Pla
   return { ...profile, objectives: [goal], includeCardio: cardio > 0, cardioSessions: Math.max(1, cardio) };
 }
 
-/** Máximo de días de entreno: al menos uno de descanso a la semana. */
+/**
+ * Días de entreno recomendados como máximo: al menos uno de descanso a la semana. La interfaz
+ * pide aceptar el riesgo explícitamente para marcar el séptimo.
+ */
 export const MAX_TRAINING_DAYS = 6;
 
-/**
- * Los días marcados son los días que entrenará. Si marca los siete, el motor elige seis y
- * deja uno de descanso. Los días nuevos heredan el tiempo habitual.
- */
+/** Los días marcados son los días que entrenará. Los días nuevos heredan el tiempo habitual. */
 export function withDays(profile: PlanningProfile, days: readonly Weekday[]): PlanningProfile {
   const sorted = [...new Set(days)].sort((a, b) => a - b) as Weekday[];
   const usual = Object.values(profile.minutesPerDay)[0] ?? 60;
   const minutesPerDay = Object.fromEntries(sorted.map((d) => [d, profile.minutesPerDay[d] ?? usual]));
-  return { ...profile, availableDays: sorted, daysPerWeek: Math.min(sorted.length, MAX_TRAINING_DAYS), minutesPerDay };
+  return { ...profile, availableDays: sorted, daysPerWeek: sorted.length, minutesPerDay };
 }
 
 export function withMinutes(profile: PlanningProfile, minutes: number, day?: Weekday): PlanningProfile {

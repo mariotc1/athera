@@ -10,11 +10,11 @@ describe('respuestas del asistente', () => {
     expect(withGoal(base, 'strength')).toMatchObject({ objectives: ['strength'], includeCardio: false });
   });
 
-  it('los días marcados son los de entreno; con siete se deja uno de descanso', () => {
+  it('los días marcados son los de entreno, también los siete si se aceptan', () => {
     const p = withDays(base, [4, 0, 2]);
     expect(p).toMatchObject({ availableDays: [0, 2, 4], daysPerWeek: 3 });
     expect(p.minutesPerDay).toEqual({ 0: 45, 2: 45, 4: 45 });
-    expect(withDays(base, [0, 1, 2, 3, 4, 5, 6]).daysPerWeek).toBe(6);
+    expect(withDays(base, [0, 1, 2, 3, 4, 5, 6]).daysPerWeek).toBe(7);
   });
 
   it('el tiempo se aplica a todos los días o a uno', () => {
