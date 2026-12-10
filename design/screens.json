@@ -885,7 +885,7 @@
     "id": "assistant-goal",
     "title": "Atlas · Objetivo",
     "flow": "Asistente",
-    "description": "Atlas pregunta en un globo; la respuesta del onboarding llega marcada y Atlas explica qué hará con ella.",
+    "description": "Atlas pregunta arriba; abajo, un globo con su avatar explica qué hará con lo que eliges. Solo el objetivo: la experiencia ya llega del onboarding.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -913,7 +913,7 @@
     "id": "assistant-days-seven",
     "title": "Atlas · Siete días",
     "flow": "Asistente",
-    "description": "Estado límite: si marcas los siete, Atlas avisa de que dejará uno de descanso.",
+    "description": "Estado límite: el séptimo día pide aceptar el riesgo de no descansar ninguno.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -927,7 +927,7 @@
     "id": "assistant-time",
     "title": "Atlas · Tiempo",
     "flow": "Asistente",
-    "description": "Una cifra grande y cinco opciones; Atlas traduce el tiempo a ejercicios por sesión.",
+    "description": "Una cifra grande y seis opciones (hasta 120 min); Atlas traduce el tiempo a ejercicios por sesión.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -941,7 +941,21 @@
     "id": "assistant-place",
     "title": "Atlas · Dónde",
     "flow": "Asistente",
-    "description": "Gimnasio, casa o sin material, en lugar de una lista de equipamiento.",
+    "description": "Gimnasio, casa o sin material; «Elijo mi material» para quien tiene algo concreto.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "assistant-place-custom",
+    "title": "Atlas · Mi material",
+    "flow": "Asistente",
+    "description": "El material a medida en una cuadrícula de casillas; Atlas confirma lo que usará.",
     "viewport": {
       "width": 786,
       "height": 1704

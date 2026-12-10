@@ -11,11 +11,12 @@ import path from 'node:path';
 import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
-  'assistant-goal': ['Atlas · Objetivo', 'Atlas pregunta en un globo; la respuesta del onboarding llega marcada y Atlas explica qué hará con ella.'],
+  'assistant-goal': ['Atlas · Objetivo', 'Atlas pregunta arriba; abajo, un globo con su avatar explica qué hará con lo que eliges. Solo el objetivo: la experiencia ya llega del onboarding.'],
   'assistant-days': ['Atlas · Días', 'Una sola pregunta: los días que vas a entrenar. Atajos para que Atlas los reparta.'],
-  'assistant-days-seven': ['Atlas · Siete días', 'Estado límite: si marcas los siete, Atlas avisa de que dejará uno de descanso.'],
-  'assistant-time': ['Atlas · Tiempo', 'Una cifra grande y cinco opciones; Atlas traduce el tiempo a ejercicios por sesión.'],
-  'assistant-place': ['Atlas · Dónde', 'Gimnasio, casa o sin material, en lugar de una lista de equipamiento.'],
+  'assistant-days-seven': ['Atlas · Siete días', 'Estado límite: el séptimo día pide aceptar el riesgo de no descansar ninguno.'],
+  'assistant-time': ['Atlas · Tiempo', 'Una cifra grande y seis opciones (hasta 120 min); Atlas traduce el tiempo a ejercicios por sesión.'],
+  'assistant-place': ['Atlas · Dónde', 'Gimnasio, casa o sin material; «Elijo mi material» para quien tiene algo concreto.'],
+  'assistant-place-custom': ['Atlas · Mi material', 'El material a medida en una cuadrícula de casillas; Atlas confirma lo que usará.'],
   'assistant-focus': ['Atlas · Prioridades', 'Tocas los músculos en la figura; se encienden y Atlas confirma.'],
   'assistant-focus-full': ['Atlas · Máximo de prioridades', 'Estado límite: con tres prioridades Atlas explica por qué no admite más.'],
   'assistant-cardio': ['Atlas · Cardio', 'Días de cardio con el recomendado para tu objetivo marcado como «Ideal».'],
@@ -43,7 +44,9 @@ for (const d of ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
   const b = page.getByRole('button', { name: d, exact: true });
   if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
 }
+await page.waitForTimeout(400);
 await shot('assistant-days-seven');
+await btn('Mejor descanso uno').click();
 await btn('4 días').click();
 await next();
 await settle();
@@ -52,6 +55,10 @@ await next();
 await settle();
 await btn('En el gimnasio', false).click();
 await shot('assistant-place');
+await btn('Elijo mi material', false).click();
+for (const e of ['Máquina', 'Polea', 'Kettlebell', 'Máquina de cardio', 'Otro']) await page.getByRole('group', { name: 'Tu material' }).getByRole('button', { name: e, exact: true }).click();
+await settle();
+await shot('assistant-place-custom');
 await next();
 await settle();
 for (const g of ['Glúteos', 'Pecho']) await page.getByRole('button', { name: g, exact: true }).last().click();
