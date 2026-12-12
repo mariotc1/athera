@@ -182,6 +182,188 @@
     }
   },
   {
+    "id": "plan-start",
+    "title": "Plan · Sin semana",
+    "flow": "Día a día",
+    "description": "Dos caminos inequívocos: con Atlas o a mi manera. Debajo, Atlas ofrece un ejemplo para aprender.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-empty",
+    "title": "Crear mi plan · Semana vacía",
+    "flow": "Día a día",
+    "description": "Siete días en columna; Atlas explica en una línea cómo se empieza.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-new-session",
+    "title": "Crear mi plan · ¿Qué entrenas?",
+    "flow": "Día a día",
+    "description": "Al tocar un día libre: puntos de partida en lugar de un formulario en blanco.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-new",
+    "title": "Sesión nueva",
+    "flow": "Día a día",
+    "description": "El nombre hace de título; si no hay ejercicios, Atlas propone unos para esos grupos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor",
+    "title": "Sesión con ejercicios",
+    "flow": "Día a día",
+    "description": "Lo importante primero: ejercicios y duración. Tipo, grupos y notas, en «Más detalles».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-exercise",
+    "title": "Ajustar un ejercicio",
+    "flow": "Día a día",
+    "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-demo",
+    "title": "Plan · Ejemplo",
+    "flow": "Día a día",
+    "description": "El plan de ejemplo como aprendizaje: Atlas explica qué se ve y ofrece quedárselo o quitarlo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan",
+    "title": "Plan · Hoy",
+    "flow": "Día a día",
+    "description": "La semana y el día elegido primero; la biblioteca, con nombre, arriba.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-free",
+    "title": "Plan · Entreno fuera del plan",
+    "flow": "Día a día",
+    "description": "Un entreno libre o registrado a posteriori también cuenta y aparece en su día.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-rest",
+    "title": "Plan · Descanso",
+    "flow": "Día a día",
+    "description": "Un día libre se presenta como descanso, con opción discreta de añadir una sesión.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-week-card",
+    "title": "Plan · Tu semana tipo",
+    "flow": "Día a día",
+    "description": "La semana que se repite, de un vistazo, y el análisis plegado debajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly",
+    "title": "Tu semana tipo",
+    "flow": "Día a día",
+    "description": "Editar la semana: cada día con su sesión o su descanso; la gestión de planes, abajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-session",
+    "title": "Sesión",
+    "flow": "Día a día",
+    "description": "Qué incluye y la acción que toca; «Editar» con nombre en vez de un lápiz suelto.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
     "flow": "Día a día",
@@ -266,20 +448,6 @@
     }
   },
   {
-    "id": "plan",
-    "title": "Plan · Hoy",
-    "flow": "Día a día",
-    "description": "Tira de días seleccionable y solo el día elegido en grande: ejercicios y una acción principal.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "plan-day",
     "title": "Plan · Otro día",
     "flow": "Día a día",
@@ -291,76 +459,6 @@
     "full": {
       "width": 786,
       "height": 1704
-    }
-  },
-  {
-    "id": "plan-free",
-    "title": "Plan · Entreno fuera del plan",
-    "flow": "Día a día",
-    "description": "Un entreno libre o registrado a posteriori también cuenta y aparece en su día.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-rest",
-    "title": "Plan · Descanso",
-    "flow": "Día a día",
-    "description": "Un día libre se presenta como descanso, con opción discreta de añadir una sesión.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-analysis",
-    "title": "Plan · Análisis",
-    "flow": "Día a día",
-    "description": "Cifras clave y avisos siempre visibles; el desglose por grupo muscular, plegado.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-weekly",
-    "title": "Plan semanal",
-    "flow": "Día a día",
-    "description": "Plantilla semanal reutilizable y planes guardados.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 3198
-    }
-  },
-  {
-    "id": "plan-session",
-    "title": "Detalle de sesión",
-    "flow": "Día a día",
-    "description": "Ejercicios, series objetivo y acciones para mover o duplicar.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2140
     }
   },
   {
@@ -389,20 +487,6 @@
     "full": {
       "width": 786,
       "height": 2140
-    }
-  },
-  {
-    "id": "plan-editor",
-    "title": "Editar sesión",
-    "flow": "Día a día",
-    "description": "Edición de nombre, tipo, grupos, ejercicios y duración.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2848
     }
   },
   {
