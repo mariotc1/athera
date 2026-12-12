@@ -17,7 +17,7 @@ export function WeekTemplateCard({ plan, templates }: { plan: TrainingPlan; temp
     <Link to="/plan/semanal" className="block rounded-[24px] border border-border bg-surface/70 p-4 active:bg-surface-2" aria-label={`Editar mi semana tipo: ${plan.name}`}>
       <div className="flex items-center gap-3">
         <span className="min-w-0 flex-1">
-          <span className="block text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu semana tipo</span>
+          <span className="block text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu semana</span>
           <span className="mt-0.5 block truncate font-semibold text-text">{plan.name}</span>
         </span>
         <span className="flex items-center gap-0.5 text-caption font-semibold text-accent">

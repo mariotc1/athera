@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSessionName, presetLine, SESSION_PRESETS, sessionPreset } from '@/domain/sessionPresets';
+import { defaultSessionName, presetLine, presetMuscles, SESSION_PRESETS, sessionPreset } from '@/domain/sessionPresets';
 import { suggestSessionExercises } from '@/domain/planner/engine';
 import { defaultPlanningProfile } from '@/domain/onboarding';
 import { estimateSessionMinutes } from '@/domain/planning';
@@ -15,7 +15,9 @@ describe('puntos de partida de una sesión', () => {
     expect(new Set(SESSION_PRESETS.map((p) => p.id)).size).toBe(SESSION_PRESETS.length);
     expect(sessionPreset('legs')?.name).toBe('Pierna');
     expect(sessionPreset('nada')).toBeUndefined();
-    expect(presetLine(sessionPreset('pull')!)).toBe('Espalda · Bíceps');
+    expect(presetLine(sessionPreset('pull')!)).toBe('Espalda y bíceps');
+    expect(presetMuscles(sessionPreset('pull')!)).toEqual(expect.arrayContaining(['lats', 'biceps']));
+    expect(presetMuscles(sessionPreset('pull')!)).not.toContain('chest');
   });
 
   it('el nombre por defecto sale de los grupos o del tipo', () => {

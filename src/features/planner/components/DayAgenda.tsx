@@ -110,7 +110,18 @@ function FreeWorkoutRow({ workout }: { workout: Workout }) {
   );
 }
 
-/** Agenda del día seleccionado. Un día sin sesiones es descanso, con opción de añadir. */
+/** «Sábado 12 de Diciembre»: día y mes con mayúscula inicial, como en un calendario. */
+function dayTitle(date: DateKey): string {
+  const [weekday, ...rest] = formatDateKey(date, "EEEE d 'de' MMMM").split(' ');
+  const month = rest.pop() ?? '';
+  return [capitalize(weekday ?? ''), ...rest, capitalize(month)].join(' ');
+}
+
+/**
+ * Agenda del día seleccionado. Un día con sesión la muestra con su acción; un día libre es
+ * descanso y, si aún no ha pasado, ofrece planificar una sesión ese día (solo ahí: en un día que
+ * ya tiene sesión, añadir otra sería ruido).
+ */
 export function DayAgenda({
   date,
   sessions,
@@ -130,8 +141,8 @@ export function DayAgenda({
     <section aria-label={`Agenda del ${formatDateKey(date)}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
         <h2 className="text-headline font-bold text-text">
-          {capitalize(formatDateKey(date, "EEEE d 'de' MMMM"))}
-          {date === today ? <span className="ml-2 text-caption font-semibold text-accent">Hoy</span> : null}
+          {date === today ? <span className="mr-2 text-accent">Hoy</span> : null}
+          {dayTitle(date)}
         </h2>
       </div>
       {sessions.length || freeWorkouts.length ? (
@@ -144,27 +155,29 @@ export function DayAgenda({
           ))}
         </div>
       ) : (
-        <div className="flex items-center gap-4 rounded-[28px] border border-dashed border-border px-5 py-6">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-text-2">
-            <Moon className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-text">Descanso</p>
-            <p className="text-caption text-text-2">{isPast ? 'No hubo sesión este día.' : 'Recuperar también es entrenar.'}</p>
+        <div className="rounded-[28px] border border-dashed border-border">
+          <div className="flex items-center gap-4 px-5 py-6">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-text-2">
+              <Moon className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-text">Descanso</p>
+              <p className="text-caption text-text-2">{isPast ? 'No hubo sesión este día.' : 'Recuperar también es entrenar.'}</p>
+            </div>
           </div>
+          {!isPast ? (
+            <button
+              type="button"
+              onClick={() => onAdd(date)}
+              aria-label={`Añadir sesión el ${formatDateKey(date)}`}
+              className="flex min-h-12 w-full items-center justify-center gap-1.5 border-t border-dashed border-border text-caption font-semibold text-text-2 active:bg-surface-2"
+            >
+              <Plus className="size-4" aria-hidden />
+              ¿Te apetece entrenar? Añade una sesión
+            </button>
+          ) : null}
         </div>
       )}
-      {!isPast ? (
-        <button
-          type="button"
-          onClick={() => onAdd(date)}
-          aria-label={`Añadir sesión el ${formatDateKey(date)}`}
-          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl py-3 text-caption font-semibold text-text-2 active:bg-surface-2"
-        >
-          <Plus className="size-4" aria-hidden />
-          Añadir sesión
-        </button>
-      ) : null}
     </section>
   );
 }

@@ -1,4 +1,5 @@
-import type { SessionKind, TrainingGroup } from './types';
+import { MUSCLE_IDS, type MuscleId, type SessionKind, type TrainingGroup } from './types';
+import { MUSCLE_GROUP } from './muscles';
 import { t } from '@/i18n/es';
 
 /**
@@ -29,12 +30,25 @@ export function sessionPreset(id: string | null | undefined): SessionPreset | un
   return SESSION_PRESETS.find((p) => p.id === id);
 }
 
-/** Qué trabaja un punto de partida, en palabras: «Pecho · Hombros · Tríceps». */
+/** Qué trabaja un punto de partida, en pocas palabras (la miniatura del cuerpo hace el resto). */
+const PRESET_LINE: Record<string, string> = {
+  push: 'Pecho y tríceps',
+  pull: 'Espalda y bíceps',
+  legs: 'Piernas y glúteo',
+  upper: 'Tren superior',
+  full: 'Un poco de todo',
+  arms: 'Hombro y brazos',
+  cardio: 'Correr, bici…',
+  mobility: 'Estirar y soltar',
+};
+
 export function presetLine(p: SessionPreset): string {
-  if (p.kind === 'cardio') return 'Correr, bici, elíptica…';
-  if (p.kind === 'mobility') return 'Estiramientos y movilidad';
-  if (p.id === 'full') return 'Un poco de todo';
-  return p.groups.map((g) => t.groups[g]).join(' · ');
+  return PRESET_LINE[p.id] ?? p.groups.map((g) => t.groups[g]).join(' · ');
+}
+
+/** Músculos de un punto de partida, para dibujarlo sobre la figura. */
+export function presetMuscles(p: SessionPreset): MuscleId[] {
+  return MUSCLE_IDS.filter((m) => p.groups.includes(MUSCLE_GROUP[m]));
 }
 
 /**

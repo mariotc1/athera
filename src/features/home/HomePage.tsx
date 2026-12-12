@@ -13,6 +13,7 @@ import { sessionMeta } from '@/features/planner/planText';
 import { useInProgressWorkout } from '@/features/workout/hooks/useWorkout';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
+import { AddSessionSheet } from '@/features/planner/components/AddSessionSheet';
 import { useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
@@ -40,6 +41,7 @@ export default function HomePage() {
   const streak = useStreak();
   const [startOpen, setStartOpen] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
+  const [planToday, setPlanToday] = useState(false);
 
   const todaySessions = useMemo(() => sessions?.filter((s) => s.date === today), [sessions, today]);
   const upcoming = useMemo(
@@ -78,7 +80,7 @@ export default function HomePage() {
       case 'today':
         return (
           <div data-tour="today">
-            <TodayPanel sessions={todaySessions} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} />
+            <TodayPanel sessions={todaySessions} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} onPlanToday={() => setPlanToday(true)} />
           </div>
         );
       case 'coach':
@@ -147,6 +149,7 @@ export default function HomePage() {
         </div>
       </div>
       <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
+      <AddSessionSheet date={planToday ? todayKey() : null} onClose={() => setPlanToday(false)} />
       <LogPastWorkoutSheet key={String(pastOpen)} open={pastOpen} onClose={() => setPastOpen(false)} />
     </div>
   );

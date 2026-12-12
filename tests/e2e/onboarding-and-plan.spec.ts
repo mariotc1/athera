@@ -82,3 +82,16 @@ test('Plan sin semana: dos caminos, el ejemplo para aprender y Atlas propone eje
   await page.getByRole('button', { name: 'Guardar sesión' }).click();
   await expect(page.getByRole('link', { name: /^Tirón/ })).toBeVisible();
 });
+
+test('en un día de descanso se añade una sesión solo para ese día por defecto', async ({ page }) => {
+  await onboard(page, 'demo');
+  await page.goto('/plan');
+  // El domingo de la semana que viene es descanso en el plan de ejemplo.
+  await page.getByRole('button', { name: 'Semana siguiente' }).click();
+  await page.getByRole('tab', { name: /^Domingo/ }).click();
+  await expect(page.getByText('Recuperar también es entrenar.')).toBeVisible();
+  await page.getByRole('button', { name: /^Añadir sesión el/ }).click();
+  await expect(page.getByRole('radio', { name: /Solo este día/ })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: /^Cardio/ }).click();
+  await expect(page).toHaveURL(/plan\/editor\?date=.*preset=cardio/);
+});
