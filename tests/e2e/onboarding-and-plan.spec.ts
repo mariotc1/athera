@@ -95,3 +95,14 @@ test('en un día de descanso se añade una sesión solo para ese día por defect
   await page.getByRole('button', { name: /^Cardio/ }).click();
   await expect(page).toHaveURL(/plan\/editor\?date=.*preset=cardio/);
 });
+
+test('al eliminar el plan activo se vuelve a Plan semanal con las opciones para crear otro', async ({ page }) => {
+  await onboard(page, 'demo');
+  await page.goto('/plan/semanal');
+  await page.getByRole('button', { name: 'Usarlo como mío' }).click();
+  await page.getByRole('button', { name: 'Eliminar este plan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar plan' }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Plan semanal' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Crear mi plan con Atlas/ })).toBeVisible();
+});

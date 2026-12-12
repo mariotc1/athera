@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRightLeft, ChevronDown, Copy, LayoutGrid, Library, MessageCircleQuestion, MoreHorizontal, Pencil, Plus, Trash2, WandSparkles } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import type { SessionTemplate, SplitType, Weekday } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
@@ -11,7 +11,6 @@ import { AtlasTip, Badge, Button, Chip, IconButton, ListRow, PageHeader, PageSke
 import { MASCOT_NAME } from '@/ui/Mascot';
 import { useActivePlan, usePlans } from './hooks/usePlanner';
 import { sessionMeta } from './planText';
-import { PlanStart } from './components/PlanStart';
 import { DemoPlanBanner } from './components/DemoPlanBanner';
 import { NewSessionSheet } from './components/NewSessionSheet';
 
@@ -40,16 +39,9 @@ export default function WeeklyPlanPage() {
   if (!active || !plans) return <PageSkeleton />;
   const { plan, templates } = active;
 
-  if (!plan) {
-    return (
-      <div>
-        <PageHeader back="/plan" title="Tu semana tipo" />
-        <div className="px-5 lg:px-0">
-          <PlanStart resume={false} />
-        </div>
-      </div>
-    );
-  }
+  // Sin plan activo (p. ej. recién eliminado) no hay semana que editar: vuelve a Plan semanal,
+  // que ya muestra cómo crear uno.
+  if (!plan) return <Navigate to="/plan" replace />;
 
   const otherPlans = plans.filter((p) => p.id !== plan.id);
 
@@ -75,6 +67,7 @@ export default function WeeklyPlanPage() {
     if (!ok) return;
     await planService.deletePlan(id);
     toast.success('Plan eliminado');
+    if (id === plan.id) navigate('/plan', { replace: true });
   };
 
   const newSession = (preset: string | null) => {
