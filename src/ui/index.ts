@@ -12,3 +12,4 @@ export * from './PageHeader';
 export * from './Metric';
 export * from './InfoTip';
 export * from './HeroGlow';
+export * from './AtlasTip';

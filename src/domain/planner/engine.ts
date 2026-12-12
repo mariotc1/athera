@@ -133,6 +133,16 @@ function groupOfMuscle(m: string): TrainingGroup {
   return map[m] ?? 'full_body';
 }
 
+/**
+ * Propuesta de ejercicios para una sesión creada a mano («¿No sabes cuáles? Te propongo unos»):
+ * el mismo relleno que usa el asistente, con las preferencias de planificación del usuario.
+ */
+export function suggestSessionExercises(groups: readonly TrainingGroup[], minutes: number, library: readonly Exercise[], profile: PlanningProfile): PlannedExercise[] {
+  const muscular = groups.filter((g) => MUSCULAR_GROUPS.includes(g) || g === 'core');
+  if (!muscular.length) return [];
+  return fillSession(muscular, minutes, library, new Map(library.map((e) => [e.id, e])), profile, 0, new Map());
+}
+
 /** Rellena una sesión hasta el tiempo disponible, repartiendo entre grupos (prioridades primero). */
 function fillSession(groups: TrainingGroup[], minutes: number, library: readonly Exercise[], libMap: ReadonlyMap<string, Exercise>, profile: PlanningProfile, variant: number, usedInWeek: Map<string, number>): PlannedExercise[] {
   const ordered = [...groups].sort((a, b) => Number(profile.priorityGroups.includes(b)) - Number(profile.priorityGroups.includes(a)));

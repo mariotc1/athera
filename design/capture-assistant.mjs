@@ -89,4 +89,4 @@ const design = path.join(process.cwd(), 'design');
 const manifestPath = path.join(design, 'screens.json');
 fs.writeFileSync(manifestPath, `${JSON.stringify(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).filter((s) => !STALE.includes(s.id)), null, 2)}\n`);
 for (const id of STALE) for (const dir of ['screens', 'screens-full', 'screens-figma']) fs.rmSync(path.join(design, dir, `${id}.jpg`), { force: true });
-updateManifest('Asistente', shots, SCREENS);
+updateManifest('Plan semanal · Con Atlas', shots, SCREENS);

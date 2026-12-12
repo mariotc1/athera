@@ -54,4 +54,4 @@ await page.goto(`${BASE}/`);
 await shot('home-light');
 await browser.close();
 
-updateManifest('Día a día', shots, SCREENS);
+updateManifest('Inicio', shots, SCREENS);

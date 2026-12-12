@@ -184,7 +184,7 @@
   {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
-    "flow": "Día a día",
+    "flow": "Inicio",
     "description": "Primera visita sin plan: una sola acción principal para montar la semana en un minuto.",
     "viewport": {
       "width": 786,
@@ -198,7 +198,7 @@
   {
     "id": "log-past-sheet",
     "title": "Registrar entreno pasado",
-    "flow": "Día a día",
+    "flow": "Inicio",
     "description": "Para quien no usa el móvil al entrenar: día, duración y qué hiciste, en una hoja.",
     "viewport": {
       "width": 786,
@@ -212,7 +212,7 @@
   {
     "id": "log-past-workout",
     "title": "Registro a posteriori",
-    "flow": "Día a día",
+    "flow": "Inicio",
     "description": "La pantalla de entreno en modo registro: sin cronómetro ni descansos, con la fecha del día elegido.",
     "viewport": {
       "width": 786,
@@ -226,7 +226,7 @@
   {
     "id": "home",
     "title": "Inicio",
-    "flow": "Día a día",
+    "flow": "Inicio",
     "description": "Fondo negro con halo volt, anillos de la semana con datos reales, la sesión de hoy y Atlas con tu referencia a superar.",
     "viewport": {
       "width": 786,
@@ -240,7 +240,7 @@
   {
     "id": "home-done",
     "title": "Inicio · Hecho por hoy",
-    "flow": "Día a día",
+    "flow": "Inicio",
     "description": "Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.",
     "viewport": {
       "width": 786,
@@ -254,7 +254,7 @@
   {
     "id": "home-light",
     "title": "Inicio · Tema claro",
-    "flow": "Día a día",
+    "flow": "Inicio",
     "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
     "viewport": {
       "width": 786,
@@ -268,22 +268,8 @@
   {
     "id": "plan",
     "title": "Plan · Hoy",
-    "flow": "Día a día",
-    "description": "Tira de días seleccionable y solo el día elegido en grande: ejercicios y una acción principal.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-day",
-    "title": "Plan · Otro día",
-    "flow": "Día a día",
-    "description": "Cualquier día de la semana en un toque, sin scroll; el análisis queda compacto debajo.",
+    "flow": "Plan semanal · Tu semana",
+    "description": "La semana y el día elegido primero; la biblioteca, con nombre, arriba.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -296,7 +282,7 @@
   {
     "id": "plan-free",
     "title": "Plan · Entreno fuera del plan",
-    "flow": "Día a día",
+    "flow": "Plan semanal · Tu semana",
     "description": "Un entreno libre o registrado a posteriori también cuenta y aparece en su día.",
     "viewport": {
       "width": 786,
@@ -310,8 +296,8 @@
   {
     "id": "plan-rest",
     "title": "Plan · Descanso",
-    "flow": "Día a día",
-    "description": "Un día libre se presenta como descanso, con opción discreta de añadir una sesión.",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Solo un día de descanso ofrece añadir una sesión: en un día con sesión sería ruido.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -322,10 +308,24 @@
     }
   },
   {
-    "id": "plan-analysis",
-    "title": "Plan · Análisis",
-    "flow": "Día a día",
-    "description": "Cifras clave y avisos siempre visibles; el desglose por grupo muscular, plegado.",
+    "id": "plan-add-sheet",
+    "title": "Plan · ¿Qué entrenas?",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Desde un descanso: por defecto solo ese día; repetirla cada semana hay que elegirlo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-week-card",
+    "title": "Plan · Tu semana y Atlas",
+    "flow": "Plan semanal · Tu semana",
+    "description": "La semana que se repite, de un vistazo, y el análisis contado por Atlas.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -337,36 +337,50 @@
   },
   {
     "id": "plan-weekly",
-    "title": "Plan semanal",
-    "flow": "Día a día",
-    "description": "Plantilla semanal reutilizable y planes guardados.",
+    "title": "Tu semana tipo",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Editar la semana: cada día con su sesión o su descanso; la gestión de planes, abajo.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 3198
+      "height": 1704
     }
   },
   {
     "id": "plan-session",
-    "title": "Detalle de sesión",
-    "flow": "Día a día",
-    "description": "Ejercicios, series objetivo y acciones para mover o duplicar.",
+    "title": "Sesión",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Qué incluye y la acción que toca; «Editar» con nombre en vez de un lápiz suelto.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 2140
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-day",
+    "title": "Plan · Otro día",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Cualquier día de la semana en un toque, sin scroll; el análisis queda compacto debajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
     }
   },
   {
     "id": "plan-move-sheet",
     "title": "Mover sesión",
-    "flow": "Día a día",
+    "flow": "Plan semanal · Tu semana",
     "description": "Fechas alternativas con conflictos y avisos de recuperación.",
     "viewport": {
       "width": 786,
@@ -380,7 +394,7 @@
   {
     "id": "plan-duplicate-sheet",
     "title": "Duplicar sesión",
-    "flow": "Día a día",
+    "flow": "Plan semanal · Tu semana",
     "description": "Elegir otro día para una copia de la sesión.",
     "viewport": {
       "width": 786,
@@ -389,20 +403,6 @@
     "full": {
       "width": 786,
       "height": 2140
-    }
-  },
-  {
-    "id": "plan-editor",
-    "title": "Editar sesión",
-    "flow": "Día a día",
-    "description": "Edición de nombre, tipo, grupos, ejercicios y duración.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2848
     }
   },
   {
@@ -884,7 +884,7 @@
   {
     "id": "assistant-goal",
     "title": "Atlas · Objetivo",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Atlas pregunta arriba; abajo, un globo con su avatar explica qué hará con lo que eliges. Solo el objetivo: la experiencia ya llega del onboarding.",
     "viewport": {
       "width": 786,
@@ -898,7 +898,7 @@
   {
     "id": "assistant-days",
     "title": "Atlas · Días",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Una sola pregunta: los días que vas a entrenar. Atajos para que Atlas los reparta.",
     "viewport": {
       "width": 786,
@@ -912,7 +912,7 @@
   {
     "id": "assistant-days-seven",
     "title": "Atlas · Siete días",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Estado límite: el séptimo día pide aceptar el riesgo de no descansar ninguno.",
     "viewport": {
       "width": 786,
@@ -926,7 +926,7 @@
   {
     "id": "assistant-time",
     "title": "Atlas · Tiempo",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Una cifra grande y seis opciones (hasta 120 min); Atlas traduce el tiempo a ejercicios por sesión.",
     "viewport": {
       "width": 786,
@@ -940,7 +940,7 @@
   {
     "id": "assistant-place",
     "title": "Atlas · Dónde",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Gimnasio, casa o sin material; «Elijo mi material» para quien tiene algo concreto.",
     "viewport": {
       "width": 786,
@@ -954,7 +954,7 @@
   {
     "id": "assistant-place-custom",
     "title": "Atlas · Mi material",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "El material a medida en una cuadrícula de casillas; Atlas confirma lo que usará.",
     "viewport": {
       "width": 786,
@@ -968,7 +968,7 @@
   {
     "id": "assistant-focus",
     "title": "Atlas · Prioridades",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Tocas los músculos en la figura; se encienden y Atlas confirma.",
     "viewport": {
       "width": 786,
@@ -982,7 +982,7 @@
   {
     "id": "assistant-focus-full",
     "title": "Atlas · Máximo de prioridades",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Estado límite: con tres prioridades Atlas explica por qué no admite más.",
     "viewport": {
       "width": 786,
@@ -996,7 +996,7 @@
   {
     "id": "assistant-cardio",
     "title": "Atlas · Cardio",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Días de cardio con el recomendado para tu objetivo marcado como «Ideal».",
     "viewport": {
       "width": 786,
@@ -1010,7 +1010,7 @@
   {
     "id": "assistant-limits",
     "title": "Atlas · Molestias",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Rodillas, zona lumbar u hombros en lugar de patrones de movimiento.",
     "viewport": {
       "width": 786,
@@ -1024,7 +1024,7 @@
   {
     "id": "assistant-building",
     "title": "Atlas · Creando",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Atlas monta la semana: los días se rellenan con el plan real y los pasos llevan sus cifras.",
     "viewport": {
       "width": 786,
@@ -1038,7 +1038,7 @@
   {
     "id": "assistant-result",
     "title": "Atlas · Tu semana",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "La semana de un vistazo, el resumen y cada sesión editable en el sitio.",
     "viewport": {
       "width": 786,
@@ -1052,8 +1052,134 @@
   {
     "id": "assistant-why",
     "title": "Atlas · Por qué así",
-    "flow": "Asistente",
+    "flow": "Plan semanal · Con Atlas",
     "description": "Atlas explica la distribución en mensajes, a demanda.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-start",
+    "title": "Plan · Sin semana",
+    "flow": "Plan semanal · Empezar",
+    "description": "Dos caminos inequívocos: con Atlas o a mi manera. Debajo, Atlas ofrece un ejemplo para aprender.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-demo",
+    "title": "Plan · Ejemplo",
+    "flow": "Plan semanal · Empezar",
+    "description": "El plan de ejemplo como aprendizaje: Atlas explica qué se ve y ofrece quedárselo o quitarlo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-empty",
+    "title": "Crear mi plan · Semana vacía",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Siete días en columna; Atlas explica en una línea cómo se empieza.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-new-session",
+    "title": "Crear mi plan · ¿Qué entrenas?",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Al tocar un día libre: puntos de partida en lugar de un formulario en blanco.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-blank",
+    "title": "Sesión en blanco",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Todo a la vista: tipo, grupos, ejercicios, duración en una línea y nota.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-new",
+    "title": "Sesión nueva",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre hace de título; si no hay ejercicios, Atlas propone unos para esos grupos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor",
+    "title": "Sesión con ejercicios",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Lo importante primero: ejercicios y duración. Tipo, grupos y notas, en «Más detalles».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-exercise",
+    "title": "Ajustar un ejercicio",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-filled",
+    "title": "Crear mi plan · Con sesiones",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre se cambia tocándolo; abajo, siempre a la vista, guardar y lo justo.",
     "viewport": {
       "width": 786,
       "height": 1704

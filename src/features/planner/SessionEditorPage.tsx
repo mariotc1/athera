@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { estimateSessionMinutes } from '@/domain/planning';
 import { weekdayOf } from '@/domain/dates';
+import { sessionPreset } from '@/domain/sessionPresets';
 import type { DateKey, Weekday } from '@/domain/types';
 import { t } from '@/i18n/es';
-import { capitalize, formatDateKey } from '@/lib/format';
+import { formatDateKey } from '@/lib/format';
 import { planService } from '@/services/planService';
 import { scheduleService, type SessionDraft } from '@/services/scheduleService';
 import { toast } from '@/stores/uiStore';
@@ -58,7 +59,9 @@ export default function SessionEditorPage() {
       const { name, kind, groups, customActivity, exercises, estimatedMin, notes } = template;
       return { name, kind, groups, customActivity, exercises, estimatedMin, notes };
     }
-    return EMPTY;
+    // Sesión nueva: si viene de «¿Qué entrenas este día?», parte de ese punto de partida.
+    const preset = sessionPreset(params.get('preset'));
+    return preset ? { ...EMPTY, name: preset.name, kind: preset.kind, groups: [...preset.groups], estimatedMin: preset.minutes ?? EMPTY.estimatedMin } : EMPTY;
   }, [mode?.kind, session, template]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (initial === undefined || !exerciseMap) return <PageSkeleton />;
@@ -81,17 +84,18 @@ export default function SessionEditorPage() {
       : mode.kind === 'template'
         ? 'Editar sesión del plan'
         : mode.kind === 'new-template'
-          ? `Nueva sesión · cada ${t.weekdays[mode.weekday]?.toLowerCase()}`
+          ? 'Nueva sesión'
           : 'Nueva sesión puntual';
 
-  const subtitle =
+  // Cuándo: en la misma línea que el título, para que el nombre de la sesión quede arriba.
+  const when =
     mode.kind === 'session' && session
-      ? capitalize(formatDateKey(session.date))
+      ? formatDateKey(session.date, "EEEE d 'de' MMMM")
       : mode.kind === 'new-oneoff'
-        ? capitalize(formatDateKey(mode.date))
+        ? formatDateKey(mode.date, "EEEE d 'de' MMMM")
         : mode.kind === 'new-template'
-          ? 'Se repetirá todas las semanas.'
-          : 'Los cambios se aplican desde hoy a las sesiones aún no iniciadas.';
+          ? `cada ${t.weekdays[mode.weekday]?.toLowerCase()}`
+          : `cada ${t.weekdays[templateWeekday ?? 0]?.toLowerCase()}`;
 
   const save = async (draft: SessionDraft) => {
     setSaving(true);
@@ -135,7 +139,8 @@ export default function SessionEditorPage() {
 
   return (
     <div>
-      <PageHeader back title={title} subtitle={subtitle} />
+      {/* El nombre de la sesión, editable, hace de título: la cabecera solo dice qué se está editando. */}
+      <PageHeader back eyebrow={`${title} · ${when}`} title={<span className="sr-only">{title}</span>} className="pb-2" />
       <div className="px-4 lg:px-0">
         <SessionEditor
           key={`${mode.kind}-${'id' in mode ? mode.id : ''}`}

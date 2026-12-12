@@ -36,8 +36,9 @@ test('10. exportar y restaurar datos', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Sustituir mis datos' }).click();
   await page.getByRole('button', { name: 'Sustituir', exact: true }).click();
   await expect(page.getByText(/Datos restaurados/)).toBeVisible();
-  await page.goto('/plan');
-  await expect(page.getByText('Sesión a respaldar')).toBeVisible();
+  // Sin plan semanal, la sesión puntual de hoy se ve en Inicio.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Sesión a respaldar' })).toBeVisible();
   await page.goto('/perfil');
   await expect(page.getByText('Copia', { exact: true })).toBeVisible();
 });

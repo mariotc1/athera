@@ -43,7 +43,7 @@ function ScrollToTop() {
 }
 
 /** Rutas de formulario a pantalla completa: sin navegación inferior para dejar sitio a la acción principal. */
-const FOCUSED_ROUTES = ['/plan/editor', '/plan/asistente'];
+const FOCUSED_ROUTES = ['/plan/editor', '/plan/asistente', '/plan/semanal'];
 
 export function AppShell() {
   const { pathname } = useLocation();

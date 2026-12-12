@@ -9,7 +9,7 @@ Todos los datos se guardan en el dispositivo (IndexedDB).
 | Módulo | Qué incluye |
 | --- | --- |
 | Inicio | Entreno de hoy, reanudar entreno en curso, semana, racha y objetivos, próximas sesiones, resumen de 7 días y observaciones del coach. Widgets configurables. |
-| Plan | Plan semanal (plantilla lunes–domingo) y semana concreta: crear, editar, duplicar, mover (con conflictos, avisos de recuperación y fechas sugeridas), saltar, cancelar, eliminar y reordenar ejercicios (arrastrar o botones accesibles). Análisis semanal. |
+| Plan | Plan semanal (plantilla lunes–domingo) y semana concreta: crear, editar, duplicar, mover (con conflictos, avisos de recuperación y fechas sugeridas), saltar, cancelar, eliminar y reordenar ejercicios (arrastrar o subir/bajar en la hoja de cada ejercicio). Dos caminos para crear la semana (con Atlas o a mano, con puntos de partida y ejercicios propuestos por Atlas) y un plan de ejemplo para aprender. Análisis semanal. |
 | Asistente | 13 preguntas en 7 pasos. Motor determinista que compara distribuciones con un sistema de puntuación y explica la elección. La propuesta es editable y se guarda como un plan normal. |
 | Biblioteca | 89 ejercicios con músculos principales/secundarios, equipamiento, patrón, técnica, consejos y errores comunes. Búsqueda sin acentos, filtros, favoritos, recientes y ejercicios propios. |
 | Entreno activo | Pantalla inmersiva: series con peso, repeticiones, RIR, RPE y tipo (calentamiento, efectiva, drop, al fallo), «última vez» con copia, propagación de valores, temporizador de descanso persistente, cardio con métricas manuales y resumen con récords y comparación. Se guarda cada acción; se puede recargar y reanudar. |

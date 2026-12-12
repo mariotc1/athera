@@ -43,11 +43,14 @@ export function TodayPanel({
   hasPlan,
   inProgress,
   onStartFree,
+  onPlanToday,
 }: {
   sessions: ScheduledSession[];
   hasPlan: boolean;
   inProgress?: Workout | null;
   onStartFree: () => void;
+  /** Planificar una sesión hoy (día de descanso): abre «¿Qué entrenas?». */
+  onPlanToday?: () => void;
 }) {
   const navigate = useNavigate();
   const exerciseMap = useExerciseMap();
@@ -158,6 +161,11 @@ export function TodayPanel({
         <Button size="lg" block variant="secondary" className="mt-5" icon={<Play className="size-4" />} onClick={onStartFree}>
           Entrenar igualmente
         </Button>
+        {onPlanToday ? (
+          <button type="button" onClick={onPlanToday} className="mt-2 flex min-h-10 w-full items-center justify-center text-caption font-semibold text-text-2 active:text-text">
+            o planifica una sesión para hoy
+          </button>
+        ) : null}
       </Shell>
     );
   }
