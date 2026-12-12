@@ -7,9 +7,9 @@ import { AtlasTip, AtlasTipAction } from '@/ui';
 import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
 
 /**
- * Plan sin semana montada: los dos caminos, inequívocos. Atlas como primera opción (no hace falta
- * saber planificar) y «Crear mi plan» para quien ya sabe lo que quiere. Debajo, una ayuda
- * discreta: ver un plan de ejemplo para aprender cómo se organiza una semana.
+ * Plan sin semana montada: los dos caminos, inequívocos y sin título que repita lo que ya dicen.
+ * Atlas como primera opción (no hace falta saber planificar) y «Crear mi plan» para quien ya sabe
+ * lo que quiere. Debajo, una ayuda discreta: ver un plan de ejemplo para aprender.
  */
 export function PlanStart({ resume }: { resume: boolean }) {
   const navigate = useNavigate();
@@ -28,14 +28,7 @@ export function PlanStart({ resume }: { resume: boolean }) {
   };
 
   return (
-    <section aria-labelledby="plan-start-title" className="space-y-3">
-      <div className="px-1 pb-1">
-        <h2 id="plan-start-title" className="text-[1.625rem] leading-[1.1] font-bold tracking-[-0.03em] text-text">
-          Organiza tu semana
-        </h2>
-        <p className="mt-1.5 text-body text-text-2">Elige cómo empezar. Después podrás cambiarlo todo.</p>
-      </div>
-
+    <section aria-label="Cómo crear tu plan" className="space-y-3">
       <button
         type="button"
         disabled={busy}

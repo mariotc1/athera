@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { Dumbbell } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { todayKey, weekDays, weekStartOf } from '@/domain/dates';
 import { isActiveSession } from '@/domain/scheduling';
@@ -23,20 +23,19 @@ function defaultDay(weekStart: DateKey, sessions: readonly ScheduledSession[] | 
   return days.find((d) => sessions?.some((s) => s.date === d && isActiveSession(s))) ?? days[0]!;
 }
 
-/** Acceso a la biblioteca con nombre: un icono de libro solo no se entendía. */
+/** Acceso a la biblioteca: una mancuerna se entiende mejor que un libro. Solo con semana montada. */
 function LibraryLink() {
   return (
-    <Link to="/ejercicios" className="flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface/70 px-3.5 text-caption font-semibold text-text-2 active:bg-surface-2">
-      <BookOpen className="size-4" aria-hidden />
-      Ejercicios
+    <Link to="/ejercicios" aria-label="Biblioteca de ejercicios" className="flex size-11 items-center justify-center rounded-full border border-border bg-surface/70 text-text-2 active:bg-surface-2">
+      <Dumbbell className="size-5" aria-hidden />
     </Link>
   );
 }
 
 /**
- * Plan responde a una pregunta: ¿qué entreno esta semana? Sin semana montada, muestra los dos
- * caminos para crearla. Con ella, la semana y el día elegido primero; debajo, tu semana tipo
- * (para editarla) y el análisis. La biblioteca, siempre a mano y con nombre.
+ * Plan semanal, según la situación. Sin plan: solo las tres opciones para crearlo (con Atlas, a
+ * mi manera o ver un ejemplo), sin calendario vacío ni scroll. Con plan: la semana y el día
+ * elegido primero; debajo, tu semana tipo (para editarla) y el análisis.
  */
 export default function PlannerPage() {
   const [params, setParams] = useSearchParams();
@@ -58,8 +57,6 @@ export default function PlannerPage() {
   const loading = !active || !sessions || !freeWorkouts;
   const plan = active?.plan ?? null;
   const hasWeek = !!plan && (active?.templates.length ?? 0) > 0;
-  // Sin semana tipo, la semana solo se enseña si tiene algo (sesiones puntuales o entrenos libres).
-  const showWeek = hasWeek || !!sessions?.length || !!freeWorkouts?.length;
 
   const week =
     sessions && freeWorkouts ? (
@@ -79,7 +76,7 @@ export default function PlannerPage() {
     <div className="relative">
       <HeroGlow height={360} />
       <div className="relative">
-        <PageHeader title="Plan" actions={<LibraryLink />} />
+        <PageHeader title="Plan semanal" actions={hasWeek ? <LibraryLink /> : undefined} />
         {loading ? (
           <div className="space-y-5 px-5 lg:px-0">
             <Skeleton className="h-[110px]" />
@@ -97,14 +94,8 @@ export default function PlannerPage() {
             </aside>
           </div>
         ) : (
-          <div className="space-y-8 px-5 lg:mx-auto lg:max-w-xl lg:px-0">
+          <div className="px-5 lg:mx-auto lg:max-w-xl lg:px-0">
             <PlanStart resume={!!plan} />
-            {showWeek ? (
-              <section aria-label="Esta semana" className="space-y-3">
-                <h2 className="px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Esta semana</h2>
-                {week}
-              </section>
-            ) : null}
           </div>
         )}
       </div>

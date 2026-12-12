@@ -63,7 +63,8 @@ test('Plan sin semana: dos caminos, el ejemplo para aprender y Atlas propone eje
   await onboard(page, 'skip');
   await page.goto('/plan');
   await expect(page.getByRole('button', { name: /Crear mi plan con Atlas/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ejercicios' })).toBeVisible();
+  // Sin plan, solo las opciones para crearlo: ni calendario ni biblioteca.
+  await expect(page.getByRole('tablist', { name: 'Días de la semana' })).toHaveCount(0);
 
   // El ejemplo se carga, Atlas lo explica y se puede quitar.
   await page.getByRole('button', { name: 'Ver un plan de ejemplo' }).click();
