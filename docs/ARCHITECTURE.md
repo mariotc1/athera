@@ -164,7 +164,9 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
   solo `PlanStart`: los dos caminos (con Atlas o a mi manera) y, como ayuda discreta, un plan de
   ejemplo que Atlas explica (`DemoPlanBanner`); sin calendario vacío ni biblioteca (que sigue en
   Perfil y en cada selector). Con semana, primero el día elegido;
-  debajo, `WeekTemplateCard` (la semana que se repite, de un vistazo) y el análisis. La biblioteca
+  debajo, `WeekTemplateCard` («Tu semana», la que se repite) y el análisis contado por Atlas. Solo
+  un día de descanso ofrece añadir una sesión (también desde Inicio): `AddSessionSheet` reutiliza
+  «¿Qué entrenas?» y por defecto la crea solo para ese día; repetirla cada semana hay que elegirlo. La biblioteca
   se abre con la mancuerna de la cabecera. La semana tipo (`/plan/semanal`) es también
   «Crear mi plan»: siete días en columna; un día libre abre «¿Qué entrenas?» (`NewSessionSheet`, con
   los puntos de partida de `domain/sessionPresets.ts`) y la gestión de planes queda en «Más

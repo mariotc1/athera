@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const screens = JSON.parse(fs.readFileSync(path.join(root, 'design/screens.json'), 'utf8'));
-const flowOrder = ['Primeros pasos', 'Día a día', 'Entrenar', 'Biblioteca', 'Progreso', 'Perfil', 'Asistente'];
+const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Perfil'];
 const byFlow = new Map();
 for (const s of screens) {
   if (!byFlow.has(s.flow)) byFlow.set(s.flow, []);
@@ -31,12 +31,15 @@ const tokens = [
 
 const flowNotes = {
   'Primeros pasos': 'Del dolor real (no sé qué toca, no recuerdo cuánto levanté, no sé si avanzo) a la primera serie apuntada en menos de un minuto, guiados por Atlas.',
-  'Día a día': 'El plan semanal se lee de un vistazo y se ajusta sin perder el contexto.',
+  'Inicio': 'El día de hoy en un vistazo: qué toca, cómo va la semana y qué dice Atlas.',
+  'Plan semanal · Empezar': 'Sin plan, solo las formas de crearlo: con Atlas, a mi manera o aprendiendo con un ejemplo.',
+  'Plan semanal · Con Atlas': 'Atlas pregunta lo justo, monta la semana delante del usuario y la explica antes de guardar.',
+  'Plan semanal · A mi manera': 'Día a día: qué entrenas, los ejercicios (o los que propone Atlas) y listo.',
+  'Plan semanal · Tu semana': 'La semana del día a día: lo que toca, los descansos, la semana que se repite y el análisis de Atlas.',
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',
   'Progreso': 'Datos reales convertidos en evidencia y decisiones.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
-  'Asistente': 'Un plan razonado en siete pasos, editable antes de guardar.',
 };
 
 const coverIds = ['home', 'active-sets', 'progress'];

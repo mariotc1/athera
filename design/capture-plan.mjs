@@ -20,8 +20,9 @@ const SCREENS = {
   plan: ['Plan · Hoy', 'La semana y el día elegido primero; la biblioteca, con nombre, arriba.'],
   'plan-day': ['Plan · Otro día', 'Cualquier día de la semana en un toque.'],
   'plan-free': ['Plan · Entreno fuera del plan', 'Un entreno libre o registrado a posteriori también cuenta y aparece en su día.'],
-  'plan-rest': ['Plan · Descanso', 'Un día libre se presenta como descanso, con opción discreta de añadir una sesión.'],
-  'plan-week-card': ['Plan · Tu semana tipo', 'La semana que se repite, de un vistazo, y el análisis plegado debajo.'],
+  'plan-rest': ['Plan · Descanso', 'Solo un día de descanso ofrece añadir una sesión: en un día con sesión sería ruido.'],
+  'plan-add-sheet': ['Plan · ¿Qué entrenas?', 'Desde un descanso: por defecto solo ese día; repetirla cada semana hay que elegirlo.'],
+  'plan-week-card': ['Plan · Tu semana y Atlas', 'La semana que se repite, de un vistazo, y el análisis contado por Atlas.'],
   'plan-session': ['Sesión', 'Qué incluye y la acción que toca; «Editar» con nombre en vez de un lápiz suelto.'],
   'plan-weekly': ['Tu semana tipo', 'Editar la semana: cada día con su sesión o su descanso; la gestión de planes, abajo.'],
 };
@@ -86,7 +87,15 @@ for (let i = 0; i < count; i++) {
     break;
   }
 }
-await page.getByRole('link', { name: /Editar mi semana tipo/ }).scrollIntoViewIfNeeded();
+// Un descanso futuro (el domingo que viene) para ver «¿Qué entrenas?».
+await page.getByRole('button', { name: 'Semana siguiente' }).click();
+await page.getByRole('tab', { name: /^Domingo/ }).click();
+await page.getByRole('button', { name: /^Añadir sesión el/ }).click();
+await shot('plan-add-sheet');
+await page.keyboard.press('Escape');
+await page.goto(`${BASE}/plan`);
+await page.getByRole('link', { name: /Editar mi semana tipo/ }).waitFor();
+await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 await shot('plan-week-card');
 await page.getByRole('link', { name: /Editar mi semana tipo/ }).click();
 await page.waitForURL(/semanal/);
@@ -97,4 +106,9 @@ await page.waitForURL(/sesion/);
 await shot('plan-session');
 await browser.close();
 
-updateManifest('Día a día', shots, SCREENS);
+// Secciones del Figma: empezar, la semana del día a día y crear a mi manera.
+const START = ['plan-start', 'plan-demo'];
+const MANUAL = ['plan-weekly-empty', 'plan-new-session', 'plan-editor-new', 'plan-editor', 'plan-editor-exercise'];
+updateManifest('Plan semanal · Empezar', shots.filter((id) => START.includes(id)), SCREENS);
+updateManifest('Plan semanal · A mi manera', shots.filter((id) => MANUAL.includes(id)), SCREENS);
+updateManifest('Plan semanal · Tu semana', shots.filter((id) => !START.includes(id) && !MANUAL.includes(id)), SCREENS);
