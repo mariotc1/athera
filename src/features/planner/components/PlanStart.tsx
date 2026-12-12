@@ -28,7 +28,7 @@ export function PlanStart({ resume }: { resume: boolean }) {
   };
 
   return (
-    <section aria-label="Cómo crear tu plan" className="space-y-3">
+    <section aria-label="Cómo crear tu plan" className="mt-6 space-y-3.5">
       <button
         type="button"
         disabled={busy}
@@ -61,7 +61,7 @@ export function PlanStart({ resume }: { resume: boolean }) {
         <ArrowRight className="size-5 shrink-0 text-text-3" aria-hidden />
       </button>
 
-      <AtlasTip mood="idle" className="pt-2" action={<AtlasTipAction onClick={() => void example()}>Ver un plan de ejemplo</AtlasTipAction>}>
+      <AtlasTip mood="idle" className="pt-4" action={<AtlasTipAction onClick={() => void example()}>Ver un plan de ejemplo</AtlasTipAction>}>
         ¿No sabes cómo se organiza una semana? Te enseño un ejemplo y lo cambias a tu gusto.
       </AtlasTip>
     </section>
