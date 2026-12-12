@@ -167,13 +167,15 @@ para evitar el rebote a `/bienvenida` mientras las preferencias se actualizan.
   debajo, `WeekTemplateCard` («Tu semana», la que se repite) y el análisis contado por Atlas. Solo
   un día de descanso ofrece añadir una sesión (también desde Inicio): `AddSessionSheet` reutiliza
   «¿Qué entrenas?» y por defecto la crea solo para ese día; repetirla cada semana hay que elegirlo. La biblioteca
-  se abre con la mancuerna de la cabecera. La semana tipo (`/plan/semanal`) es también
-  «Crear mi plan»: siete días en columna; un día libre abre «¿Qué entrenas?» (`NewSessionSheet`, con
-  los puntos de partida de `domain/sessionPresets.ts`) y la gestión de planes queda en «Más
-  opciones». El editor de sesión prioriza nombre, ejercicios y duración; tipo, grupos y notas van en
-  «Más detalles»; cada ejercicio se ajusta y reordena en su hoja (alternativa accesible al
-  arrastre). Si la sesión no tiene ejercicios, Atlas los propone con `suggestSessionExercises`, el
-  mismo relleno del motor del asistente.
+  se abre con la mancuerna de la cabecera. La semana tipo (`/plan/semanal`, pantalla completa) es también
+  «Crear mi plan»: el nombre (se cambia tocándolo), una línea de Atlas y siete días en columna; un
+  día libre abre «¿Qué entrenas?» (`NewSessionSheet`, con los puntos de partida de
+  `domain/sessionPresets.ts`). Abajo, siempre a la vista, «Guardar mi semana» y lo justo: rehacer
+  con Atlas, «Mis planes» (solo si hay otros) y eliminar. El editor de sesión lo enseña todo sin
+  esconder nada: nombre, tipo, grupos (fila que abre una hoja), ejercicios, duración en una línea
+  (la calcula Atlas; − / + la fijan a mano) y nota. Cada ejercicio se ajusta y reordena en su hoja
+  (alternativa accesible al arrastre). Sin ejercicios, Atlas pide los músculos y los propone con
+  `suggestSessionExercises`, el mismo relleno del motor del asistente.
 - **Planifica con Atlas (`features/assistant`)**: siete preguntas en formato conversación (`AtlasAsks`
   escribe y pregunta; `AtlasReacts`, un globo pequeño con su avatar bajo las opciones que «escribe» un instante en cada cambio, explica qué hará con cada respuesta; textos en `atlasCopy.ts`).
   Las respuestas cotidianas («en casa», «me molestan las rodillas») se traducen a datos del motor en

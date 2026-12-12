@@ -1120,6 +1120,20 @@
     }
   },
   {
+    "id": "plan-editor-blank",
+    "title": "Sesión en blanco",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Todo a la vista: tipo, grupos, ejercicios, duración en una línea y nota.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "plan-editor-new",
     "title": "Sesión nueva",
     "flow": "Plan semanal · A mi manera",
@@ -1152,6 +1166,20 @@
     "title": "Ajustar un ejercicio",
     "flow": "Plan semanal · A mi manera",
     "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-filled",
+    "title": "Crear mi plan · Con sesiones",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre se cambia tocándolo; abajo, siempre a la vista, guardar y lo justo.",
     "viewport": {
       "width": 786,
       "height": 1704
