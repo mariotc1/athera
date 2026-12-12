@@ -5,7 +5,7 @@ import { weekdayOf } from '@/domain/dates';
 import { sessionPreset } from '@/domain/sessionPresets';
 import type { DateKey, Weekday } from '@/domain/types';
 import { t } from '@/i18n/es';
-import { capitalize, formatDateKey } from '@/lib/format';
+import { formatDateKey } from '@/lib/format';
 import { planService } from '@/services/planService';
 import { scheduleService, type SessionDraft } from '@/services/scheduleService';
 import { toast } from '@/stores/uiStore';
@@ -87,14 +87,15 @@ export default function SessionEditorPage() {
           ? 'Nueva sesión'
           : 'Nueva sesión puntual';
 
-  const subtitle =
+  // Cuándo: en la misma línea que el título, para que el nombre de la sesión quede arriba.
+  const when =
     mode.kind === 'session' && session
-      ? capitalize(formatDateKey(session.date))
+      ? formatDateKey(session.date, "EEEE d 'de' MMMM")
       : mode.kind === 'new-oneoff'
-        ? capitalize(formatDateKey(mode.date))
+        ? formatDateKey(mode.date, "EEEE d 'de' MMMM")
         : mode.kind === 'new-template'
-          ? `Cada ${t.weekdays[mode.weekday]?.toLowerCase()}, todas las semanas.`
-          : 'Los cambios cuentan desde hoy en las sesiones aún no empezadas.';
+          ? `cada ${t.weekdays[mode.weekday]?.toLowerCase()}`
+          : `cada ${t.weekdays[templateWeekday ?? 0]?.toLowerCase()}`;
 
   const save = async (draft: SessionDraft) => {
     setSaving(true);
@@ -139,7 +140,7 @@ export default function SessionEditorPage() {
   return (
     <div>
       {/* El nombre de la sesión, editable, hace de título: la cabecera solo dice qué se está editando. */}
-      <PageHeader back eyebrow={title} title={<span className="sr-only">{title}</span>} subtitle={subtitle} className="pb-2" />
+      <PageHeader back eyebrow={`${title} · ${when}`} title={<span className="sr-only">{title}</span>} className="pb-2" />
       <div className="px-4 lg:px-0">
         <SessionEditor
           key={`${mode.kind}-${'id' in mode ? mode.id : ''}`}

@@ -18,8 +18,8 @@ test('2-3. crear un plan semanal manual y añadir ejercicios', async ({ page }) 
   // Un día libre pregunta qué entrenas y parte de ahí.
   await page.getByRole('button', { name: 'Añadir sesión el Martes' }).click();
   await page.getByRole('button', { name: /^Pierna/ }).click();
-  await expect(page.getByLabel('Nombre')).toHaveValue('Pierna');
-  await page.getByLabel('Nombre').fill('Pierna fuerte');
+  await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Pierna');
+  await page.getByLabel('Nombre', { exact: true }).fill('Pierna fuerte');
   await page.getByRole('button', { name: 'Añadir ejercicios' }).click();
   await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).fill('sentadilla con barra');
   await page.getByRole('button', { name: /^Sentadilla con barra/ }).click();
@@ -32,7 +32,7 @@ test('2-3. crear un plan semanal manual y añadir ejercicios', async ({ page }) 
   await page.getByRole('button', { name: 'Listo' }).click();
   await page.getByRole('button', { name: 'Guardar sesión' }).click();
   await expect(page.getByText('Pierna fuerte')).toBeVisible();
-  await page.getByRole('button', { name: 'Listo' }).click();
+  await page.getByRole('button', { name: 'Guardar mi semana' }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.getByRole('link', { name: /Editar mi semana tipo/ }).click();
   await page.getByRole('link', { name: /Pierna fuerte/ }).click();
@@ -100,7 +100,7 @@ test('al eliminar el plan activo se vuelve a Plan semanal con las opciones para 
   await onboard(page, 'demo');
   await page.goto('/plan/semanal');
   await page.getByRole('button', { name: 'Usarlo como mío' }).click();
-  await page.getByRole('button', { name: 'Eliminar este plan' }).click();
+  await page.getByRole('button', { name: 'Eliminar plan', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar plan' }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Plan semanal' })).toBeVisible();

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRightLeft, ChevronDown, Copy, LayoutGrid, Library, MessageCircleQuestion, MoreHorizontal, Pencil, Plus, Trash2, WandSparkles } from 'lucide-react';
+import { ArrowRightLeft, ChevronDown, Copy, MessageCircleQuestion, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import type { SessionTemplate, SplitType, Weekday } from '@/domain/types';
+import type { SessionTemplate, Weekday } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { planService } from '@/services/planService';
 import { confirmAction, toast } from '@/stores/uiStore';
-import { AtlasTip, Badge, Button, Chip, IconButton, ListRow, PageHeader, PageSkeleton, SectionTitle, Sheet, TextInput } from '@/ui';
+import { AtlasTip, Badge, Button, IconButton, ListRow, PageHeader, PageSkeleton, Sheet, TextInput } from '@/ui';
 import { MASCOT_NAME } from '@/ui/Mascot';
 import { useActivePlan, usePlans } from './hooks/usePlanner';
 import { sessionMeta } from './planText';
@@ -15,15 +15,14 @@ import { DemoPlanBanner } from './components/DemoPlanBanner';
 import { NewSessionSheet } from './components/NewSessionSheet';
 
 const WEEKDAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
-const SPLITS: SplitType[] = ['push_pull_legs', 'upper_lower', 'full_body', 'bro_split', 'custom'];
 
-type Panel = 'rename' | 'split' | 'plans' | null;
+type Panel = 'rename' | 'plans' | null;
 
 /**
- * Tu semana tipo: lo que se repite cada semana. Es también «Crear mi plan»: siete días en
- * columna, cada uno con su sesión o su descanso. Tocar un día libre pregunta qué entrenas y
- * lleva a elegir los ejercicios; tocar una sesión la abre. Todo se guarda al momento; «Listo»
- * vuelve a Plan. La gestión de planes queda abajo, en «Más opciones».
+ * Tu semana (lo que se repite cada semana) y también «Crear mi plan»: el nombre, una línea de
+ * Atlas y siete días en columna, cada uno con su sesión o su descanso. Tocar un día libre
+ * pregunta qué entrenas; tocar una sesión la abre. Todo se guarda al momento y abajo, siempre a
+ * la vista, «Guardar mi semana» y lo justo: rehacer con Atlas, otros planes (si los hay) y eliminar.
  */
 export default function WeeklyPlanPage() {
   const active = useActivePlan();
@@ -78,32 +77,35 @@ export default function WeeklyPlanPage() {
   };
 
   return (
-    <div className="pb-6">
+    <div className="pb-36 lg:pb-6">
       <PageHeader
         back="/plan"
-        eyebrow="Tu semana tipo"
-        title={plan.name}
-        subtitle="Se repite cada semana. Cada cambio se guarda al momento."
-        actions={
-          templates.length ? (
-            <button
-              type="button"
-              onClick={() => {
-                toast.success('Tu semana está lista');
-                navigate('/plan');
-              }}
-              className="flex min-h-11 items-center px-2 text-body font-semibold text-accent"
-            >
-              Listo
-            </button>
-          ) : null
+        title={
+          <button
+            type="button"
+            onClick={() => {
+              setName(plan.name);
+              setPanel('rename');
+            }}
+            aria-label={`Cambiar nombre: ${plan.name}`}
+            className="group flex max-w-full items-center gap-2 text-left"
+          >
+            <span className="truncate">{plan.name}</span>
+            <Pencil className="size-5 shrink-0 text-text-3 group-active:text-text" aria-hidden />
+          </button>
         }
+        className="pb-3"
       />
-      <div className="space-y-6 px-4 lg:px-0">
-        {plan.isDemo ? <DemoPlanBanner plan={plan} /> : null}
-        {!templates.length ? (
-          <AtlasTip>Toca un día para ponerle una sesión. Después eliges los ejercicios; la duración la calculo yo.</AtlasTip>
-        ) : null}
+      <div className="space-y-5 px-4 lg:px-0">
+        {plan.isDemo ? (
+          <DemoPlanBanner plan={plan} />
+        ) : (
+          <AtlasTip>
+            {templates.length
+              ? 'Se repite cada semana. Toca una sesión para cambiarla o un descanso para añadir otra.'
+              : 'Toca un día para ponerle una sesión. Después eliges los ejercicios; la duración la calculo yo.'}
+          </AtlasTip>
+        )}
 
         <ol className="space-y-2" aria-label="Días de la semana">
           {WEEKDAYS.map((wd) => {
@@ -170,28 +172,44 @@ export default function WeeklyPlanPage() {
           </section>
         ) : null}
 
-        <section>
-          <SectionTitle>Más opciones</SectionTitle>
-          <div className="divide-y divide-border overflow-hidden rounded-[22px] border border-border bg-surface/70">
-            <ListRow icon={<WandSparkles className="size-4" />} title={`Rehacer con ${MASCOT_NAME}`} subtitle="Responde unas preguntas y te propone otra semana" onClick={() => navigate('/plan/asistente')} />
-            <ListRow
-              icon={<Pencil className="size-4" />}
-              title="Cambiar nombre"
-              subtitle={plan.name}
-              onClick={() => {
-                setName(plan.name);
-                setPanel('rename');
-              }}
-            />
-            <ListRow icon={<LayoutGrid className="size-4" />} title="Tipo de plan" subtitle={t.splits[plan.splitType]} onClick={() => setPanel('split')} />
-            <ListRow icon={<Library className="size-4" />} title="Mis planes" subtitle={otherPlans.length ? `${otherPlans.length} guardado${otherPlans.length === 1 ? '' : 's'} · empezar uno nuevo` : 'Empezar uno nuevo'} onClick={() => setPanel('plans')} />
+      </div>
+
+      {/* Siempre a la vista: guardar y, debajo, lo justo para gestionar el plan. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-elevated/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="mx-auto max-w-2xl">
+          <Button
+            block
+            size="lg"
+            disabled={!templates.length}
+            onClick={() => {
+              toast.success('Semana guardada');
+              navigate('/plan');
+            }}
+          >
+            {templates.length ? 'Guardar mi semana' : 'Añade al menos una sesión'}
+          </Button>
+          <div className="mt-1 flex items-center justify-center gap-1 text-caption font-semibold">
+            <button type="button" onClick={() => navigate('/plan/asistente')} className="min-h-10 px-2.5 text-text-2 active:text-text">
+              Rehacer con {MASCOT_NAME}
+            </button>
+            {otherPlans.length ? (
+              <>
+                <span className="text-text-3" aria-hidden>·</span>
+                <button type="button" onClick={() => setPanel('plans')} className="min-h-10 px-2.5 text-text-2 active:text-text">
+                  Mis planes
+                </button>
+              </>
+            ) : null}
+            {!plan.isDemo ? (
+              <>
+                <span className="text-text-3" aria-hidden>·</span>
+                <button type="button" onClick={() => void deletePlan(plan.id, plan.name)} className="min-h-10 px-2.5 text-danger active:opacity-70">
+                  Eliminar plan
+                </button>
+              </>
+            ) : null}
           </div>
-          {!plan.isDemo ? (
-            <Button variant="ghost" className="mt-2 w-full text-danger" icon={<Trash2 className="size-4" />} onClick={() => void deletePlan(plan.id, plan.name)}>
-              Eliminar este plan
-            </Button>
-          ) : null}
-        </section>
+        </div>
       </div>
 
       <NewSessionSheet open={addFor !== null} onClose={() => setAddFor(null)} title={addFor !== null ? `¿Qué entrenas el ${t.weekdays[addFor]?.toLowerCase()}?` : ''} onPick={newSession} />
@@ -261,23 +279,6 @@ export default function WeeklyPlanPage() {
         }
       >
         <TextInput aria-label="Nombre del plan" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus />
-      </Sheet>
-
-      <Sheet open={panel === 'split'} onClose={() => setPanel(null)} title="Tipo de plan" description="Solo es una etiqueta para reconocerlo: no cambia tus sesiones.">
-        <div className="flex flex-wrap gap-2">
-          {SPLITS.map((s) => (
-            <Chip
-              key={s}
-              selected={plan.splitType === s}
-              onClick={() => {
-                void planService.updatePlan(plan.id, { splitType: s });
-                setPanel(null);
-              }}
-            >
-              {t.splits[s]}
-            </Chip>
-          ))}
-        </div>
       </Sheet>
 
       <Sheet open={panel === 'plans'} onClose={() => setPanel(null)} title="Mis planes" description="Solo uno está activo. Los demás se guardan para volver a ellos.">

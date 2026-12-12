@@ -1,7 +1,7 @@
 import { plannedSummary } from '../planText';
 import { useMemo, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion, Reorder, useDragControls } from 'motion/react';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { Reorder, useDragControls } from 'motion/react';
+import { ArrowDown, ArrowUp, ChevronRight, GripVertical, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { defaultPlannedExercise, estimateSessionMinutes, groupsFromExercises, inferSessionKind } from '@/domain/planning';
 import { defaultPlanningProfile } from '@/domain/onboarding';
 import { suggestSessionExercises } from '@/domain/planner/engine';
@@ -9,10 +9,9 @@ import { defaultSessionName } from '@/domain/sessionPresets';
 import { MUSCULAR_GROUPS } from '@/domain/muscles';
 import { TRAINING_GROUPS, type Exercise, type PlannedExercise, type SessionKind } from '@/domain/types';
 import { t } from '@/i18n/es';
-import { cn } from '@/lib/cn';
 import { createId } from '@/lib/id';
 import { haptic } from '@/lib/haptics';
-import { AtlasTip, AtlasTipAction, Button, ChipGroup, Field, NumberStepper, Segmented, Sheet, Switch, TextArea, TextInput } from '@/ui';
+import { AtlasTip, AtlasTipAction, Button, ChipGroup, Field, NumberStepper, Segmented, Sheet, TextInput } from '@/ui';
 import { ExercisePicker } from '@/features/library/components/ExercisePicker';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { useExerciseMap, useExercises } from '@/features/library/hooks/useExercises';
@@ -33,10 +32,11 @@ function listing(items: string[]): string {
 }
 
 /**
- * Editor de una sesión, ordenado por lo que importa: el nombre, los ejercicios y cuánto dura.
- * Tipo, grupos y notas se deducen o son opcionales y van en «Más detalles». Cada ejercicio se
- * ajusta (series, repeticiones, descanso, orden) en su propia hoja al tocarlo. Si la sesión aún
- * no tiene ejercicios, Atlas puede proponer unos para sus grupos.
+ * Editor de una sesión, todo a la vista y compacto: nombre, tipo, grupos, ejercicios, duración y
+ * nota. Los grupos se rellenan solos al añadir ejercicios (y se ajustan en una hoja); la duración
+ * la calcula Atlas y cabe en una línea, con − / + por si quieres fijarla a mano. Cada ejercicio
+ * se ajusta (series, repeticiones, descanso, orden) en su hoja al tocarlo. Si la sesión aún no
+ * tiene ejercicios, Atlas puede proponer unos para sus grupos.
  */
 export function SessionEditor({
   initial,
@@ -60,7 +60,7 @@ export function SessionEditor({
   const [autoDuration, setAutoDuration] = useState(initialAutoDuration);
   const [picking, setPicking] = useState(false);
   const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [details, setDetails] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [activityError, setActivityError] = useState(false);
 
   const estimate = useMemo(() => (exerciseMap ? estimateSessionMinutes(draft.exercises, exerciseMap) : 0), [draft.exercises, exerciseMap]);
@@ -106,8 +106,8 @@ export function SessionEditor({
 
   const submit = () => {
     if (draft.kind === 'custom' && !draft.customActivity?.trim() && draft.exercises.length === 0) {
-      setDetails(true);
       setActivityError(true);
+      document.getElementById('session-activity')?.focus();
       return;
     }
     onSave({ ...draft, name: draft.name.trim() || fallbackName, estimatedMin: Math.max(0, Math.round(duration)), notes: draft.notes?.trim() || undefined });
@@ -119,7 +119,7 @@ export function SessionEditor({
   const groupsLine = draft.groups.filter((g) => g !== 'full_body').map((g) => t.groups[g]).join(' · ');
 
   return (
-    <div className="space-y-7 pb-28 lg:pb-6">
+    <div className="space-y-6 pb-28 lg:pb-6">
       {header}
 
       <div>
@@ -132,10 +132,26 @@ export function SessionEditor({
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           className="w-full border-b border-border bg-transparent pb-2 text-[1.75rem] leading-tight font-bold tracking-[-0.03em] text-text outline-none placeholder:text-text-3 focus:border-accent"
         />
-        <p className="mt-2 text-caption text-text-2">
-          {groupsLine || 'Los grupos se rellenan al añadir ejercicios'}
-          {duration ? <span className="text-text-3"> · ≈ {Math.round(duration)} min</span> : null}
-        </p>
+      </div>
+
+      <div className="space-y-3">
+        <Segmented options={KIND_OPTIONS} value={draft.kind === 'mixed' ? 'strength' : draft.kind} onChange={(kind: SessionKind) => setDraft({ ...draft, kind })} size="sm" ariaLabel="Tipo de sesión" />
+        {draft.kind === 'custom' ? (
+          <Field htmlFor="session-activity" error={activityError && !draft.customActivity?.trim() ? 'Describe la actividad o añade ejercicios' : undefined}>
+            <TextInput id="session-activity" aria-label="Actividad" placeholder="Actividad: pádel, escalada, yoga…" value={draft.customActivity ?? ''} onChange={(e) => setDraft({ ...draft, customActivity: e.target.value })} />
+          </Field>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setGroupsOpen(true)}
+          aria-label={`Grupos musculares: ${groupsLine || 'ninguno'}. Cambiar`}
+          className="flex min-h-11 w-full items-center gap-2 rounded-[16px] border border-border bg-surface/70 px-3.5 text-left active:bg-surface-2"
+        >
+          <span className="min-w-0 flex-1 truncate text-caption">
+            {groupsLine ? <span className="text-text">{groupsLine}</span> : <span className="text-text-3">Elige qué músculos trabaja</span>}
+          </span>
+          <Pencil className="size-4 shrink-0 text-text-3" aria-hidden />
+        </button>
       </div>
 
       <section aria-labelledby="exercises-title">
@@ -154,6 +170,11 @@ export function SessionEditor({
                 <span className="block text-caption text-text-2">{draft.kind === 'cardio' || draft.kind === 'mobility' ? 'Opcional: basta con la duración.' : 'Búscalos por nombre o por músculo.'}</span>
               </span>
             </button>
+            {!muscular.length && (draft.kind === 'strength' || draft.kind === 'mixed' || draft.kind === 'core') ? (
+              <AtlasTip action={<AtlasTipAction onClick={() => setGroupsOpen(true)}>Elegir músculos</AtlasTipAction>}>
+                ¿Qué músculos quieres trabajar? Dímelo y te propongo los ejercicios.
+              </AtlasTip>
+            ) : null}
             {canSuggest ? (
               <AtlasTip action={<AtlasTipAction onClick={suggest}>Proponer ejercicios</AtlasTipAction>}>
                 ¿No sabes cuáles? Te propongo unos para {listing(muscular.map((g) => t.groups[g].toLowerCase()))}, con tu material y tu nivel.
@@ -174,56 +195,53 @@ export function SessionEditor({
         )}
       </section>
 
-      <section aria-label="Duración" className="rounded-[22px] border border-border bg-surface/70 px-4">
-        {draft.exercises.length ? (
-          <Switch
-            checked={auto}
-            onChange={(v) => {
-              setAutoDuration(v);
-              if (!v) setDraft({ ...draft, estimatedMin: duration || 45 });
+      <div className="space-y-2">
+        {/* La duración en una línea: la calcula Atlas; − / + la fijan a mano. */}
+        <div className="flex min-h-14 items-center gap-3 rounded-[16px] border border-border bg-surface/70 pr-1.5 pl-3.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-caption font-semibold text-text">Duración</span>
+            {draft.exercises.length ? (
+              auto ? (
+                <span className="block text-micro text-text-3">Calculada con series y descansos</span>
+              ) : (
+                <button type="button" onClick={() => setAutoDuration(true)} className="block text-micro font-semibold text-accent">
+                  A mano · volver a calcular ({estimate} min)
+                </button>
+              )
+            ) : (
+              <span className="block text-micro text-text-3">Sin ejercicios: indícala tú</span>
+            )}
+          </span>
+          <button
+            type="button"
+            aria-label="Reducir duración"
+            disabled={duration <= 5}
+            onClick={() => {
+              setAutoDuration(false);
+              setDraft({ ...draft, estimatedMin: Math.max(5, Math.round(duration) - 5) });
             }}
-            label="Duración automática"
-            description={`Según series y descansos: ${estimate} min`}
-          />
-        ) : (
-          <p className="pt-3.5 font-medium text-text">Duración</p>
-        )}
-        {!auto ? (
-          <div className="pt-1 pb-4">
-            <NumberStepper label="duración" suffix="min" value={draft.estimatedMin} step={5} min={0} max={300} onChange={(v) => setDraft({ ...draft, estimatedMin: v })} />
-          </div>
-        ) : null}
-      </section>
-
-      <section>
-        <button type="button" onClick={() => setDetails(!details)} aria-expanded={details} className="flex min-h-11 w-full items-center gap-1.5 px-1 text-caption font-semibold text-text-2">
-          Más detalles
-          <span className="font-normal text-text-3">· tipo, grupos y notas</span>
-          <ChevronDown className={cn('ml-auto size-4 transition-transform', details && 'rotate-180')} aria-hidden />
-        </button>
-        <AnimatePresence initial={false}>
-          {details ? (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-              <div className="space-y-5 pt-3">
-                <Field label="Tipo">
-                  <Segmented options={KIND_OPTIONS} value={draft.kind === 'mixed' ? 'strength' : draft.kind} onChange={(kind: SessionKind) => setDraft({ ...draft, kind })} size="sm" ariaLabel="Tipo de sesión" />
-                </Field>
-                {draft.kind === 'custom' ? (
-                  <Field label="Actividad" htmlFor="session-activity" hint="Por ejemplo: pádel, escalada, clase de yoga." error={activityError && !draft.customActivity?.trim() ? 'Describe la actividad o añade ejercicios' : undefined}>
-                    <TextInput id="session-activity" value={draft.customActivity ?? ''} onChange={(e) => setDraft({ ...draft, customActivity: e.target.value })} />
-                  </Field>
-                ) : null}
-                <Field label="Grupos musculares" hint="Se completan solos al añadir ejercicios.">
-                  <ChipGroup options={TRAINING_GROUPS.map((g) => ({ value: g, label: t.groups[g] }))} value={draft.groups} onChange={(groups) => setDraft({ ...draft, groups })} />
-                </Field>
-                <Field label="Notas" htmlFor="session-notes">
-                  <TextArea id="session-notes" value={draft.notes ?? ''} placeholder="Opcional" onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
-                </Field>
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </section>
+            className="flex size-10 items-center justify-center rounded-full text-text-2 active:bg-surface-2 disabled:opacity-30"
+          >
+            <Minus className="size-4" />
+          </button>
+          <span className="tabular w-16 text-center font-semibold text-text">
+            {auto ? '≈ ' : ''}
+            {Math.round(duration)} min
+          </span>
+          <button
+            type="button"
+            aria-label="Aumentar duración"
+            onClick={() => {
+              setAutoDuration(false);
+              setDraft({ ...draft, estimatedMin: Math.min(300, Math.round(duration) + 5) });
+            }}
+            className="flex size-10 items-center justify-center rounded-full text-text-2 active:bg-surface-2"
+          >
+            <Plus className="size-4" />
+          </button>
+        </div>
+        <TextInput id="session-notes" aria-label="Nota" value={draft.notes ?? ''} placeholder="Nota (opcional)" onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-elevated/90 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0">
         <div className="mx-auto max-w-2xl">
@@ -232,6 +250,20 @@ export function SessionEditor({
           </Button>
         </div>
       </div>
+
+      <Sheet
+        open={groupsOpen}
+        onClose={() => setGroupsOpen(false)}
+        title="¿Qué músculos trabaja?"
+        description="Se marcan solos al añadir ejercicios. Con ellos, Atlas puede proponerte ejercicios."
+        footer={
+          <Button block onClick={() => setGroupsOpen(false)}>
+            Listo
+          </Button>
+        }
+      >
+        <ChipGroup options={TRAINING_GROUPS.map((g) => ({ value: g, label: t.groups[g] }))} value={draft.groups} onChange={(groups) => setDraft({ ...draft, groups })} />
+      </Sheet>
 
       <ExercisePicker open={picking} onClose={() => setPicking(false)} onConfirm={addExercises} initialGroup={draft.groups.find((g) => g !== 'full_body') ?? null} />
 

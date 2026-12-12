@@ -42,7 +42,7 @@ export async function createSessionToday(page: Page, name: string, exercises: st
   // Fecha local del navegador (la app guarda los días como yyyy-MM-dd locales).
   const today = await page.evaluate(() => new Date().toLocaleDateString('sv-SE'));
   await page.goto(`/plan/editor?date=${today}`);
-  await page.getByLabel('Nombre').fill(name);
+  await page.getByLabel('Nombre', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Añadir ejercicios' }).click();
   for (const ex of exercises) {
     await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).fill(ex);
