@@ -31,8 +31,9 @@ export async function completeOnboarding(page: Page, path: 'manual' | 'demo' | '
   await page.getByRole('dialog').getByRole('button', { name: 'Saltar' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   if (path === 'manual') {
-    await page.goto('/plan/semanal');
-    await page.getByRole('button', { name: 'Crear plan vacío' }).click();
+    await page.goto('/plan');
+    await page.getByRole('button', { name: /A mi manera/ }).click();
+    await expect(page).toHaveURL(/plan\/semanal/);
   }
 }
 

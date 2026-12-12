@@ -1,37 +1,43 @@
-import { CalendarDays, Repeat } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { weekdayOf } from '@/domain/dates';
 import type { DateKey } from '@/domain/types';
 import { t } from '@/i18n/es';
-import { formatDateKey } from '@/lib/format';
-import { Sheet } from '@/ui';
+import { Segmented } from '@/ui';
+import { NewSessionSheet } from './NewSessionSheet';
 
-/** Pregunta si la nueva sesión se repite cada semana o es solo para ese día. */
+/**
+ * Añadir una sesión desde un día de Plan: la misma hoja «¿Qué entrenas?» que al crear la
+ * semana, con un único ajuste arriba: si se repite cada semana o es solo para ese día.
+ */
 export function AddSessionSheet({ date, onClose }: { date: DateKey | null; onClose: () => void }) {
   const navigate = useNavigate();
+  const [repeat, setRepeat] = useState<'week' | 'once'>('week');
   const weekday = date ? weekdayOf(date) : 0;
-  const go = (url: string) => {
-    onClose();
-    navigate(url);
-  };
   return (
-    <Sheet open={date !== null} onClose={onClose} title="Nueva sesión" description={date ? formatDateKey(date) : undefined}>
-      <div className="space-y-2.5">
-        <button type="button" onClick={() => go(`/plan/editor?weekday=${weekday}`)} className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left active:bg-surface-2">
-          <Repeat className="size-5 shrink-0 text-accent" aria-hidden />
-          <span>
-            <span className="block font-semibold text-text">Cada {t.weekdays[weekday]?.toLowerCase()}</span>
-            <span className="block text-caption text-text-2">Se añade a tu plan semanal y se repite todas las semanas.</span>
-          </span>
-        </button>
-        <button type="button" onClick={() => go(`/plan/editor?date=${date}`)} className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left active:bg-surface-2">
-          <CalendarDays className="size-5 shrink-0 text-accent" aria-hidden />
-          <span>
-            <span className="block font-semibold text-text">Solo este día</span>
-            <span className="block text-caption text-text-2">Una sesión puntual que no modifica tu plan.</span>
-          </span>
-        </button>
-      </div>
-    </Sheet>
+    <NewSessionSheet
+      open={date !== null}
+      onClose={onClose}
+      title="¿Qué entrenas?"
+      header={
+        <div className="mb-4">
+          <Segmented
+            options={[
+              { value: 'week', label: `Cada ${t.weekdays[weekday]?.toLowerCase()}` },
+              { value: 'once', label: 'Solo este día' },
+            ]}
+            value={repeat}
+            onChange={setRepeat}
+            ariaLabel="¿Se repite?"
+          />
+        </div>
+      }
+      onPick={(preset) => {
+        if (!date) return;
+        onClose();
+        const target = repeat === 'week' ? `weekday=${weekday}` : `date=${date}`;
+        navigate(`/plan/editor?${target}${preset ? `&preset=${preset}` : ''}`);
+      }}
+    />
   );
 }

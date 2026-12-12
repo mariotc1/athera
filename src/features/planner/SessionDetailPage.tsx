@@ -81,24 +81,26 @@ export default function SessionDetailPage() {
         title={session.name}
         actions={
           planned ? (
-            <Link to={`/plan/editor?session=${session.id}`} aria-label="Editar sesión" className="flex size-11 items-center justify-center rounded-[13px] text-text-2 hover:bg-surface-2">
-              <Pencil className="size-5" />
+            <Link to={`/plan/editor?session=${session.id}`} aria-label="Editar sesión" className="flex min-h-11 items-center gap-1.5 px-2 text-body font-semibold text-accent">
+              <Pencil className="size-4" aria-hidden />
+              Editar
             </Link>
           ) : null
         }
       />
       <div className="space-y-6 px-4 lg:px-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <SessionStatusBadge status={session.status} overdue={overdue} />
-          <Badge tone="accent">{t.sessionKinds[session.kind]}</Badge>
-          {session.isDemo ? <Badge tone="outline">Ejemplo</Badge> : null}
-          {session.templateId && !session.customized ? <Badge>Del plan semanal</Badge> : null}
-          {session.customized && session.templateId ? <Badge>Modificada</Badge> : null}
-        </div>
+        {/* Solo lo que aporta: el estado si no es «planificada», y si es ejemplo o se cambió a mano. */}
+        {!planned || overdue || session.isDemo || session.customized ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {!planned || overdue ? <SessionStatusBadge status={session.status} overdue={overdue} /> : null}
+            {session.isDemo ? <Badge tone="outline">Ejemplo</Badge> : null}
+            {session.customized && session.templateId ? <Badge>Cambiada solo este día</Badge> : null}
+          </div>
+        ) : null}
 
-        <Card className="p-4">
-          <p className="text-caption text-text-2">{sessionMeta(session)}</p>
-          {session.groups.length ? <p className="mt-1 font-medium text-text">{session.groups.map((g) => t.groups[g]).join(' · ')}</p> : null}
+        <div className="px-1">
+          <p className="font-medium text-text">{session.groups.length ? session.groups.map((g) => t.groups[g]).join(' · ') : t.sessionKinds[session.kind]}</p>
+          <p className="mt-0.5 text-caption text-text-2">{sessionMeta(session)}</p>
           {session.movedFrom ? <p className="mt-2 text-caption text-text-3">Movida desde el {formatDateKey(session.movedFrom)}.</p> : null}
           {session.movedTo ? <p className="mt-2 text-caption text-text-3">Se movió al {formatDateKey(session.movedTo)}.</p> : null}
           {session.notes ? (
@@ -107,7 +109,7 @@ export default function SessionDetailPage() {
               {session.notes}
             </p>
           ) : null}
-        </Card>
+        </div>
 
         {loggable ? (
           <Button block size="lg" icon={<History className="size-5" />} onClick={() => setLogOpen(true)}>

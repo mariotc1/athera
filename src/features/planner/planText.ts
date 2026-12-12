@@ -25,3 +25,8 @@ export function weekLabel(weekStart: DateKey): string {
     ? `${formatDateKey(weekStart, 'd')} – ${formatDateKey(end, "d 'de' MMMM")}`
     : `${formatDateKey(weekStart, 'd MMM')} – ${formatDateKey(end, 'd MMM')}`;
 }
+
+/** Primera palabra del nombre: «Empuje», «Pierna», «Cardio». Cabe en una columna de la semana. */
+export function shortSessionName(name: string): string {
+  return name.split(/[\s/]+/)[0] ?? name;
+}
