@@ -181,7 +181,7 @@ Racha = semanas consecutivas cumpliendo tu objetivo de días (N configurable). L
 rompen y la semana en curso no la rompe mientras no termine.
 
 **Anillos de la semana** (`weekRings.ts`): tres fijos. Días frente a tu objetivo; minutos frente a
-lo planificado (o días × tiempo por sesión del perfil); y **Objetivos**, la suma de lo hecho en
+lo que fijes a mano o, si no, a lo planificado (o días × tiempo por sesión del perfil); y **Objetivos**, la suma de lo hecho en
 tus objetivos propios (máximo 4: sesiones de fuerza, de cardio o días de un músculo), cada uno
 hasta su tope. El anillo de series se retiró: sin plan se comparaba con tu propia media y casi
 siempre salía lleno. Los objetivos sin cumplir aparecen en el resumen del domingo.

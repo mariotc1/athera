@@ -12,7 +12,7 @@ import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 const SCREENS = {
   'medal-charge': ['Nueva medalla · Se viene…', 'Al terminar: la pantalla se oscurece, crece el halo del nivel y la medalla gira en silueta.'],
   'medal-reveal': ['Nueva medalla · Revelación', 'Giro, onda, partículas y vibración; el nivel, la familia y lo conseguido.'],
-  'home-goals': ['Inicio · Objetivos y logros', 'Tus objetivos esta semana (días, minutos y los tuyos) y tus logros con la próxima medalla.'],
+  'home-goals': ['Inicio · Tu semana y tus logros', 'Los anillos y la medalla que persigues, lado a lado y del mismo tamaño, con una sola cifra; el detalle, a un toque.'],
   goals: ['Tus objetivos', 'Los anillos en grande, los fijos (días y minutos) y hasta cuatro objetivos propios.'],
   'goals-add': ['Nuevo objetivo', 'Fuerza, cardio o un músculo concreto, y cuántas veces a la semana.'],
   achievements: ['Logros', 'Ocho medallas que suben de bronce a titanio; cuánto falta para el siguiente nivel.'],
@@ -34,7 +34,7 @@ await page.getByRole('button', { name: /Seguir|Siguiente/ }).waitFor();
 await shot('medal-reveal');
 
 await page.goto(`${BASE}/`);
-await page.getByRole('link', { name: /Anillos de la semana/ }).scrollIntoViewIfNeeded();
+await page.getByRole('link', { name: /^Tu semana./ }).scrollIntoViewIfNeeded();
 await shot('home-goals');
 await page.goto(`${BASE}/objetivos`);
 await shot('goals');

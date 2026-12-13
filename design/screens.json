@@ -603,9 +603,9 @@
   },
   {
     "id": "home-goals",
-    "title": "Inicio · Objetivos y logros",
+    "title": "Inicio · Tu semana y tus logros",
     "flow": "Perfil",
-    "description": "Tus objetivos esta semana (días, minutos y los tuyos) y tus logros con la próxima medalla.",
+    "description": "Los anillos y la medalla que persigues, lado a lado y del mismo tamaño, con una sola cifra; el detalle, a un toque.",
     "viewport": {
       "width": 786,
       "height": 1704
