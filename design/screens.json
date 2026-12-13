@@ -574,10 +574,108 @@
     }
   },
   {
+    "id": "medal-charge",
+    "title": "Nueva medalla · Se viene…",
+    "flow": "Perfil",
+    "description": "Al terminar: la pantalla se oscurece, crece el halo del nivel y la medalla gira en silueta.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "medal-reveal",
+    "title": "Nueva medalla · Revelación",
+    "flow": "Perfil",
+    "description": "Giro, onda, partículas y vibración; el nivel, la familia y lo conseguido.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-goals",
+    "title": "Inicio · Objetivos y logros",
+    "flow": "Perfil",
+    "description": "Tus objetivos esta semana (días, minutos y los tuyos) y tus logros con la próxima medalla.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "goals",
+    "title": "Tus objetivos",
+    "flow": "Perfil",
+    "description": "Los anillos en grande, los fijos (días y minutos) y hasta cuatro objetivos propios.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "goals-add",
+    "title": "Nuevo objetivo",
+    "flow": "Perfil",
+    "description": "Fuerza, cardio o un músculo concreto, y cuántas veces a la semana.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "achievements",
+    "title": "Logros",
+    "flow": "Perfil",
+    "description": "Ocho medallas que suben de bronce a titanio; cuánto falta para el siguiente nivel.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "achievement-tiers",
+    "title": "Logro · Niveles",
+    "flow": "Perfil",
+    "description": "Los cinco niveles de una medalla, lo que pide cada uno y cuándo lo conseguiste.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "profile",
     "title": "Perfil",
     "flow": "Perfil",
-    "description": "Identidad con tus tres cifras (racha, entrenos y logros) y los ajustes agrupados.",
+    "description": "Tú, no la app: cifras, tu cuerpo, tus objetivos y tus medallas. Ajustes tras el engranaje; apariencia en el sol / luna.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -588,45 +686,17 @@
     }
   },
   {
-    "id": "profile-goals",
-    "title": "Objetivos semanales",
+    "id": "settings",
+    "title": "Ajustes",
     "flow": "Perfil",
-    "description": "Objetivos de fuerza, cardio o grupo muscular con progreso.",
+    "description": "Apariencia, perfil, unidades, metodología, inicio y la gestión de la app.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 1960
-    }
-  },
-  {
-    "id": "profile-goals-sheet",
-    "title": "Nuevo objetivo",
-    "flow": "Perfil",
-    "description": "Crear un objetivo semanal en tres campos.",
-    "viewport": {
-      "width": 786,
       "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1960
-    }
-  },
-  {
-    "id": "profile-achievements",
-    "title": "Logros",
-    "flow": "Perfil",
-    "description": "Hitos conseguidos y objetivos por desbloquear.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 3868
     }
   },
   {
@@ -655,20 +725,6 @@
     "full": {
       "width": 786,
       "height": 1824
-    }
-  },
-  {
-    "id": "profile-settings",
-    "title": "Ajustes",
-    "flow": "Perfil",
-    "description": "Perfil, unidades, metodología y pantalla de inicio.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 3946
     }
   },
   {

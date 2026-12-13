@@ -175,11 +175,33 @@ Atlas cuenta la estructura y por qué, cómo se entrena según el objetivo, las 
 reales (y, si algún grupo se queda corto, si es por los días, el material o las molestias), los
 descansos y el cardio. Si sobra tiempo, lo dice: más ejercicios no darían más resultado.
 
-## Rachas y logros
+## Rachas, objetivos y medallas
 
-Racha = semanas consecutivas con al menos N días activos (N configurable). Los descansos no la
-rompen y la semana en curso no la rompe mientras no termine. Los logros se evalúan sobre eventos
-reales y, una vez conseguidos, no se retiran.
+Racha = semanas consecutivas cumpliendo tu objetivo de días (N configurable). Los descansos no la
+rompen y la semana en curso no la rompe mientras no termine.
+
+**Anillos de la semana** (`weekRings.ts`): tres fijos. Días frente a tu objetivo; minutos frente a
+lo planificado (o días × tiempo por sesión del perfil); y **Objetivos**, la suma de lo hecho en
+tus objetivos propios (máximo 4: sesiones de fuerza, de cardio o días de un músculo), cada uno
+hasta su tope. El anillo de series se retiró: sin plan se comparaba con tu propia media y casi
+siempre salía lleno. Los objetivos sin cumplir aparecen en el resumen del domingo.
+
+**Medallas** (`achievements.ts`): ocho familias con cinco niveles cada una (40 medallas):
+
+| Familia | Bronce | Plata | Oro | Platino | Titanio |
+| --- | --- | --- | --- | --- | --- |
+| Constancia (semanas seguidas con tu objetivo de días) | 1 | 4 | 12 | 26 | 52 |
+| Semanas perfectas (días + todos tus objetivos) | 1 | 4 | 12 | 26 | 52 |
+| Entrenamientos completados | 10 | 50 | 100 | 250 | 500 |
+| Récords personales | 1 | 10 | 50 | 150 | 300 |
+| Toneladas levantadas | 10 | 50 | 150 | 500 | 1.000 |
+| Más fuerte (mejora del 1RM estimado en un ejercicio) | 10 % | 25 % | 50 % | 75 % | 100 % |
+| Kilómetros de cardio | 10 | 42 | 100 | 250 | 500 |
+| Horas entrenadas | 10 | 50 | 100 | 250 | 500 |
+
+Cada nivel se guarda como medalla al alcanzarse y no se retira. Las nuevas se celebran al terminar
+el entreno (una a una) y salen en el resumen de la semana. Los logros del sistema anterior no se
+muestran.
 
 ## Anillos de la semana (`weekRings.ts`)
 
