@@ -116,8 +116,7 @@ describe('avisos del plan propuesto', () => {
     const runs = plan.breakdown.filter((b) => /días seguidos/.test(b.label));
     expect(runs).toHaveLength(1);
     expect(runs[0]!.label).toBe('5 días seguidos de entrenamiento');
-    const line = plan.explanation.find((l) => l.startsWith('Compromisos')) ?? '';
-    expect(line.match(/días seguidos/g) ?? []).toHaveLength(1);
+    expect(plan.explanation.join(' ')).not.toMatch(/Compromisos|puntos/);
   });
 
   it('acepta los siete días si el usuario los elige y lo dice en la explicación', () => {
@@ -126,11 +125,12 @@ describe('avisos del plan propuesto', () => {
     expect(plan.explanation.join(' ')).toMatch(/Sin días de descanso/);
   });
 
-  it('las sesiones largas (120 min) se llenan sin pasarse', () => {
+  it('las sesiones largas (120 min) no se llenan de ejercicios: más no da más resultado', () => {
     const plan = generatePlan(profile({ minutesPerDay: { 0: 120, 2: 120, 4: 120 } }), library);
     for (const s of plan.sessions) {
-      expect(s.estimatedMin).toBeLessThanOrEqual(125);
-      expect(s.exercises.length).toBeGreaterThanOrEqual(7);
+      expect(s.exercises.length).toBeLessThanOrEqual(7);
+      expect(s.exercises.length).toBeGreaterThanOrEqual(5);
     }
+    expect(plan.explanation.join(' ')).toMatch(/más ejercicios no darían más resultado/);
   });
 });
