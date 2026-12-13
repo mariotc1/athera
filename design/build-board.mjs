@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const screens = JSON.parse(fs.readFileSync(path.join(root, 'design/screens.json'), 'utf8'));
-const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Perfil'];
+const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Coach', 'Perfil'];
 const byFlow = new Map();
 for (const s of screens) {
   if (!byFlow.has(s.flow)) byFlow.set(s.flow, []);
@@ -39,6 +39,7 @@ const flowNotes = {
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',
   'Progreso': 'Datos reales convertidos en evidencia y decisiones.',
+  'Coach': 'Atlas analiza tus datos: la revisión de la semana, lo que mejorar y qué toca la próxima vez.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
 };
 

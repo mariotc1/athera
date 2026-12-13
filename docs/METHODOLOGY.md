@@ -269,14 +269,28 @@ conservan y se muestran en su detalle.
   («5 días seguidos de entrenamiento»), aunque penaliza más cuanto más larga es; los compromisos
   repetidos se agrupan.
 
+## Revisión semanal (`weeklyReview.ts`)
+
+«Tu semana con Atlas»: en el inicio aparece una sola fila el domingo (semana en curso) y el lunes
+(la que terminó), solo si esa semana hubo entrenos; en Coach está siempre. Muestra días frente al
+objetivo, series y tiempo frente a la semana anterior y:
+
+- **Lo que salió bien**: objetivo de días cumplido, récords de la semana, ≥10 % más series que la
+  semana anterior, grupos grandes trabajados dos días o más (con al menos dos series efectivas ese
+  día) y todas las sesiones del plan hechas. Si no hay nada de eso pero se entrenó, se reconoce lo
+  hecho.
+- **Para la próxima**: días que faltaron para el objetivo, grupos grandes (pierna, pecho, espalda,
+  hombro) sin trabajar con al menos dos días entrenados, y desequilibrio empuje / tirón (más de
+  1,5 veces con al menos 6 series).
+- **Un consejo**: el grupo olvidado, los días que faltaron o, si todo fue bien, progresar.
+
 ## Lo entrenado, como plan (`weekAsPlan.ts`)
 
-- **Guarda esta semana como tu plan**: el domingo, a quien no tiene plan semanal y ha completado
-  al menos dos entrenos esa semana, Atlas le ofrece repetirla. Cada entreno se vuelve una sesión
+- **Guarda esta semana como tu plan**: se propone dentro de «Tu semana con Atlas» a quien no
+  tiene plan semanal y completó al menos dos entrenos esa semana. Cada entreno se vuelve una sesión
   del mismo día con lo realmente hecho: tantas series como completó, el rango planificado (o el
   hecho, con al menos dos repeticiones de margen) y su descanso. Los entrenos libres se nombran por
-  lo que trabajan. «Ahora no» se recuerda para esa semana; el lunes la propuesta desaparece. Si hoy
-  ya entrenó, la sesión de hoy queda como hecha.
+  lo que trabajan. Si hoy ya entrenó, la sesión de hoy queda como hecha.
 - **¿Guardo los cambios en tu plan?**: al terminar una sesión del plan (no durante), si se
   añadieron, quitaron o reordenaron ejercicios, Atlas pregunta una vez si actualiza esa sesión
   para las próximas semanas. Los ejercicios que seguían conservan su prescripción.

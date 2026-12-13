@@ -1,6 +1,6 @@
 /**
- * Captura «Guarda esta semana como tu plan»: el domingo, sin plan y con dos entrenos en la
- * semana, Atlas lo propone en el inicio; al aceptar, se revisa y se le pone nombre.
+ * Captura «Tu semana con Atlas»: el domingo el inicio muestra una fila hacia la revisión
+ * semanal; ahí Atlas resume la semana y, sin plan, propone guardarla como plan.
  *
  * Uso (con la app servida en http://localhost:4174):
  *   node design/capture-week-offer.mjs
@@ -9,7 +9,9 @@
 import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
-  'home-week-offer': ['Inicio · Guarda tu semana', 'El domingo, sin plan y con dos entrenos, Atlas propone repetir esa semana. «Ahora no» no vuelve a preguntar.'],
+  'home-week-review': ['Inicio · Tu semana con Atlas', 'Domingo y lunes, si entrenaste: una sola fila hacia la revisión semanal. Nada más.'],
+  'weekly-review': ['Tu semana con Atlas', 'Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.'],
+  'weekly-review-offer': ['Tu semana · ¿Repetimos?', 'Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.'],
   'week-offer-sheet': ['Tu semana como plan', 'Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.'],
 };
 
@@ -19,10 +21,17 @@ await onboard('Empezar sin plan');
 await logYesterday(['Sentadilla con barra', 'Peso muerto rumano'], { daysAgo: 1 });
 await logYesterday(['Press de banca con barra', 'Remo con barra'], { daysAgo: 3 });
 await page.goto(`${BASE}/`);
-await page.getByText('Buena semana.').waitFor();
-await shot('home-week-offer');
+await page.getByRole('link', { name: /Tu semana con Atlas/ }).waitFor();
+await shot('home-week-review');
+await page.goto(`${BASE}/semana`);
+await page.getByRole('region', { name: 'Veredicto de Atlas' }).waitFor();
+await page.waitForTimeout(600);
+await shot('weekly-review');
+await page.getByRole('button', { name: 'Guardar como mi plan' }).scrollIntoViewIfNeeded();
+await shot('weekly-review-offer');
 await btn('Guardar como mi plan').click();
 await shot('week-offer-sheet');
 await browser.close();
 
-updateManifest('Plan semanal · Empezar', shots, SCREENS);
+updateManifest('Inicio', shots.filter((id) => id === 'home-week-review'), SCREENS);
+updateManifest('Coach', shots.filter((id) => id !== 'home-week-review'), SCREENS);
