@@ -17,8 +17,9 @@ import { AddSessionSheet } from '@/features/planner/components/AddSessionSheet';
 import { useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
+import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
+import { WeekAtAGlance } from './components/WeekAtAGlance';
 import { WeekDots } from './components/WeekDots';
-import { WeekRings, WeekRingsInfo } from './components/WeekRings';
 import { useAtlasBrief, useWeekRings } from './hooks/useHome';
 
 function greeting(): string {
@@ -64,15 +65,8 @@ export default function HomePage() {
     switch (w) {
       case 'streak':
         return rings ? (
-          <section aria-label="Esta semana">
-            <div className="mb-3 flex items-center gap-2">
-              <WeekRingsInfo rings={rings} />
-              <h2 className="flex-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Esta semana</h2>
-              <Link to="/plan" className="-mr-1 inline-flex min-h-9 items-center gap-0.5 px-1 text-caption font-semibold text-accent">
-                Plan <ChevronRight className="size-3.5" aria-hidden />
-              </Link>
-            </div>
-            <WeekRings rings={rings} />
+          <section aria-label="Tu semana y tus logros">
+            <WeekAtAGlance rings={rings} />
             {/* La semana va pegada a sus anillos: es la misma información, día a día. */}
             {weekStrip}
           </section>
@@ -80,7 +74,7 @@ export default function HomePage() {
       case 'today':
         return (
           <div data-tour="today">
-            <TodayPanel sessions={todaySessions} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} onPlanToday={() => setPlanToday(true)} />
+            <TodayPanel sessions={todaySessions} freeToday={(freeWorkouts ?? []).filter((w) => w.date === today)} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} onPlanToday={() => setPlanToday(true)} />
           </div>
         );
       case 'coach':
@@ -130,6 +124,8 @@ export default function HomePage() {
         </header>
 
         <div className="space-y-5 px-5 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:px-0">
+          {/* Domingo y lunes, si esa semana entrenaste: una fila hacia «Tu semana con Atlas». */}
+          <WeeklyReviewEntry className="lg:col-span-2" />
           {prefs.homeWidgets.map((w) => {
             const node = render(w);
             return node ? (

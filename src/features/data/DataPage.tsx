@@ -79,7 +79,7 @@ export default function DataPage() {
 
   return (
     <div>
-      <PageHeader back="/perfil" title="Datos y copias" />
+      <PageHeader back title="Datos y copias" />
       <div className="space-y-6 px-4 lg:max-w-2xl lg:px-0">
         <Card className="flex gap-3 border-warning/30 bg-warning-soft p-4">
           <HardDrive className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />

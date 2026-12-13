@@ -3,10 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { LogoMark, Wordmark } from '@/ui/Logo';
 import { NAV_ITEMS, isNavActive } from './navigation';
+import { NavDot } from './NavDot';
+import { useNavNews } from './useNavNews';
 import type { ReactNode } from 'react';
 
 export function SideNav({ footer }: { footer?: ReactNode }) {
   const { pathname } = useLocation();
+  const news = useNavNews();
   return (
     <aside className="sticky top-0 hidden h-dvh w-[252px] shrink-0 flex-col border-r border-border/70 bg-bg-elevated px-4 py-7 lg:flex">
       <Link to="/" className="mb-10 flex items-center gap-3 px-2">
@@ -20,6 +23,7 @@ export function SideNav({ footer }: { footer?: ReactNode }) {
         <ul className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item, pathname);
+            const fresh = news[item.to];
             const Icon = item.icon;
             return (
               <li key={item.to} data-tour={item.tourId}>
@@ -38,7 +42,10 @@ export function SideNav({ footer }: { footer?: ReactNode }) {
                       transition={{ type: 'spring', stiffness: 520, damping: 40 }}
                     />
                   ) : null}
-                  <Icon className="relative size-5" aria-hidden />
+                  <span className="relative">
+                    <Icon className="size-5" aria-hidden />
+                    {fresh ? <NavDot className="-top-0.5 -right-1" /> : null}
+                  </span>
                   <span className="relative">{item.label}</span>
                 </Link>
               </li>

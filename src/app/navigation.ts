@@ -14,7 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Inicio', icon: House, match: ['/'], tourId: 'nav-home' },
   { to: '/plan', label: 'Plan', icon: CalendarDays, match: ['/plan', '/ejercicios'], tourId: 'nav-plan' },
   { to: '/progreso', label: 'Progreso', icon: ChartNoAxesColumnIncreasing, match: ['/progreso', '/historial'], tourId: 'nav-progress' },
-  { to: '/coach', label: 'Coach', icon: BrainCircuit, match: ['/coach'], tourId: 'nav-coach' },
+  { to: '/coach', label: 'Coach', icon: BrainCircuit, match: ['/coach', '/semana'], tourId: 'nav-coach' },
   { to: '/perfil', label: 'Perfil', icon: CircleUserRound, match: ['/perfil'], tourId: 'nav-profile' },
 ];
 

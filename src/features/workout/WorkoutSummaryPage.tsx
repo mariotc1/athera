@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDownRight, ArrowUpRight, Minus, Target } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
-import { nextTargets } from '@/domain/nextTargets';
+import { loadIncrementKg, nextTargets } from '@/domain/nextTargets';
 import { groupsFromSnapshots } from '@/domain/planning';
 import type { PersonalRecord, WeightUnit } from '@/domain/types';
 import { workoutTotals } from '@/domain/workoutMetrics';
@@ -19,6 +19,8 @@ import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useWorkoutBundle, useWorkoutRecords } from './hooks/useWorkout';
 import { RecordList } from './components/RecordList';
+import { PlanChangesPrompt } from './components/PlanChangesPrompt';
+import { MedalUnlock } from './components/MedalUnlock';
 import { recordValue } from './recordText';
 
 const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
@@ -51,17 +53,19 @@ export default function WorkoutSummaryPage() {
   const data = useTrainingData();
   const previous = useLiveQuery(() => (id ? workoutService.findPreviousComparable(id) : null), [id]);
   const navigate = useNavigate();
+  const location = useLocation();
   const reduce = useReducedMotion();
+  // Medallas ganadas con este entreno: se celebran al entrar y se quitan del historial al cerrar.
+  const medals = (location.state as { medals?: { id: string; evidence: string }[] } | null)?.medals ?? [];
 
   const targets = useMemo(() => {
     if (!bundle || !data || !prefs) return [];
     const ids = bundle.exercises.map((e) => e.exerciseId);
-    const lbStep = 5 * 0.45359237;
     return nextTargets(data, {
       today: todayKey(),
       priority: ids,
       limit: 20,
-      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+      increment: (we, w) => loadIncrementKg(we.snapshot, w, prefs.weightUnit),
     })
       .filter((tg) => ids.includes(tg.exerciseId))
       .slice(0, 3);
@@ -95,6 +99,7 @@ export default function WorkoutSummaryPage() {
 
   return (
     <div className="relative min-h-dvh">
+      {medals.length ? <MedalUnlock medals={medals} onDone={() => navigate(location.pathname, { replace: true, state: null })} /> : null}
       <HeroGlow height={520} />
       <div className="relative mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <header className="flex flex-col items-center text-center">
@@ -149,6 +154,7 @@ export default function WorkoutSummaryPage() {
         </dl>
 
         <div className="mt-4 space-y-4">
+          <PlanChangesPrompt workout={workout} exercises={exercises} sets={sets} />
           {records.length ? (
             <section aria-label="Récords" className={cn(SURFACE, 'border-accent/25 p-4')}>
               <RecordList records={records} unit={unit} />

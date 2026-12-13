@@ -1,5 +1,6 @@
 import type { Discomfort, TrainingPlace } from '@/domain/planner/assistantProfile';
-import type { Equipment, TrainingGroup, TrainingObjective } from '@/domain/types';
+import type { Equipment, ExperienceLevel, TrainingGroup, TrainingObjective } from '@/domain/types';
+import { maxExercisesPerSession } from '@/domain/planner/programming';
 import { t } from '@/i18n/es';
 
 /**
@@ -9,12 +10,12 @@ import { t } from '@/i18n/es';
  */
 
 export const GOAL_REACTION: Record<TrainingObjective, string> = {
-  hypertrophy: 'Intentaré que cada músculo se trabaje dos veces por semana, si tus días lo permiten.',
-  strength: 'Me centraré en los grandes grupos y en que recuperes bien entre sesiones.',
-  fat_loss: 'Fuerza para conservar músculo y cardio para gastar más: te propongo 2 días.',
-  health: 'Un poco de todo, sin pasarnos, con un día de cardio.',
-  endurance: 'Más cardio, 3 días, y fuerza para que el cuerpo aguante.',
-  performance: 'Fuerza general y algo de cardio para complementar tu deporte.',
+  hypertrophy: 'Entre 6 y 15 repeticiones cerca del fallo, y cada músculo dos veces por semana si tus días lo permiten.',
+  strength: 'Los básicos primero y pesados: pocas repeticiones con descansos largos.',
+  fat_loss: 'Fuerza para conservar músculo, descansos más cortos y cardio: te propongo 2 días.',
+  health: 'Cargas moderadas, sin llegar al fallo, y un día de cardio.',
+  endurance: 'Más repeticiones, descansos cortos y 3 días de cardio.',
+  performance: 'Básicos pesados y rápidos, con algo de cardio para tu deporte.',
 };
 
 export function daysReaction(count: number): string {
@@ -27,11 +28,11 @@ export function daysReaction(count: number): string {
   return 'Siete días, sin descanso. Repartiré la carga lo mejor posible, pero escucha a tu cuerpo.';
 }
 
-/** Ejercicios aproximados que caben en una sesión (unos 9-10 minutos por ejercicio con descansos). */
-export function minutesReaction(minutes: number): string {
-  const n = Math.max(2, Math.round((minutes - 5) / 9.5));
+/** Ejercicios que caben en una sesión: los mismos que usará el planificador para tu nivel. */
+export function minutesReaction(minutes: number, experience: ExperienceLevel = 'intermediate'): string {
+  const n = maxExercisesPerSession(minutes, experience);
   if (minutes <= 30) return `Sesiones cortas e intensas: unos ${n} ejercicios.`;
-  if (minutes > 90) return 'Sesiones largas: más ejercicios por sesión y descansos sin prisa.';
+  if (minutes > 90) return `Sesiones largas: unos ${n} ejercicios con más series y descansos sin prisa. Más ejercicios no darían más resultado.`;
   return `${minutes} min dan para unos ${n} ejercicios, calentamiento incluido.`;
 }
 

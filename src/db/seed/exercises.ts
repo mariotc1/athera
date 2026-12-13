@@ -111,6 +111,12 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     errors: ['Dejar caer la cadera.'],
   }),
   ex({
+    id: 'pike-push-up', es: 'Flexiones en pica', en: 'Pike Push-up', aka: ['Pike push-up'],
+    cat: 'shoulders', p: ['front_delts'], s: ['triceps', 'side_delts'], eq: ['bodyweight'], mp: 'vertical_push', d: 'intermediate', type: 'bodyweight_reps', rest: 90,
+    how: ['Desde flexión, sube la cadera hasta formar una V invertida.', 'Baja la cabeza hacia el suelo entre las manos doblando los codos.', 'Empuja hasta estirar los brazos.'],
+    tips: ['Con los pies en un banco es más difícil.'],
+  }),
+  ex({
     id: 'dips-chest', es: 'Fondos en paralelas', en: 'Parallel Bar Dips',
     cat: 'chest', p: ['chest', 'triceps'], s: ['front_delts'], eq: ['bodyweight'], mp: 'vertical_push', d: 'advanced', type: 'bodyweight_reps', rest: 120,
     how: ['Sujétate en las paralelas con los brazos extendidos.', 'Inclina ligeramente el torso y baja hasta que los hombros queden a la altura de los codos.', 'Empuja hasta extender.'],
@@ -136,6 +142,18 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     how: ['Siéntate con los muslos bajo los soportes.', 'Tira de la barra hacia la parte alta del pecho llevando los codos hacia abajo.', 'Sube controlando hasta estirar los dorsales.'],
     tips: ['Inicia el movimiento deprimiendo las escápulas.'],
     errors: ['Inclinarse hacia atrás en exceso.', 'Tirar detrás de la nuca.'],
+  }),
+  ex({
+    id: 'inverted-row', es: 'Remo invertido', en: 'Inverted Row', aka: ['Remo australiano'],
+    cat: 'back', p: ['lats', 'upper_back'], s: ['biceps', 'rear_delts'], eq: ['bodyweight'], mp: 'horizontal_pull', d: 'beginner', type: 'bodyweight_reps', rest: 90,
+    how: ['Túmbate bajo una barra baja o una mesa firme y agárrala.', 'Con el cuerpo recto, tira del pecho hacia la barra.', 'Baja despacio hasta estirar los brazos.'],
+    tips: ['Cuanto más vertical estés, más fácil.'],
+    errors: ['Dejar caer la cadera.'],
+  }),
+  ex({
+    id: 'band-row', es: 'Remo con banda', en: 'Band Row',
+    cat: 'back', p: ['upper_back', 'lats'], s: ['biceps', 'rear_delts'], eq: ['band'], mp: 'horizontal_pull', d: 'beginner', rest: 60,
+    how: ['Ancla la banda a la altura del pecho.', 'Tira llevando los codos atrás y juntando las escápulas.', 'Vuelve despacio.'],
   }),
   ex({
     id: 'barbell-row', es: 'Remo con barra', en: 'Barbell Row', aka: ['Remo inclinado'],
@@ -208,6 +226,11 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     errors: ['Balancear el torso.', 'Encoger los trapecios.'],
   }),
   ex({
+    id: 'band-lateral-raise', es: 'Elevación lateral con banda', en: 'Band Lateral Raise',
+    cat: 'shoulders', p: ['side_delts'], eq: ['band'], mp: 'isolation', d: 'beginner', rest: 45,
+    how: ['Pisa la banda y agárrala a los lados.', 'Eleva los brazos hasta la altura de los hombros.', 'Baja controlando.'],
+  }),
+  ex({
     id: 'lateral-raise-cable', es: 'Elevación lateral en polea', en: 'Cable Lateral Raise',
     cat: 'shoulders', p: ['side_delts'], eq: ['cable'], mp: 'isolation', rest: 60,
     how: ['Polea baja al lado contrario del brazo que trabaja.', 'Eleva el brazo lateralmente hasta la altura del hombro.', 'Baja con control.'],
@@ -247,6 +270,11 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     how: ['Mancuernas a los lados con las palmas al frente.', 'Flexiona los codos alternando o a la vez.', 'Baja con control.'],
   }),
   ex({
+    id: 'band-curl', es: 'Curl con banda', en: 'Band Curl',
+    cat: 'biceps', p: ['biceps'], eq: ['band'], mp: 'isolation', d: 'beginner', rest: 45,
+    how: ['Pisa la banda con los pies a la anchura de la cadera.', 'Flexiona los codos sin moverlos de los costados.', 'Baja despacio.'],
+  }),
+  ex({
     id: 'hammer-curl', es: 'Curl martillo', en: 'Hammer Curl',
     cat: 'biceps', p: ['biceps', 'forearms'], eq: ['dumbbell'], mp: 'isolation', d: 'beginner', rest: 60,
     how: ['Agarre neutro, palmas enfrentadas.', 'Flexiona los codos manteniendo la muñeca neutra.', 'Baja despacio.'],
@@ -274,6 +302,11 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     cat: 'triceps', p: ['triceps'], eq: ['cable'], mp: 'isolation', d: 'beginner', rest: 60,
     how: ['Polea alta con barra o cuerda.', 'Codos pegados al torso, extiende hacia abajo.', 'Sube hasta 90° sin mover los codos.'],
     errors: ['Separar los codos del cuerpo.'],
+  }),
+  ex({
+    id: 'band-pushdown', es: 'Extensión de tríceps con banda', en: 'Band Pushdown',
+    cat: 'triceps', p: ['triceps'], eq: ['band'], mp: 'isolation', d: 'beginner', rest: 45,
+    how: ['Ancla la banda por encima de la cabeza.', 'Con los codos pegados, estira los brazos hacia abajo.', 'Vuelve despacio.'],
   }),
   ex({
     id: 'overhead-triceps-extension-cable', es: 'Extensión de tríceps sobre la cabeza', en: 'Overhead Cable Triceps Extension',
@@ -320,6 +353,12 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     id: 'goblet-squat', es: 'Sentadilla goblet', en: 'Goblet Squat',
     cat: 'legs', p: ['quads', 'glutes'], s: ['adductors', 'abs'], eq: ['dumbbell', 'kettlebell'], mp: 'squat', d: 'beginner', rest: 90,
     how: ['Sujeta una mancuerna o kettlebell pegada al pecho.', 'Baja entre las rodillas con el torso erguido.', 'Sube empujando con todo el pie.'],
+  }),
+  ex({
+    id: 'bodyweight-squat', es: 'Sentadilla sin peso', en: 'Bodyweight Squat', aka: ['Sentadilla libre'],
+    cat: 'legs', p: ['quads', 'glutes'], s: ['adductors', 'hamstrings'], eq: ['bodyweight'], mp: 'squat', d: 'beginner', type: 'bodyweight_reps', rest: 60,
+    how: ['Pies a la anchura de los hombros, puntas algo abiertas.', 'Baja llevando la cadera atrás hasta que los muslos queden paralelos.', 'Sube empujando el suelo.'],
+    tips: ['Cuando te resulte fácil, pasa a la sentadilla búlgara o a la goblet.'],
   }),
   ex({
     id: 'leg-press', es: 'Prensa de piernas', en: 'Leg Press',
@@ -424,6 +463,12 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     cat: 'calves', p: ['calves'], eq: ['machine'], mp: 'isolation', d: 'beginner', rest: 60,
     how: ['Puntas en el borde de la plataforma.', 'Baja los talones hasta estirar.', 'Sube lo más alto posible y mantén un instante.'],
     tips: ['Una pausa en el estiramiento evita el rebote del tendón.'],
+  }),
+  ex({
+    id: 'bodyweight-calf-raise', es: 'Elevación de gemelos sin peso', en: 'Bodyweight Calf Raise',
+    cat: 'calves', p: ['calves'], eq: ['bodyweight'], mp: 'isolation', d: 'beginner', type: 'bodyweight_reps', rest: 45,
+    how: ['De pie en el borde de un escalón, talones fuera.', 'Sube de puntillas todo lo que puedas.', 'Baja despacio por debajo del escalón.'],
+    tips: ['A una pierna es mucho más difícil.'],
   }),
   ex({
     id: 'seated-calf-raise', es: 'Elevación de gemelos sentado', en: 'Seated Calf Raise',

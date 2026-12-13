@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { achievementRepository, goalRepository, recordRepository } from '@/db/repositories';
-import { evaluateAchievements } from '@/domain/achievements';
+import { evaluateFamilies, validUnlocked } from '@/domain/achievements';
 import { weeklyStreak } from '@/domain/analytics';
 import { localRuleCoach, type Insight } from '@/domain/coach';
 import { todayKey, weekStartOf } from '@/domain/dates';
@@ -56,16 +56,13 @@ export function useGoalProgress() {
   return useMemo(() => (data ? { goals: data.goals, progress: weeklyGoalProgress(data.goals, weekStartOf(todayKey()), data) } : undefined), [data]);
 }
 
+/** Estado de cada familia de medallas y las medallas ya ganadas (más recientes primero). */
 export function useAchievements() {
   const data = useTrainingData();
   const prefs = usePreferences();
   return useMemo(() => {
     if (!data || !prefs) return undefined;
-    const unlocked = new Map(data.unlocked.map((u) => [u.id, u]));
-    return evaluateAchievements({ today: todayKey(), ...data, weeklyTarget: prefs.weeklyActiveTarget }).map(({ def, result }) => ({
-      def,
-      result,
-      unlocked: unlocked.get(def.id) ?? null,
-    }));
+    const statuses = evaluateFamilies({ today: todayKey(), ...data, weeklyTarget: prefs.weeklyActiveTarget });
+    return { statuses, unlocked: validUnlocked(data.unlocked) };
   }, [data, prefs]);
 }

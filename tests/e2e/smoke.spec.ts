@@ -8,13 +8,16 @@ test('navegación principal y tema oscuro', async ({ page }) => {
     ['Plan', 'Plan'],
     ['Progreso', 'Progreso'],
     ['Coach', 'Coach'],
-    ['Perfil', 'Perfil'],
+    ['Perfil', 'Lucía'],
   ] as const) {
     await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: label }).click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     // Ninguna pestaña desborda en horizontal.
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), label).toBeLessThanOrEqual(0);
   }
+  // La apariencia se cambia de un toque con el sol / luna del perfil y, con más opciones, en Ajustes.
+  await page.getByRole('button', { name: /Cambiar a modo (claro|oscuro)/ }).click();
+  await page.getByRole('link', { name: 'Ajustes' }).click();
   await page.getByRole('tab', { name: 'Oscuro' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   // Sin desbordamiento horizontal.
@@ -34,4 +37,28 @@ test('funciona sin conexión tras la primera carga', async ({ page, context }) =
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Progreso' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Progreso' })).toBeVisible();
   await context.setOffline(false);
+});
+
+test('objetivos: los anillos llevan a tus objetivos y se añade uno propio', async ({ page }) => {
+  await onboard(page, 'demo');
+  await page.getByRole('link', { name: /^Tu semana./ }).click();
+  await expect(page).toHaveURL(/\/objetivos/);
+  await page.getByRole('button', { name: 'Añade tu primer objetivo' }).click();
+  await page.getByRole('radio', { name: /Sesiones de cardio/ }).click();
+  await page.getByRole('button', { name: 'Añadir objetivo' }).click();
+  await expect(page.getByText('Objetivo añadido')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tus objetivos' })).toContainText('sesiones de cardio');
+});
+
+test('logros: la colección muestra las medallas con sus cinco niveles', async ({ page }) => {
+  await onboard(page, 'skip');
+  await page.getByRole('link', { name: /Tus logros/ }).click();
+  await expect(page).toHaveURL(/\/perfil\/logros/);
+  await expect(page.getByRole('region', { name: 'Tu colección' })).toContainText('/40');
+  await page.getByRole('button', { name: /Constancia/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Titanio');
+  await page.keyboard.press('Escape');
+  // Volver regresa a donde estabas (el inicio), no al perfil.
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page).toHaveURL(/\/$/);
 });

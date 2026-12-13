@@ -94,30 +94,114 @@ Al mover una sesión se evalúa cada fecha candidata: fecha pasada, día ocupado
 grupos con series relevantes (≥ 3) dentro de la ventana estimada y concentración de 3+ días
 seguidos. Se sugieren las dos mejores fechas sin avisos.
 
-## Planificador (`planner/engine.ts`)
+## Cómo programa Atlas (`planner/programming.ts`, `planner/engine.ts`)
 
-Candidatos: estructuras (cuerpo completo, torso/pierna, empuje/tirón/pierna, dividida) × días
-elegidos dentro de los disponibles × desplazamientos. Puntuación base 100:
+Determinista y explicable: las mismas respuestas dan el mismo plan, y cada decisión sale de una
+regla escrita aquí.
+
+### Estructura de la semana
+
+Candidatos por días de fuerza: cuerpo completo, torso / pierna, empuje / tirón / pierna y, con 5
+días, rutina dividida por grupos. Se asignan a las combinaciones de días más espaciadas y se
+puntúan (base 100):
 
 | Penaliza | Recompensa |
 | --- | --- |
-| Grupo incluido sin estímulo (−20, −40 si prioritario) | Grupo 2+ veces/semana (+5, +12 si prioritario) |
-| Prioritario solo 1 vez (−10) | Descansos repartidos (+6) |
-| Mismo grupo intenso en días consecutivos (−8 / −18) | Sesión que aprovecha el tiempo (+2) |
-| 3+ días seguidos (−6) | |
+| Grupo sin trabajo en la semana (−20; −4 brazos y gemelos; −40 prioritario) | Grupo 2+ veces/semana (+5, +12 prioritario) |
+| Prioritario solo 1 vez (−10) | Volumen semanal en rango (+2 por grupo) |
+| Volumen por debajo del rango (−6; −12 prioritario) | Descansos repartidos (+6) |
+| Volumen por encima del rango (−4) | Principiante con ≤3 días en cuerpo completo (+25) |
+| Mismo grupo exigido dos días seguidos (−8 / −18) | Principiante con 4 días en torso / pierna (+10) |
+| 3+ días seguidos (−6 por día extra) | Fuerza o deporte en cuerpo completo o torso / pierna (+8) |
 | Sesión más larga que el tiempo disponible (−15) | |
-| Reparto superior/inferior muy desigual (−10) | |
+| Rutina dividida (cada músculo 1 vez; −25, −40 principiante) | |
 
-Los ejercicios se eligen por equipamiento, preferencias, ejercicios/patrones a evitar y
-experiencia, compuestos primero, hasta llenar el tiempo disponible. Regenerar ofrece la siguiente
-mejor alternativa estructural. La duración se estima como calentamiento (5 min) + preparación por
-ejercicio + series × (45 s + descanso).
+Solo cuenta lo que se puede entrenar: si con tu material no existe ningún curl, no se penaliza
+la falta de bíceps.
 
-## Rachas y logros
+### Sesiones por huecos de movimiento
 
-Racha = semanas consecutivas con al menos N días activos (N configurable). Los descansos no la
-rompen y la semana en curso no la rompe mientras no termine. Los logros se evalúan sobre eventos
-reales y, una vez conseguidos, no se retiran.
+Cada tipo de sesión es una lista ordenada de huecos (press horizontal, tirón vertical, bisagra,
+elevaciones laterales…). Se rellenan en orden de importancia hasta el tiempo y el máximo de
+ejercicios (`(min − 10) / 8`, entre 3 y 6 / 7 / 8 según el nivel). Así un empuje nunca lleva
+deltoide posterior y nunca hay cuatro presses de pecho seguidos. El orden de ejecución es
+básicos → accesorios → aislamientos; los grupos prioritarios van antes dentro de su nivel y con
+una serie más (salvo principiantes).
+
+Elección dentro de cada hueco: preferidos del usuario, preferencia del hueco (el primer press
+plano, la bisagra con rumano antes que un swing), material según el perfil (barra en los básicos
+de quien ya entrena para fuerza o músculo; máquinas y mancuernas para quien empieza o busca
+salud), y dificultad (mejor de tu nivel; si no, más sencillo antes que más difícil). En un
+gimnasio no se usan sustitutos de casa (bandas, remo invertido). Hay variedad entre sesiones,
+pero solo entre las tres mejores opciones de cada hueco. En fuerza se repite el mismo básico para
+practicarlo.
+
+### Prescripción por objetivo (nivel intermedio)
+
+| Objetivo | Básico | Accesorio | Aislamiento |
+| --- | --- | --- | --- |
+| Fuerza | 4 × 4–6, 3 min | 3 × 6–8, 2,5 min | 3 × 8–12, 90 s |
+| Músculo | 3 × 6–10, 2,5 min | 3 × 8–12, 105 s | 3 × 10–15, 75 s |
+| Perder grasa | 3 × 6–10, 2 min | 3 × 8–12, 90 s | 3 × 12–15, 60 s |
+| Estar en forma | 3 × 8–12, 105 s | 3 × 10–12, 90 s | 2 × 12–15, 60 s |
+| Resistencia | 3 × 10–15, 75 s | 3 × 12–15, 60 s | 2 × 15–20, 45 s |
+| Deporte | 4 × 3–6, 3 min | 3 × 6–10, 2 min | 3 × 10–12, 75 s |
+
+Principiante: nunca menos de 6 repeticiones y una serie menos en aislamientos. Ejercicios con el
+propio peso sencillos: 10–20 repeticiones. Gemelos y core: rangos altos.
+
+### Volumen semanal
+
+Series por grupo grande: principiante 6–10, intermedio 10–16, avanzado 12–20, escaladas por
+objetivo (músculo ×1; grasa ×0,9; fuerza ×0,85; deporte ×0,8; salud y resistencia ×0,7). Brazos,
+gemelos y core ×0,6 (ya trabajan en los multiarticulares); prioridades ×1,25; glúteo tolera ×1,5
+por arriba. Cómo se cuentan: principal 1 serie; secundario 0,5 solo en grupos grandes; la zona
+lumbar cuenta medio de espalda, el trapecio como secundario no cuenta y en sentadillas el glúteo
+cuenta medio. Si falta volumen se suman series (repartidas, si caben en el tiempo) o un ejercicio;
+si sobra, se quitan series de aislamientos o un accesorio duplicado. Máximo 10 series de un grupo
+por sesión y 5 por ejercicio.
+
+### Cardio
+
+Minutos por objetivo (sesión / bloque final): grasa 35 / 20, resistencia 40 / 20, salud y deporte
+30 / 15, músculo y fuerza 25 / 15. Primero en días libres; si no caben, como bloque final
+reservando su tiempo antes de rellenar la sesión, mejor tras torso que tras pierna. Actividad:
+de bajo impacto con molestias de rodilla o espalda; suave (caminar, elíptica, bici) para quien
+empieza o busca salud.
+
+### Explicación
+
+Atlas cuenta la estructura y por qué, cómo se entrena según el objetivo, las series semanales
+reales (y, si algún grupo se queda corto, si es por los días, el material o las molestias), los
+descansos y el cardio. Si sobra tiempo, lo dice: más ejercicios no darían más resultado.
+
+## Rachas, objetivos y medallas
+
+Racha = semanas consecutivas cumpliendo tu objetivo de días (N configurable). Los descansos no la
+rompen y la semana en curso no la rompe mientras no termine.
+
+**Anillos de la semana** (`weekRings.ts`): tres fijos. Días frente a tu objetivo; minutos frente a
+lo que fijes a mano o, si no, a lo planificado (o días × tiempo por sesión del perfil); y **Objetivos**, la suma de lo hecho en
+tus objetivos propios (máximo 4: sesiones de fuerza, de cardio o días de un músculo), cada uno
+hasta su tope. El anillo de series se retiró: sin plan se comparaba con tu propia media y casi
+siempre salía lleno. Los objetivos sin cumplir aparecen en el resumen del domingo.
+
+**Medallas** (`achievements.ts`): ocho familias con cinco niveles cada una (40 medallas):
+
+| Familia | Bronce | Plata | Oro | Platino | Titanio |
+| --- | --- | --- | --- | --- | --- |
+| Constancia (semanas seguidas con tu objetivo de días) | 1 | 4 | 12 | 26 | 52 |
+| Semanas perfectas (días + todos tus objetivos) | 1 | 4 | 12 | 26 | 52 |
+| Entrenamientos completados | 10 | 50 | 100 | 250 | 500 |
+| Récords personales | 1 | 10 | 50 | 150 | 300 |
+| Toneladas levantadas | 10 | 50 | 150 | 500 | 1.000 |
+| Más fuerte (mejora del 1RM estimado en un ejercicio) | 10 % | 25 % | 50 % | 75 % | 100 % |
+| Kilómetros de cardio | 10 | 42 | 100 | 250 | 500 |
+| Horas entrenadas | 10 | 50 | 100 | 250 | 500 |
+
+Cada nivel se guarda como medalla al alcanzarse y no se retira. Las nuevas se celebran al terminar
+el entreno (una a una) y salen en el resumen de la semana. Los logros del sistema anterior no se
+muestran.
 
 ## Anillos de la semana (`weekRings.ts`)
 
@@ -207,13 +291,45 @@ conservan y se muestran en su detalle.
   («5 días seguidos de entrenamiento»), aunque penaliza más cuanto más larga es; los compromisos
   repetidos se agrupan.
 
+## Revisión semanal (`weeklyReview.ts`)
+
+«Tu semana con Atlas» se calcula en directo con lo registrado (un entreno el domingo por la noche
+entra al momento). Se anuncia —tarjeta de Atlas en el inicio y un punto que late en Coach— el
+domingo (semana en curso) y el lunes (la que terminó), solo si esa semana hubo entrenos. El
+domingo no se anuncia si aún queda una sesión planificada para hoy: se anuncia el lunes. Al
+abrirlo se da por visto y deja de anunciarse; si después se registra otro entreno de esa semana,
+vuelve como «Resumen actualizado». En Coach está siempre. Muestra días frente al
+objetivo, series y tiempo frente a la semana anterior y:
+
+- **Lo que salió bien**: objetivo de días cumplido, récords de la semana, ≥10 % más series que la
+  semana anterior, grupos grandes trabajados dos días o más (con al menos dos series efectivas ese
+  día) y todas las sesiones del plan hechas. Si no hay nada de eso pero se entrenó, se reconoce lo
+  hecho.
+- **Para la próxima**: días que faltaron para el objetivo, grupos grandes (pierna, pecho, espalda,
+  hombro) sin trabajar con al menos dos días entrenados, y desequilibrio empuje / tirón (más de
+  1,5 veces con al menos 6 series).
+- **Un consejo**: el grupo olvidado, los días que faltaron o, si todo fue bien, progresar.
+
+## Lo entrenado, como plan (`weekAsPlan.ts`)
+
+- **Guarda esta semana como tu plan**: se propone dentro de «Tu semana con Atlas» a quien no
+  tiene plan semanal y completó al menos dos entrenos esa semana. Cada entreno se vuelve una sesión
+  del mismo día con lo realmente hecho: tantas series como completó, el rango planificado (o el
+  hecho, con al menos dos repeticiones de margen) y su descanso. Los entrenos libres se nombran por
+  lo que trabajan. Si hoy ya entrenó, la sesión de hoy queda como hecha.
+- **¿Guardo los cambios en tu plan?**: al terminar una sesión del plan (no durante), si se
+  añadieron, quitaron o reordenaron ejercicios, Atlas pregunta una vez si actualiza esa sesión
+  para las próximas semanas. Los ejercicios que seguían conservan su prescripción.
+
 ## Próximo objetivo (`nextTargets.ts`)
 
-Coach propone qué superar en cada ejercicio reciente (últimas 4 semanas) con **doble progresión**:
-si la serie top llegó al techo del rango planificado (o a 12 sin rango), se sube carga (2 kg en
-mancuernas, 2,5 kg en el resto, 5 lb en libras) y se vuelve al suelo del rango (u 8); si no, una
-repetición más con el mismo peso. Se priorizan los ejercicios de la próxima sesión planificada y se
-indica si llevas varias sesiones sin mejorar.
+Doble progresión con todas las series: se sube carga solo cuando todas las series con el peso más
+alto llegan al techo del rango (si solo llega la primera, el objetivo es «todas las series»); por
+debajo del suelo del rango, el objetivo es volver a él. Incremento (`loadIncrementKg`):
+mancuernas 1 kg hasta 10 kg y 2 kg después; barra en pierna y bisagras con 40 kg o más, 5 kg;
+resto, 2,5 kg; en libras, 5 lb (10 lb en barra de pierna pesada). Se priorizan los ejercicios de
+la próxima sesión planificada y se avisa si llevas varias sesiones sin mejorar (Coach propone
+entonces una semana un 10 % más ligera).
 
 ## Coach (`coach/rules.ts`)
 

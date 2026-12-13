@@ -211,7 +211,7 @@ export function TimeStep({ profile, onChange }: StepProps) {
           label="Varía según el día"
         />
       </div>
-      <AtlasReacts text={minutesReaction(perDay ? Math.min(...values) : common)} />
+      <AtlasReacts text={minutesReaction(perDay ? Math.min(...values) : common, profile.experience)} />
     </div>
   );
 }

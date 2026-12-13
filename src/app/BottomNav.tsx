@@ -3,9 +3,12 @@ import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptics';
 import { NAV_ITEMS, isNavActive } from './navigation';
+import { NavDot } from './NavDot';
+import { useNavNews } from './useNavNews';
 
 export function BottomNav() {
   const { pathname } = useLocation();
+  const news = useNavNews();
   return (
     <nav
       aria-label="Navegación principal"
@@ -20,6 +23,7 @@ export function BottomNav() {
               <Link
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
+                aria-label={news[item.to] ? `${item.label}: ${news[item.to]}` : undefined}
                 onClick={() => haptic('light')}
                 className={cn(
                   'relative flex h-full flex-col items-center justify-center gap-[4px] text-[0.6875rem] font-semibold transition-colors',
@@ -33,7 +37,10 @@ export function BottomNav() {
                     transition={{ type: 'spring', stiffness: 520, damping: 38 }}
                   />
                 ) : null}
-                <Icon className="relative size-[22px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                <span className="relative">
+                  <Icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                  {news[item.to] ? <NavDot className="-top-0.5 -right-1" /> : null}
+                </span>
                 <span className="relative tracking-[0.01em]">{item.label}</span>
               </Link>
             </li>

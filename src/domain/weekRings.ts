@@ -1,20 +1,20 @@
-import { inRange, weeklyBuckets, type AnalyticsInput } from './analytics';
+import { inRange, type AnalyticsInput } from './analytics';
 import { addDaysKey } from './dates';
+import { weeklyGoalProgress } from './goals';
 import { isActiveSession } from './scheduling';
-import type { DateKey, ScheduledSession } from './types';
-import { workoutTotals } from './workoutMetrics';
+import type { DateKey, ScheduledSession, WeeklyGoal } from './types';
 
 /**
- * Anillos de la semana en curso (lunes-domingo), al estilo de los anillos de actividad.
- * Solo usan datos registrados; los objetivos salen de lo que el usuario ha decidido:
+ * Anillos de la semana en curso (lunes-domingo), al estilo de los anillos de actividad. Tres
+ * fijos y solo con datos registrados:
  *
- * - Días: días activos frente al objetivo semanal de días (el mismo que la racha).
- * - Series: series de trabajo frente a las planificadas esta semana. Sin plan, la referencia
- *   es la media de las 4 semanas anteriores con actividad. Sin historial, no hay objetivo.
- * - Minutos: tiempo entrenado frente a la duración estimada de las sesiones de la semana.
- *   Sin plan, días objetivo × duración por sesión indicada en el perfil (si existe).
+ * - Días: días activos frente a tu objetivo semanal de días (el mismo que la racha).
+ * - Minutos: tiempo entrenado frente a lo que fijes a mano o, si no, a la duración estimada de las
+ *   sesiones de la semana (sin plan, días objetivo × duración por sesión indicada en el perfil).
+ * - Objetivos: lo que llevas de los objetivos que tú eliges (dos días de pierna, dos de cardio…),
+ *   cada uno hasta su tope. Sin objetivos, el anillo invita a crear uno.
  */
-export type RingKey = 'days' | 'sets' | 'minutes';
+export type RingKey = 'days' | 'minutes' | 'goals';
 
 export interface Ring {
   key: RingKey;
@@ -22,7 +22,7 @@ export interface Ring {
   /** null cuando no hay una referencia honesta con la que comparar. */
   target: number | null;
   /** Origen del objetivo, para explicarlo en la interfaz. */
-  targetSource: 'goal' | 'plan' | 'average' | 'profile' | null;
+  targetSource: 'goal' | 'plan' | 'profile' | 'custom' | 'manual' | null;
 }
 
 export interface WeekRingsInput {
@@ -32,44 +32,48 @@ export interface WeekRingsInput {
   weeklyActiveTarget: number;
   /** Minutos por sesión del perfil de planificación, si el usuario los indicó. */
   minutesPerSession?: number;
+  /** Minutos fijados a mano por el usuario: mandan sobre el plan y el perfil. */
+  minutesTarget?: number | null;
+  goals?: readonly WeeklyGoal[];
 }
+
+/** Máximo de objetivos propios: más de cuatro anillos de detalle dejan de leerse de un vistazo. */
+export const MAX_CUSTOM_GOALS = 4;
+
+/** Objetivos propios: los fijos (días) no cuentan aquí. */
+export const customGoals = (goals: readonly WeeklyGoal[]) => goals.filter((g) => g.active && g.type !== 'active_days');
 
 export function ringProgress(ring: Ring): number {
   if (!ring.target) return 0;
   return Math.min(1, ring.value / ring.target);
 }
 
-export function weekRings({ data, weekStart, sessions, weeklyActiveTarget, minutesPerSession }: WeekRingsInput): Ring[] {
+export function weekRings({ data, weekStart, sessions, weeklyActiveTarget, minutesPerSession, minutesTarget: manual, goals = [] }: WeekRingsInput): Ring[] {
   const weekEnd = addDaysKey(weekStart, 6);
   const scoped = inRange(data, { from: weekStart, to: weekEnd });
-  const totals = workoutTotals(scoped.exercises, scoped.sets);
   const activeDays = new Set(scoped.workouts.map((w) => w.date)).size;
   const minutes = Math.round(scoped.workouts.reduce((acc, w) => acc + (w.durationSec ?? 0), 0) / 60);
 
   const planned = sessions.filter((s) => s.date >= weekStart && s.date <= weekEnd && isActiveSession(s));
-  const plannedSets = planned.reduce((acc, s) => acc + s.exercises.reduce((n, e) => n + (e.durationMin ? 0 : e.sets), 0), 0);
   const plannedMinutes = planned.reduce((acc, s) => acc + (s.estimatedMin ?? 0), 0);
-
-  let setsTarget: number | null = plannedSets || null;
-  let setsSource: Ring['targetSource'] = plannedSets ? 'plan' : null;
-  if (!setsTarget) {
-    const previous = weeklyBuckets(data, { from: addDaysKey(weekStart, -28), to: addDaysKey(weekStart, -1) }).filter((b) => b.workingSets > 0);
-    if (previous.length) {
-      setsTarget = Math.round(previous.reduce((acc, b) => acc + b.workingSets, 0) / previous.length);
-      setsSource = 'average';
-    }
-  }
-
   let minutesTarget: number | null = plannedMinutes || null;
   let minutesSource: Ring['targetSource'] = plannedMinutes ? 'plan' : null;
   if (!minutesTarget && minutesPerSession) {
     minutesTarget = weeklyActiveTarget * minutesPerSession;
     minutesSource = 'profile';
   }
+  if (manual) {
+    minutesTarget = manual;
+    minutesSource = 'manual';
+  }
+
+  const progress = weeklyGoalProgress(customGoals(goals), weekStart, data);
+  const goalsTarget = progress.reduce((n, p) => n + p.target, 0);
+  const goalsValue = progress.reduce((n, p) => n + Math.min(p.current, p.target), 0);
 
   return [
     { key: 'days', value: activeDays, target: weeklyActiveTarget, targetSource: 'goal' },
-    { key: 'sets', value: totals.workingSets, target: setsTarget, targetSource: setsSource },
     { key: 'minutes', value: minutes, target: minutesTarget, targetSource: minutesSource },
+    { key: 'goals', value: goalsValue, target: goalsTarget || null, targetSource: goalsTarget ? 'custom' : null },
   ];
 }

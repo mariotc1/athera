@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
-import type { ExperienceLevel, HomeWidget, TrainingObjective, WeightUnit } from '@/domain/types';
+import { ArrowDown, ArrowUp, Database, Download, Info } from 'lucide-react';
+import type { ExperienceLevel, HomeWidget, ThemePreference, TrainingObjective, WeightUnit } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { requestNotificationPermission } from '@/lib/notify';
 import { toast } from '@/stores/uiStore';
-import { Card, ChipGroup, Field, IconButton, InfoTip, NumberStepper, PageHeader, PageSkeleton, SectionTitle, Segmented, Select, Switch, TextInput } from '@/ui';
+import { Card, ChipGroup, Field, IconButton, InfoTip, ListRow, NumberStepper, PageHeader, PageSkeleton, SectionTitle, Segmented, Select, Sheet, Switch, TextInput } from '@/ui';
+import { LogoMark } from '@/ui/Logo';
+import { DB_SCHEMA_VERSION } from '@/db/database';
+import { InstallGuide } from './InstallGuide';
 import { usePreferences, useUpdatePreferences } from './hooks/usePreferences';
 
 const WIDGET_LABELS: Record<HomeWidget, string> = {
-  streak: 'Anillos de la semana',
+  streak: 'Tus objetivos y logros',
   today: 'Entrenamiento de hoy',
   coach: 'Atlas, tu coach',
   week: 'Tu semana',
@@ -22,6 +25,8 @@ export default function SettingsPage() {
   const prefs = usePreferences();
   const update = useUpdatePreferences();
   const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [install, setInstall] = useState(false);
+  const [about, setAbout] = useState(false);
   if (!prefs) return <PageSkeleton />;
 
   const name = nameDraft ?? prefs.displayName;
@@ -40,6 +45,20 @@ export default function SettingsPage() {
     <div>
       <PageHeader back="/perfil" title="Ajustes" subtitle="Los cambios se guardan automáticamente." />
       <div className="space-y-7 px-4 lg:max-w-2xl lg:px-0">
+        <section className="space-y-3">
+          <SectionTitle>Apariencia</SectionTitle>
+          <Segmented<ThemePreference>
+            options={[
+              { value: 'system', label: 'Sistema' },
+              { value: 'light', label: 'Claro' },
+              { value: 'dark', label: 'Oscuro' },
+            ]}
+            value={prefs.theme}
+            onChange={(theme) => void update({ theme })}
+            ariaLabel="Tema"
+          />
+        </section>
+
         <section className="space-y-4">
           <SectionTitle>Perfil</SectionTitle>
           <Field label="Nombre" htmlFor="s-name" error={nameError}>
@@ -131,7 +150,7 @@ export default function SettingsPage() {
           </Card>
         </section>
 
-        <section className="space-y-3 pb-6">
+        <section className="space-y-3">
           <SectionTitle>Pantalla de inicio</SectionTitle>
           <Card className="divide-y divide-border overflow-hidden">
             {prefs.homeWidgets.map((w, i) => (
@@ -158,7 +177,30 @@ export default function SettingsPage() {
             ))}
           </Card>
         </section>
+
+        <section className="space-y-3 pb-6">
+          <SectionTitle>Aplicación</SectionTitle>
+          <div className="divide-y divide-border overflow-hidden rounded-[24px] border border-border bg-surface/70">
+            <ListRow to="/perfil/datos" icon={<Database className="size-4" />} title="Datos y copias de seguridad" subtitle="Exportar, importar o restablecer" />
+            <ListRow onClick={() => setInstall(true)} icon={<Download className="size-4" />} title="Instalar la aplicación" />
+            <ListRow onClick={() => setAbout(true)} icon={<Info className="size-4" />} title="Acerca de ATHÉRA" />
+          </div>
+        </section>
       </div>
+      <InstallGuide open={install} onClose={() => setInstall(false)} />
+      <Sheet open={about} onClose={() => setAbout(false)} title="Acerca de ATHÉRA">
+        <div className="space-y-3 text-body text-text-2">
+          <div className="flex items-center gap-3">
+            <LogoMark className="size-10" />
+            <div>
+              <p className="font-bold text-text">ATHÉRA {__APP_VERSION__}</p>
+              <p className="text-caption">Entrena con propósito.</p>
+            </div>
+          </div>
+          <p>Planificación, registro y análisis de entrenamiento. Funciona sin conexión y sin cuentas: todos tus datos se guardan en este dispositivo y no se envían a ningún servidor.</p>
+          <p className="text-caption text-text-3">Versión del esquema de datos: {DB_SCHEMA_VERSION}. Tipografía Inter (SIL Open Font License).</p>
+        </div>
+      </Sheet>
     </div>
   );
 }

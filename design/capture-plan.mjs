@@ -110,6 +110,17 @@ await page.getByRole('link', { name: /Editar mi semana tipo/ }).click();
 await page.waitForURL(/semanal/);
 await shot('plan-weekly');
 await page.goto(`${BASE}/plan`);
+// Si hoy es descanso, se abre el primer día con sesión (de la semana que viene si hace falta).
+if ((await page.locator('a[href^="/plan/sesion/"]').count()) === 0) {
+  await page.getByRole('button', { name: 'Semana siguiente' }).click();
+  const withSession = page.getByRole('tab', { name: /^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)/ });
+  for (let i = 0; i < (await withSession.count()); i++) {
+    if (!(await withSession.nth(i).getAttribute('aria-label')).endsWith('descanso')) {
+      await withSession.nth(i).click();
+      break;
+    }
+  }
+}
 await page.locator('a[href^="/plan/sesion/"]').first().click();
 await page.waitForURL(/sesion/);
 await shot('plan-session');

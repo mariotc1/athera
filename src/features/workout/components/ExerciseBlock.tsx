@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Copy, History, Info, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { NextTarget } from '@/domain/nextTargets';
+import { TARGET_HINT, type NextTarget } from '@/domain/nextTargets';
 import { suggestSetValues } from '@/domain/setSuggestion';
 import { describeSet } from '@/domain/workoutMetrics';
 import type { ExerciseSet, WeightUnit, WorkoutExercise } from '@/domain/types';
@@ -130,7 +130,7 @@ export function ExerciseBlock({
                     {todayGoal ? (
                       <p className="mt-1 font-semibold text-accent">
                         Hoy: <span className="tabular">{todayGoal}</span>
-                        <span className="font-normal text-text-3"> · {target!.reason === 'more_weight' ? 'sube peso' : '+1 repetición'}</span>
+                        <span className="font-normal text-text-3"> · {TARGET_HINT[target!.reason]}</span>
                       </p>
                     ) : null}
                     {plan ? <p className={cn('text-text-3', (prevSummary || todayGoal) && 'mt-0.5')}>{plan}</p> : null}

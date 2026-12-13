@@ -28,4 +28,4 @@ await page.getByText('Tu cuerpo hoy').first().evaluate((el) => window.scrollTo({
 await shot('coach-recovery');
 await browser.close();
 
-updateManifest('Progreso', shots, SCREENS);
+updateManifest('Coach', shots, SCREENS);

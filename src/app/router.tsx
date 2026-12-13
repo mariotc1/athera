@@ -25,6 +25,7 @@ const AnatomyPage = lazy(() => import('@/features/anatomy/AnatomyPage'));
 const AssistantPage = lazy(() => import('@/features/assistant/AssistantPage'));
 const ProgressPage = lazy(() => import('@/features/progress/ProgressPage'));
 const CoachPage = lazy(() => import('@/features/coach/CoachPage'));
+const WeeklyReviewPage = lazy(() => import('@/features/coach/WeeklyReviewPage'));
 const LibraryPage = lazy(() => import('@/features/library/LibraryPage'));
 const ExerciseDetailPage = lazy(() => import('@/features/library/ExerciseDetailPage'));
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'));
@@ -54,9 +55,11 @@ export const router = createBrowserRouter([
           { path: 'historial', element: <HistoryPage /> },
           { path: 'historial/:id', element: <WorkoutDetailPage /> },
           { path: 'coach', element: <CoachPage /> },
+          { path: 'semana', element: <WeeklyReviewPage /> },
           { path: 'perfil', element: <ProfilePage /> },
           { path: 'perfil/ajustes', element: <SettingsPage /> },
-          { path: 'perfil/objetivos', element: <GoalsPage /> },
+          { path: 'objetivos', element: <GoalsPage /> },
+          { path: 'perfil/objetivos', element: <Navigate to="/objetivos" replace /> },
           { path: 'perfil/logros', element: <AchievementsPage /> },
           { path: 'perfil/medidas', element: <MeasurementsPage /> },
           { path: 'perfil/datos', element: <DataPage /> },
