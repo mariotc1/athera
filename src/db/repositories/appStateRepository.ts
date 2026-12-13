@@ -21,4 +21,6 @@ export const APP_STATE_KEYS = {
   lastBackupAt: 'lastBackupAt',
   /** Recorrido guiado pendiente tras el onboarding. */
   tourPending: 'tourPending',
+  /** Último resumen semanal visto: semana y entrenos que tenía (ver `weeklyReview.reviewEntryState`). */
+  weeklyReviewSeen: 'weeklyReviewSeen',
 } as const;

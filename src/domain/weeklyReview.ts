@@ -144,3 +144,26 @@ export function reviewedWeek(param: string | null, today: DateKey): DateKey {
 }
 
 export const weekLabelOf = (weekStart: DateKey, today: DateKey) => (weekStartOf(today) === weekStart ? 'Tu semana' : 'Tu semana pasada');
+
+/** Lo que el usuario ya vio del resumen: la semana y cuántos entrenos tenía entonces. */
+export interface ReviewSeen {
+  weekStart: DateKey;
+  workouts: number;
+}
+
+export type ReviewEntryState = 'hidden' | 'new' | 'updated';
+
+/**
+ * Si el resumen se anuncia (en el inicio y con un punto en Coach):
+ * - solo el domingo (semana en curso) y el lunes (la que terminó), si esa semana hubo entrenos;
+ * - el domingo no, si aún queda una sesión planificada para hoy (se anuncia el lunes);
+ * - una vez visto, deja de anunciarse… salvo que después se registre otro entreno de esa semana:
+ *   entonces vuelve como «actualizado».
+ */
+export function reviewEntryState({ today, workouts, pendingToday, seen }: { today: DateKey; workouts: number; pendingToday: boolean; seen: ReviewSeen | null }): ReviewEntryState {
+  const weekStart = reviewWeekFor(today);
+  if (!weekStart || workouts === 0) return 'hidden';
+  if (weekdayOf(today) === 6 && pendingToday) return 'hidden';
+  if (seen?.weekStart === weekStart) return workouts > seen.workouts ? 'updated' : 'hidden';
+  return 'new';
+}

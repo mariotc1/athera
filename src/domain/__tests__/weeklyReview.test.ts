@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewTeaser, reviewWeekFor, weeklyReview } from '@/domain/weeklyReview';
+import { reviewEntryState, reviewTeaser, reviewWeekFor, weeklyReview } from '@/domain/weeklyReview';
 import { set, snapshot, workout, workoutExercise } from '@/test/factories';
 
 const legs = snapshot({ nameEs: 'Sentadilla', primaryMuscles: ['quads', 'glutes'], category: 'legs' });
@@ -40,5 +40,27 @@ describe('revisión semanal', () => {
     expect(r.wins.length).toBeGreaterThan(0);
     const empty = weeklyReview({ data: week(), weekStart: '2026-11-23', sessions: [], weeklyActiveTarget: 3 });
     expect(empty).toMatchObject({ tone: 'empty', headline: 'Semana de descanso', wins: [], improve: [] });
+  });
+});
+
+describe('cuándo se anuncia el resumen', () => {
+  const sunday = '2026-12-13';
+  it('domingo y lunes con entrenos; nunca entre semana ni sin entrenos', () => {
+    expect(reviewEntryState({ today: sunday, workouts: 2, pendingToday: false, seen: null })).toBe('new');
+    expect(reviewEntryState({ today: '2026-12-14', workouts: 2, pendingToday: false, seen: null })).toBe('new');
+    expect(reviewEntryState({ today: '2026-12-10', workouts: 2, pendingToday: false, seen: null })).toBe('hidden');
+    expect(reviewEntryState({ today: sunday, workouts: 0, pendingToday: false, seen: null })).toBe('hidden');
+  });
+
+  it('el domingo espera si queda una sesión planificada para hoy', () => {
+    expect(reviewEntryState({ today: sunday, workouts: 3, pendingToday: true, seen: null })).toBe('hidden');
+    expect(reviewEntryState({ today: '2026-12-14', workouts: 3, pendingToday: true, seen: null })).toBe('new');
+  });
+
+  it('visto, desaparece; con un entreno nuevo vuelve como actualizado', () => {
+    const seen = { weekStart: '2026-12-07', workouts: 2 };
+    expect(reviewEntryState({ today: sunday, workouts: 2, pendingToday: false, seen })).toBe('hidden');
+    expect(reviewEntryState({ today: sunday, workouts: 3, pendingToday: false, seen })).toBe('updated');
+    expect(reviewEntryState({ today: sunday, workouts: 2, pendingToday: false, seen: { weekStart: '2026-11-30', workouts: 5 } })).toBe('new');
   });
 });
