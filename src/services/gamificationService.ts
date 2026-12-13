@@ -1,16 +1,23 @@
 import { achievementRepository, goalRepository, preferencesRepository, recordRepository } from '@/db/repositories';
-import { evaluateAchievements, type AchievementDef } from '@/domain/achievements';
+import { evaluateFamilies, reachedMedals } from '@/domain/achievements';
+import { MAX_CUSTOM_GOALS } from '@/domain/weekRings';
 import { todayKey } from '@/domain/dates';
 import type { GoalType, TrainingGroup, UnlockedAchievement, WeeklyGoal } from '@/domain/types';
 import { createId, nowIso } from '@/lib/id';
 import { historyService } from './historyService';
 
+/** Medalla recién ganada: su id («constancy:gold») y la cifra que la desbloqueó. */
+export interface NewMedal {
+  id: string;
+  evidence: string;
+}
+
 export const gamificationService = {
   /**
-   * Evalúa los logros con los datos reales y persiste los nuevos.
-   * Los ya desbloqueados nunca se retiran: se ganaron con eventos reales.
+   * Evalúa las medallas con los datos reales y guarda las nuevas (cada nivel es una medalla).
+   * Las ya ganadas nunca se retiran. Devuelve las nuevas, de menor a mayor nivel, para celebrarlas.
    */
-  async evaluateAndPersist(): Promise<AchievementDef[]> {
+  async evaluateAndPersist(): Promise<NewMedal[]> {
     const [data, records, goals, prefs, unlocked] = await Promise.all([
       historyService.loadAll(),
       recordRepository.listAll(),
@@ -19,16 +26,18 @@ export const gamificationService = {
       achievementRepository.listAll(),
     ]);
     const have = new Set(unlocked.map((a) => a.id));
-    const results = evaluateAchievements({ today: todayKey(), ...data, records, goals, weeklyTarget: prefs.weeklyActiveTarget });
-    const fresh = results.filter((r) => r.result.unlocked && !have.has(r.def.id));
+    const statuses = evaluateFamilies({ today: todayKey(), ...data, records, goals, weeklyTarget: prefs.weeklyActiveTarget });
+    const fresh = reachedMedals(statuses).filter((m) => !have.has(m.id));
     const now = nowIso();
-    await achievementRepository.bulkPut(fresh.map((r): UnlockedAchievement => ({ id: r.def.id, unlockedAt: now, evidence: r.result.evidence })));
-    return fresh.map((r) => r.def);
+    await achievementRepository.bulkPut(fresh.map((m): UnlockedAchievement => ({ id: m.id, unlockedAt: now, evidence: m.evidence })));
+    return fresh.map((m) => ({ id: m.id, evidence: m.evidence }));
   },
 
   async addGoal(type: GoalType, target: number, group?: TrainingGroup): Promise<WeeklyGoal> {
     if (!Number.isInteger(target) || target < 1 || target > 14) throw new Error('El objetivo debe estar entre 1 y 14');
     if (type === 'group_sessions' && !group) throw new Error('Elige un grupo muscular');
+    const current = (await goalRepository.listAll()).filter((g) => g.active && g.type !== 'active_days');
+    if (type !== 'active_days' && current.length >= MAX_CUSTOM_GOALS) throw new Error(`Como mucho ${MAX_CUSTOM_GOALS} objetivos: quita uno para añadir otro`);
     const goal: WeeklyGoal = { id: createId(), type, target, group: type === 'group_sessions' ? group : undefined, active: true, createdAt: nowIso() };
     await goalRepository.put(goal);
     return goal;

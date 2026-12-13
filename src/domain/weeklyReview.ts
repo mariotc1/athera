@@ -2,7 +2,10 @@ import { inRange, type AnalyticsInput } from './analytics';
 import { addDaysKey, weekdayOf, weekStartOf } from './dates';
 import { MUSCLE_GROUP } from './muscles';
 import { isActiveSession } from './scheduling';
-import type { DateKey, PersonalRecord, ScheduledSession, TrainingGroup } from './types';
+import type { DateKey, PersonalRecord, ScheduledSession, TrainingGroup, UnlockedAchievement, WeeklyGoal } from './types';
+import { TIER_LABEL, validUnlocked } from './achievements';
+import { weeklyGoalProgress } from './goals';
+import { customGoals } from './weekRings';
 import { workoutTotals } from './workoutMetrics';
 
 /**
@@ -25,7 +28,7 @@ export interface WeeklyReview {
 }
 
 export interface WeeklyReviewInput {
-  data: AnalyticsInput & { records?: readonly PersonalRecord[] };
+  data: AnalyticsInput & { records?: readonly PersonalRecord[]; goals?: readonly WeeklyGoal[]; unlocked?: readonly UnlockedAchievement[] };
   weekStart: DateKey;
   sessions: readonly ScheduledSession[];
   weeklyActiveTarget: number;
@@ -97,6 +100,14 @@ export function weeklyReview({ data, weekStart, sessions, weeklyActiveTarget }: 
   const doneFromPlan = planned.filter((s) => s.status === 'completed').length;
   if (planned.length >= 2 && doneFromPlan === planned.length) wins.push(`Hiciste todas las sesiones de tu plan (${doneFromPlan}).`);
 
+  // Medallas ganadas esta semana.
+  const medals = validUnlocked(data.unlocked ?? []).filter((u) => u.unlockedAt.slice(0, 10) >= weekStart && u.unlockedAt.slice(0, 10) <= addDaysKey(weekStart, 6));
+  if (medals.length) wins.push(`${medals.length === 1 ? 'Nueva medalla' : `${medals.length} medallas nuevas`}: ${listEs(medals.slice(0, 3).map((m) => `${m.family.title} ${TIER_LABEL[m.tier].toLowerCase()}`))}.`);
+
+  // Tus objetivos de la semana.
+  const goals = weeklyGoalProgress(customGoals(data.goals ?? []), weekStart, data);
+  if (goals.length && goals.every((g) => g.met)) wins.push(`Cumpliste todos tus objetivos: ${listEs(goals.map((g) => g.label))}.`);
+
   // Siempre algo que reconocer si entrenaste: cada sesión suma.
   if (!wins.length && now.days > 0) wins.push(`${now.days} ${now.days === 1 ? 'día entrenado' : 'días entrenados'} y ${now.sets} series hechas: cada sesión suma.`);
 
@@ -104,6 +115,7 @@ export function weeklyReview({ data, weekStart, sessions, weeklyActiveTarget }: 
   if (now.days > 0 && now.days < target) improve.push(`Te ${target - now.days === 1 ? 'faltó 1 día' : `faltaron ${target - now.days} días`} para tu objetivo de ${target}.`);
   const missed = BIG.filter((b) => !daysByGroup.has(b.key)).map((b) => b.label);
   if (now.days >= 2 && missed.length && missed.length < BIG.length) improve.push(`No trabajaste ${listEs(missed)} esta semana.`);
+  for (const g of goals.filter((x) => !x.met)) improve.push(`Objetivo sin cumplir: ${g.label} (${g.current} de ${g.target}).`);
   if (setsBy.push >= 6 && setsBy.push > setsBy.pull * 1.5) improve.push('Más empuje que tirón: equilibrar con remos y jalones cuida el hombro.');
   if (setsBy.pull >= 6 && setsBy.pull > setsBy.push * 1.5) improve.push('Más tirón que empuje: añade algo de pecho u hombro para equilibrar.');
 

@@ -43,6 +43,23 @@ describe('revisión semanal', () => {
   });
 });
 
+describe('objetivos y medallas en el resumen', () => {
+  it('dice qué objetivos se cumplieron y cuáles no, y las medallas de la semana', () => {
+    const d = week();
+    const goals = [
+      { id: 'g1', type: 'strength_sessions' as const, target: 3, active: true, createdAt: '' },
+      { id: 'g2', type: 'cardio_sessions' as const, target: 2, active: true, createdAt: '' },
+    ];
+    const unlocked = [{ id: 'constancy:silver', unlockedAt: '2026-12-10T18:00:00.000Z', evidence: '4 semanas' }, { id: 'sessions:bronze', unlockedAt: '2026-11-01T00:00:00.000Z', evidence: '' }];
+    const r = weeklyReview({ data: { ...d, goals, unlocked }, weekStart: '2026-12-07', sessions: [], weeklyActiveTarget: 3 });
+    expect(r.wins.join(' ')).toMatch(/Nueva medalla: Constancia plata/);
+    expect(r.improve.join(' ')).toMatch(/Objetivo sin cumplir: 2 sesiones de cardio \(0 de 2\)/);
+    expect(r.wins.join(' ')).not.toMatch(/Cumpliste todos tus objetivos/);
+    const easy = weeklyReview({ data: { ...d, goals: [goals[0]!] }, weekStart: '2026-12-07', sessions: [], weeklyActiveTarget: 3 });
+    expect(easy.wins.join(' ')).toMatch(/Cumpliste todos tus objetivos: 3 sesiones de fuerza/);
+  });
+});
+
 describe('cuándo se anuncia el resumen', () => {
   const sunday = '2026-12-13';
   it('domingo y lunes con entrenos; nunca entre semana ni sin entrenos', () => {

@@ -1,9 +1,20 @@
 import { addDaysKey, weekStartOf } from './dates';
 import { exerciseProgress, weeklyStreak } from './analytics';
 import { weeklyGoalProgress } from './goals';
-import type { DateKey, ExerciseSet, PersonalRecord, WeeklyGoal, Workout, WorkoutExercise } from './types';
+import { workoutTotals } from './workoutMetrics';
+import type { DateKey, ExerciseSet, PersonalRecord, UnlockedAchievement, WeeklyGoal, Workout, WorkoutExercise } from './types';
 
-const shortDate = (d: DateKey) => `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+/**
+ * Logros como medallas con niveles (bronce → plata → oro → platino → titanio). Cada familia mide
+ * algo real y acumulado; subir de nivel cuesta cada vez más. Nada premia entrenar a diario: la
+ * constancia es semanal y respeta los descansos. Una vez ganada, una medalla no se retira.
+ */
+
+export type Tier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'titanium';
+export const TIERS: readonly Tier[] = ['bronze', 'silver', 'gold', 'platinum', 'titanium'];
+export const TIER_LABEL: Record<Tier, string> = { bronze: 'Bronce', silver: 'Plata', gold: 'Oro', platinum: 'Platino', titanium: 'Titanio' };
+
+export type AchievementIcon = 'flame' | 'target' | 'dumbbell' | 'trophy' | 'weight' | 'trending' | 'route' | 'clock';
 
 export interface AchievementContext {
   today: DateKey;
@@ -15,168 +26,178 @@ export interface AchievementContext {
   weeklyTarget: number;
 }
 
-export interface AchievementResult {
-  unlocked: boolean;
-  evidence: string;
-  progress?: { current: number; target: number };
-}
-
-export interface AchievementDef {
+export interface AchievementFamily {
   id: string;
   title: string;
-  description: string;
-  icon: 'flag' | 'calendar' | 'flame' | 'trophy' | 'trending' | 'target' | 'heart' | 'medal' | 'route';
-  evaluate: (ctx: AchievementContext) => AchievementResult;
+  icon: AchievementIcon;
+  /** Umbral de cada nivel, de bronce a titanio. */
+  thresholds: readonly [number, number, number, number, number];
+  /** Qué hay que conseguir para un umbral («12 semanas seguidas cumpliendo tu objetivo»). */
+  goal: (n: number) => string;
+  /** Valor actual («12 semanas»). */
+  format: (n: number) => string;
+  measure: (ctx: AchievementContext) => number;
 }
 
 const completed = (ctx: AchievementContext) => ctx.workouts.filter((w) => w.status === 'completed');
-const activeDates = (ctx: AchievementContext) => completed(ctx).map((w) => w.date);
+const nf = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const plural = (n: number, one: string, many: string) => `${nf(n)} ${n === 1 ? one : many}`;
 
-function sessionsMilestone(id: string, n: number, title: string): AchievementDef {
-  return {
-    id,
-    title,
-    description: `Completa ${n} entrenamientos.`,
-    icon: 'medal',
-    evaluate: (ctx) => {
-      const c = completed(ctx).length;
-      return { unlocked: c >= n, evidence: `${c} entrenamientos completados`, progress: { current: Math.min(c, n), target: n } };
+/** Semanas en las que se cumplió el objetivo de días y, si los hay, todos los objetivos semanales. */
+export function perfectWeeks(ctx: AchievementContext): number {
+  const done = completed(ctx);
+  const first = done.map((w) => w.date).sort()[0];
+  if (!first) return 0;
+  const active = ctx.goals.filter((g) => g.active);
+  let n = 0;
+  for (let w = weekStartOf(first); w <= ctx.today; w = addDaysKey(w, 7)) {
+    // La semana en curso cuenta en cuanto se cumple; las pasadas, si se cumplieron.
+    const days = new Set(done.filter((x) => x.date >= w && x.date <= addDaysKey(w, 6)).map((x) => x.date)).size;
+    if (days < ctx.weeklyTarget) continue;
+    if (active.length && !weeklyGoalProgress(active, w, ctx).every((g) => g.met)) continue;
+    n += 1;
+  }
+  return n;
+}
+
+function bestStrengthGainPct(ctx: AchievementContext): number {
+  let best = 0;
+  const ids = new Set(ctx.exercises.filter((e) => e.snapshot.type === 'weight_reps').map((e) => e.exerciseId));
+  for (const id of ids) {
+    const pts = exerciseProgress(id, ctx).filter((p) => p.bestE1rm !== null);
+    if (pts.length < 2) continue;
+    best = Math.max(best, Math.max(...pts.slice(1).map((p) => p.bestE1rm!)) / pts[0]!.bestE1rm! - 1);
+  }
+  return Math.round(best * 100);
+}
+
+export const FAMILIES: readonly AchievementFamily[] = [
+  {
+    id: 'constancy',
+    title: 'Constancia',
+    icon: 'flame',
+    thresholds: [1, 4, 12, 26, 52],
+    goal: (n) => `${plural(n, 'semana', 'semanas seguidas')} cumpliendo tu objetivo de días`,
+    format: (n) => plural(n, 'semana', 'semanas'),
+    measure: (ctx) => weeklyStreak(completed(ctx).map((w) => w.date), ctx.weeklyTarget, ctx.today).best,
+  },
+  {
+    id: 'perfect_weeks',
+    title: 'Semanas perfectas',
+    icon: 'target',
+    thresholds: [1, 4, 12, 26, 52],
+    goal: (n) => `${plural(n, 'semana', 'semanas')} cumpliendo todos tus objetivos`,
+    format: (n) => plural(n, 'semana', 'semanas'),
+    measure: perfectWeeks,
+  },
+  {
+    id: 'sessions',
+    title: 'Entrenamientos',
+    icon: 'dumbbell',
+    thresholds: [10, 50, 100, 250, 500],
+    goal: (n) => `Completa ${nf(n)} entrenamientos`,
+    format: (n) => plural(n, 'entreno', 'entrenos'),
+    measure: (ctx) => completed(ctx).length,
+  },
+  {
+    id: 'records',
+    title: 'Récords',
+    icon: 'trophy',
+    thresholds: [1, 10, 50, 150, 300],
+    goal: (n) => `Consigue ${plural(n, 'récord personal', 'récords personales')}`,
+    format: (n) => plural(n, 'récord', 'récords'),
+    measure: (ctx) => ctx.records.length,
+  },
+  {
+    id: 'tonnage',
+    title: 'Toneladas',
+    icon: 'weight',
+    thresholds: [10, 50, 150, 500, 1000],
+    goal: (n) => `Levanta ${nf(n)} toneladas en total`,
+    format: (n) => `${nf(n)} t`,
+    measure: (ctx) => {
+      const ids = new Set(completed(ctx).map((w) => w.id));
+      return Math.floor(workoutTotals(ctx.exercises.filter((e) => ids.has(e.workoutId)), ctx.sets.filter((s) => ids.has(s.workoutId))).volumeKg / 100) / 10;
     },
+  },
+  {
+    id: 'stronger',
+    title: 'Más fuerte',
+    icon: 'trending',
+    thresholds: [10, 25, 50, 75, 100],
+    goal: (n) => `Mejora un ${n} % tu 1RM estimado en un ejercicio`,
+    format: (n) => `+${n} %`,
+    measure: bestStrengthGainPct,
+  },
+  {
+    id: 'cardio_km',
+    title: 'Kilómetros',
+    icon: 'route',
+    thresholds: [10, 42, 100, 250, 500],
+    goal: (n) => `Acumula ${nf(n)} km de cardio`,
+    format: (n) => `${nf(n)} km`,
+    measure: (ctx) => {
+      const ids = new Set(completed(ctx).map((w) => w.id));
+      return Math.floor(ctx.exercises.filter((e) => ids.has(e.workoutId)).reduce((a, e) => a + (e.cardio?.distanceKm ?? 0), 0) * 10) / 10;
+    },
+  },
+  {
+    id: 'hours',
+    title: 'Horas',
+    icon: 'clock',
+    thresholds: [10, 50, 100, 250, 500],
+    goal: (n) => `Entrena ${nf(n)} horas en total`,
+    format: (n) => `${nf(n)} h`,
+    measure: (ctx) => Math.floor(completed(ctx).reduce((a, w) => a + (w.durationSec ?? 0), 0) / 360) / 10,
+  },
+];
+
+export const TOTAL_MEDALS = FAMILIES.length * TIERS.length;
+
+export const achievementId = (family: string, tier: Tier) => `${family}:${tier}`;
+
+export interface FamilyStatus {
+  family: AchievementFamily;
+  value: number;
+  /** Nivel más alto alcanzado (o null si ninguno). */
+  tier: Tier | null;
+  /** Siguiente nivel y su umbral (null si ya es titanio). */
+  next: { tier: Tier; target: number } | null;
+}
+
+export function familyStatus(family: AchievementFamily, value: number): FamilyStatus {
+  const reached = family.thresholds.filter((t) => value >= t).length;
+  return {
+    family,
+    value,
+    tier: reached ? TIERS[reached - 1]! : null,
+    next: reached < TIERS.length ? { tier: TIERS[reached]!, target: family.thresholds[reached]! } : null,
   };
 }
 
-function cardioKm(ctx: AchievementContext): number {
-  const ids = new Set(completed(ctx).map((w) => w.id));
-  return ctx.exercises.filter((e) => ids.has(e.workoutId)).reduce((a, e) => a + (e.cardio?.distanceKm ?? 0), 0);
+export function evaluateFamilies(ctx: AchievementContext): FamilyStatus[] {
+  return FAMILIES.map((f) => familyStatus(f, f.measure(ctx)));
 }
 
-/**
- * Logros. Todos se evalúan sobre eventos reales almacenados; ninguno premia entrenar a diario
- * (las rachas son semanales y respetan los descansos).
- */
-export const ACHIEVEMENTS: AchievementDef[] = [
-  {
-    id: 'first_workout',
-    title: 'Primer paso',
-    description: 'Completa tu primer entrenamiento.',
-    icon: 'flag',
-    evaluate: (ctx) => {
-      const first = [...completed(ctx)].sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0];
-      return { unlocked: !!first, evidence: first ? `«${first.name}», ${shortDate(first.date)}` : '', progress: { current: first ? 1 : 0, target: 1 } };
-    },
-  },
-  {
-    id: 'first_week',
-    title: 'Semana completa',
-    description: 'Cumple tu objetivo de días activos en una semana.',
-    icon: 'calendar',
-    evaluate: (ctx) => {
-      const s = weeklyStreak(activeDates(ctx), ctx.weeklyTarget, ctx.today);
-      return { unlocked: s.best >= 1, evidence: `Objetivo de ${ctx.weeklyTarget} días cumplido`, progress: { current: Math.min(1, s.best), target: 1 } };
-    },
-  },
-  {
-    id: 'first_month',
-    title: 'Un mes de constancia',
-    description: 'Cumple tu objetivo semanal 4 semanas seguidas.',
-    icon: 'flame',
-    evaluate: (ctx) => {
-      const s = weeklyStreak(activeDates(ctx), ctx.weeklyTarget, ctx.today);
-      return { unlocked: s.best >= 4, evidence: `Mejor racha: ${s.best} semanas`, progress: { current: Math.min(4, s.best), target: 4 } };
-    },
-  },
-  {
-    id: 'streak_12',
-    title: 'Hábito consolidado',
-    description: 'Cumple tu objetivo semanal 12 semanas seguidas.',
-    icon: 'flame',
-    evaluate: (ctx) => {
-      const s = weeklyStreak(activeDates(ctx), ctx.weeklyTarget, ctx.today);
-      return { unlocked: s.best >= 12, evidence: `Mejor racha: ${s.best} semanas`, progress: { current: Math.min(12, s.best), target: 12 } };
-    },
-  },
-  {
-    id: 'first_record',
-    title: 'Primer récord',
-    description: 'Supera por primera vez una de tus mejores marcas.',
-    icon: 'trophy',
-    evaluate: (ctx) => {
-      const r = [...ctx.records].sort((a, b) => a.achievedAt.localeCompare(b.achievedAt))[0];
-      return { unlocked: !!r, evidence: r ? `${r.exerciseName}` : '', progress: { current: r ? 1 : 0, target: 1 } };
-    },
-  },
-  {
-    id: 'records_10',
-    title: 'Coleccionista de marcas',
-    description: 'Consigue 10 récords personales.',
-    icon: 'trophy',
-    evaluate: (ctx) => ({ unlocked: ctx.records.length >= 10, evidence: `${ctx.records.length} récords`, progress: { current: Math.min(10, ctx.records.length), target: 10 } }),
-  },
-  {
-    id: 'strength_progress',
-    title: 'Más fuerte',
-    description: 'Mejora un 10 % el 1RM estimado de un ejercicio respecto a tu primera sesión.',
-    icon: 'trending',
-    evaluate: (ctx) => {
-      let best = 0;
-      let name = '';
-      const ids = new Set(ctx.exercises.filter((e) => e.snapshot.type === 'weight_reps').map((e) => e.exerciseId));
-      for (const id of ids) {
-        const pts = exerciseProgress(id, ctx).filter((p) => p.bestE1rm !== null);
-        if (pts.length < 2) continue;
-        const gain = Math.max(...pts.slice(1).map((p) => p.bestE1rm!)) / pts[0]!.bestE1rm! - 1;
-        if (gain > best) {
-          best = gain;
-          name = ctx.exercises.find((e) => e.exerciseId === id)!.snapshot.nameEs;
-        }
-      }
-      const pct = Math.round(best * 100);
-      return { unlocked: best >= 0.1, evidence: name ? `${name}: +${pct} % (estimado)` : '', progress: { current: Math.min(10, Math.max(0, pct)), target: 10 } };
-    },
-  },
-  {
-    id: 'weekly_goals',
-    title: 'Objetivos cumplidos',
-    description: 'Cumple todos tus objetivos semanales en una semana.',
-    icon: 'target',
-    evaluate: (ctx) => {
-      const active = ctx.goals.filter((g) => g.active);
-      if (active.length === 0) return { unlocked: false, evidence: '', progress: { current: 0, target: 1 } };
-      const first = [...completed(ctx)].map((w) => w.date).sort()[0];
-      if (!first) return { unlocked: false, evidence: '', progress: { current: 0, target: 1 } };
-      for (let w = weekStartOf(first); w <= ctx.today; w = addDaysKey(w, 7)) {
-        const p = weeklyGoalProgress(active, w, ctx);
-        if (p.every((g) => g.met)) return { unlocked: true, evidence: `Semana del ${shortDate(w)}`, progress: { current: 1, target: 1 } };
-      }
-      return { unlocked: false, evidence: '', progress: { current: 0, target: 1 } };
-    },
-  },
-  {
-    id: 'cardio_5',
-    title: 'Corazón activo',
-    description: 'Completa 5 sesiones con cardio.',
-    icon: 'heart',
-    evaluate: (ctx) => {
-      const ids = new Set(completed(ctx).map((w) => w.id));
-      const n = new Set(ctx.exercises.filter((e) => ids.has(e.workoutId) && e.snapshot.type === 'cardio' && (e.cardio?.durationSec ?? 0) > 0).map((e) => e.workoutId)).size;
-      return { unlocked: n >= 5, evidence: `${n} sesiones con cardio`, progress: { current: Math.min(5, n), target: 5 } };
-    },
-  },
-  {
-    id: 'cardio_42k',
-    title: 'Maratón acumulada',
-    description: 'Acumula 42,2 km de cardio registrados.',
-    icon: 'route',
-    evaluate: (ctx) => {
-      const km = Math.round(cardioKm(ctx) * 10) / 10;
-      return { unlocked: km >= 42.195, evidence: `${km} km acumulados`, progress: { current: Math.min(42, Math.floor(km)), target: 42 } };
-    },
-  },
-  sessionsMilestone('sessions_10', 10, '10 entrenamientos'),
-  sessionsMilestone('sessions_50', 50, '50 entrenamientos'),
-  sessionsMilestone('sessions_100', 100, '100 entrenamientos'),
-];
+/** Medallas alcanzadas con los datos actuales (cada nivel es una medalla). */
+export function reachedMedals(statuses: readonly FamilyStatus[]): { id: string; family: AchievementFamily; tier: Tier; evidence: string }[] {
+  return statuses.flatMap((s) =>
+    TIERS.slice(0, s.tier ? TIERS.indexOf(s.tier) + 1 : 0).map((tier) => ({ id: achievementId(s.family.id, tier), family: s.family, tier, evidence: s.family.format(s.value) })),
+  );
+}
 
-export function evaluateAchievements(ctx: AchievementContext): { def: AchievementDef; result: AchievementResult }[] {
-  return ACHIEVEMENTS.map((def) => ({ def, result: def.evaluate(ctx) }));
+/** Título legible de una medalla guardada: «Constancia · Oro». */
+export function describeMedal(id: string): { family: AchievementFamily; tier: Tier } | null {
+  const [fid, tier] = id.split(':');
+  const family = FAMILIES.find((f) => f.id === fid);
+  return family && TIERS.includes(tier as Tier) ? { family, tier: tier as Tier } : null;
+}
+
+/** Medallas desbloqueadas válidas (descarta los logros del sistema anterior), más recientes primero. */
+export function validUnlocked(unlocked: readonly UnlockedAchievement[]): (UnlockedAchievement & { family: AchievementFamily; tier: Tier })[] {
+  return unlocked
+    .map((u) => ({ ...u, medal: describeMedal(u.id) }))
+    .filter((u): u is UnlockedAchievement & { medal: { family: AchievementFamily; tier: Tier } } => !!u.medal)
+    .map(({ medal, ...u }) => ({ ...u, family: medal.family, tier: medal.tier }))
+    .sort((a, b) => b.unlockedAt.localeCompare(a.unlockedAt) || TIERS.indexOf(b.tier) - TIERS.indexOf(a.tier));
 }
