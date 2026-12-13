@@ -21,4 +21,6 @@ export const APP_STATE_KEYS = {
   lastBackupAt: 'lastBackupAt',
   /** Recorrido guiado pendiente tras el onboarding. */
   tourPending: 'tourPending',
+  /** Semana en la que el usuario descartó «Guarda esta semana como tu plan». */
+  weekPlanOfferDismissed: 'weekPlanOfferDismissed',
 } as const;
