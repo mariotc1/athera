@@ -13,3 +13,4 @@ export * from './Metric';
 export * from './InfoTip';
 export * from './HeroGlow';
 export * from './AtlasTip';
+export * from './InlineStepper';

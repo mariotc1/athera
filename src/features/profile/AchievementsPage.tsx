@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { TIER_LABEL, TIERS, TOTAL_MEDALS, type FamilyStatus } from '@/domain/achievements';
-import { cn } from '@/lib/cn';
 import { formatDateKey } from '@/lib/format';
 import { HeroGlow, PageHeader, PageSkeleton, Sheet } from '@/ui';
 import { Medal } from '@/ui/Medal';
@@ -41,31 +40,50 @@ export default function AchievementsPage() {
     <div className="relative">
       <HeroGlow height={320} />
       <div className="relative pb-6">
-        <PageHeader back="/perfil" title="Logros" />
+        <PageHeader back title="Logros" />
         <div className="space-y-5 px-5 lg:px-0">
-          <section aria-label="Tu colección" className="rounded-[24px] border border-border bg-surface/70 p-4">
-            <div className="flex items-baseline justify-between">
-              <p className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu colección</p>
-              <p className="tabular">
-                <span className="text-[1.5rem] font-bold tracking-[-0.03em] text-text">{count}</span>
-                <span className="text-caption font-semibold text-text-3"> / {TOTAL_MEDALS}</span>
-              </p>
+          <section aria-label="Tu colección" className="flex items-center gap-4 rounded-[22px] border border-border bg-surface/70 px-4 py-3">
+            <p className="shrink-0 leading-none tabular">
+              <span className="text-[1.75rem] font-bold tracking-[-0.03em] text-text">{count}</span>
+              <span className="text-caption font-semibold text-text-3">/{TOTAL_MEDALS}</span>
+              <span className="mt-1 block text-[0.625rem] font-semibold tracking-[0.12em] text-text-3 uppercase">medallas</span>
+            </p>
+            <div className="min-w-0 flex-1">
+              <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                <motion.div className="h-full rounded-full bg-accent" initial={reduce ? false : { width: 0 }} animate={{ width: `${(count / TOTAL_MEDALS) * 100}%` }} transition={{ duration: 0.8 }} />
+              </div>
+              {/* Los cinco niveles, de bronce a titanio, con cuántas tienes de cada uno. */}
+              <ul className="mt-2 flex justify-between" aria-label="Medallas por nivel">
+                {TIERS.map((tier) => (
+                  <li key={tier} className="flex items-center gap-1 text-micro font-semibold text-text-2 tabular" title={TIER_LABEL[tier]}>
+                    <span className="size-2 rounded-full" style={{ background: TIER_METAL[tier].mid }} aria-hidden />
+                    <span className="sr-only">{TIER_LABEL[tier]}:</span>
+                    {data.unlocked.filter((u) => u.tier === tier).length}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2">
-              <motion.div className="h-full rounded-full bg-accent" initial={reduce ? false : { width: 0 }} animate={{ width: `${(count / TOTAL_MEDALS) * 100}%` }} transition={{ duration: 0.8 }} />
-            </div>
-            <p className="mt-2 text-caption text-text-2">Cada medalla tiene cinco niveles: bronce, plata, oro, platino y titanio. Cuanto más alto, más cuesta.</p>
           </section>
 
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {data.statuses.map((st, i) => (
               <motion.li key={st.family.id} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i }}>
-                <button type="button" onClick={() => setOpen(st)} className="flex h-full w-full flex-col items-center rounded-[24px] border border-border bg-surface/70 p-4 text-center active:bg-surface-2">
-                  <Medal icon={st.family.icon} tier={st.tier} size={84} progress={st.next ? st.value / st.next.target : 1} label={`${st.family.title}: ${st.tier ? TIER_LABEL[st.tier] : 'sin desbloquear'}`} />
+                <button
+                  type="button"
+                  onClick={() => setOpen(st)}
+                  className="flex h-full w-full flex-col items-center rounded-[24px] border border-border bg-surface/70 p-4 text-center active:bg-surface-2"
+                  // Las ganadas, con un halo suave del color de su metal.
+                  style={st.tier ? { backgroundImage: `radial-gradient(circle at 50% 28%, ${TIER_METAL[st.tier].glow}26, transparent 62%)` } : undefined}
+                >
+                  <Medal icon={st.family.icon} tier={st.tier} size={84} label={`${st.family.title}: ${st.tier ? TIER_LABEL[st.tier] : 'sin desbloquear'}`} />
                   <p className="mt-3 font-semibold text-text">{st.family.title}</p>
-                  <p className={cn('text-micro font-bold tracking-[0.12em] uppercase', st.tier ? '' : 'text-text-3')} style={st.tier ? { color: TIER_METAL[st.tier].glow } : undefined}>
-                    {st.tier ? TIER_LABEL[st.tier] : 'Por desbloquear'}
-                  </p>
+                  {st.tier ? (
+                    <p className="text-micro font-bold tracking-[0.12em] uppercase" style={{ color: TIER_METAL[st.tier].glow }}>
+                      {TIER_LABEL[st.tier]}
+                    </p>
+                  ) : (
+                    <p className="text-micro text-text-3">Sin desbloquear</p>
+                  )}
                   <div className="mt-2 flex gap-1" aria-hidden>
                     {TIERS.map((tier) => (
                       <span key={tier} className="size-1.5 rounded-full" style={{ background: unlockedIds.has(`${st.family.id}:${tier}`) ? TIER_METAL[tier].mid : 'var(--surface-2)' }} />

@@ -9,7 +9,7 @@ import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { gamificationService } from '@/services/gamificationService';
 import { confirmAction, toast } from '@/stores/uiStore';
-import { AtlasTip, Button, Chip, HeroGlow, NumberStepper, PageHeader, PageSkeleton, Sheet } from '@/ui';
+import { AtlasTip, Button, Chip, HeroGlow, InlineStepper, PageHeader, PageSkeleton, Sheet } from '@/ui';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useActivePlan, useWeekSessions } from '@/features/planner/hooks/usePlanner';
 import { WeekRings } from '@/features/home/components/WeekRings';
@@ -93,7 +93,7 @@ export default function GoalsPage() {
                   <span className="block font-semibold" style={{ color: 'var(--ring-days)' }}>Días a la semana</span>
                   <span className="block text-caption text-text-2">Tu racha cuenta las semanas que lo cumples.</span>
                 </span>
-                <NumberStepper label="días a la semana" value={prefs.weeklyActiveTarget} min={1} max={7} onChange={(weeklyActiveTarget) => void update({ weeklyActiveTarget })} className="w-32" />
+                <InlineStepper label="días a la semana" unit="días" value={prefs.weeklyActiveTarget} min={1} max={7} onChange={(weeklyActiveTarget) => void update({ weeklyActiveTarget })} />
               </div>
               <div className="flex items-center gap-3 px-4 py-3">
                 <span className="min-w-0 flex-1">
@@ -112,14 +112,14 @@ export default function GoalsPage() {
                     )}
                   </span>
                 </span>
-                <NumberStepper
+                <InlineStepper
                   label="minutos a la semana"
+                  unit="min"
                   value={minutes.target ?? prefs.weeklyActiveTarget * 45}
                   step={15}
                   min={30}
                   max={1200}
                   onChange={(weeklyMinutesTarget) => void update({ weeklyMinutesTarget })}
-                  className="w-36"
                 />
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function GoalsPage() {
           ) : null}
           <div className="flex items-center justify-between gap-3">
             <span className="font-semibold text-text">{type === 'group_sessions' ? 'Días a la semana' : 'Sesiones a la semana'}</span>
-            <NumberStepper label="veces por semana" value={target} min={1} max={7} onChange={setTarget} className="w-32" />
+            <InlineStepper label="veces por semana" value={target} min={1} max={7} onChange={setTarget} />
           </div>
           <p className="text-caption text-text-2">
             Objetivo: <span className="font-semibold text-text">{goalLabel({ id: '', type, target, group: type === 'group_sessions' ? group : undefined, active: true, createdAt: '' })}</span> a la semana.
@@ -196,7 +196,7 @@ export default function GoalsPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <span className="font-semibold text-text">Veces por semana</span>
-              <NumberStepper
+              <InlineStepper
                 label="veces por semana"
                 value={editing.target}
                 min={1}
@@ -205,7 +205,6 @@ export default function GoalsPage() {
                   void gamificationService.updateGoalTarget(editing.id, v);
                   setEditing({ ...editing, target: v });
                 }}
-                className="w-32"
               />
             </div>
             <Button

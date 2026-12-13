@@ -54,7 +54,11 @@ test('logros: la colección muestra las medallas con sus cinco niveles', async (
   await onboard(page, 'skip');
   await page.getByRole('link', { name: /Tus logros/ }).click();
   await expect(page).toHaveURL(/\/perfil\/logros/);
-  await expect(page.getByText('/ 40')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tu colección' })).toContainText('/40');
   await page.getByRole('button', { name: /Constancia/ }).click();
   await expect(page.getByRole('dialog')).toContainText('Titanio');
+  await page.keyboard.press('Escape');
+  // Volver regresa a donde estabas (el inicio), no al perfil.
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
