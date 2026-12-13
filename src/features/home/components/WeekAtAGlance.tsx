@@ -23,9 +23,14 @@ export function WeekAtAGlance({ rings }: { rings: Ring[] }) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col items-center">
-        <div className="mb-2 flex h-9 w-full items-center gap-1.5">
-          <WeekRingsInfo rings={rings} />
-          <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu semana</h2>
+        {/* El título va centrado sobre los anillos; la (i) cuelga a su lado sin descentrarlo. */}
+        <div className="mb-2 flex h-9 w-full items-center justify-center">
+          <h2 className="relative text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">
+            Tu semana
+            <span className="absolute top-1/2 left-full ml-2.5 -translate-y-1/2">
+              <WeekRingsInfo rings={rings} />
+            </span>
+          </h2>
         </div>
         <Link to="/objetivos" aria-label={`Tu semana. ${summary}. Ver y ajustar tus objetivos`} className="flex flex-col items-center active:opacity-80">
           <RingsGraphic rings={rings} size={SIZE} />
@@ -35,7 +40,7 @@ export function WeekAtAGlance({ rings }: { rings: Ring[] }) {
         </Link>
       </div>
       <div className="flex flex-col items-center">
-        <div className="mb-2 flex h-9 w-full items-center">
+        <div className="mb-2 flex h-9 w-full items-center justify-center">
           <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tus logros</h2>
         </div>
         {chase ? (
