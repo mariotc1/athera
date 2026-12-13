@@ -182,6 +182,20 @@
     }
   },
   {
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
+    "flow": "Inicio",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-week-review",
     "title": "Inicio · Tu resumen semanal",
     "flow": "Inicio",
@@ -252,10 +266,10 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
+    "id": "home-light",
+    "title": "Inicio · Tema claro",
     "flow": "Inicio",
-    "description": "Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.",
+    "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -266,10 +280,38 @@
     }
   },
   {
-    "id": "home-light",
-    "title": "Inicio · Tema claro",
-    "flow": "Inicio",
-    "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
+    "id": "plan-day",
+    "title": "Plan · Otro día",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Cualquier día de la semana en un toque, con su sesión y su acción.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-move-sheet",
+    "title": "Mover sesión",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Fechas alternativas con conflictos y avisos de recuperación.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-duplicate-sheet",
+    "title": "Duplicar sesión",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Elegir otro día para una copia de la sesión.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -378,10 +420,10 @@
     }
   },
   {
-    "id": "plan-day",
-    "title": "Plan · Otro día",
-    "flow": "Plan semanal · Tu semana",
-    "description": "Cualquier día de la semana en un toque, sin scroll; el análisis queda compacto debajo.",
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -389,34 +431,6 @@
     "full": {
       "width": 786,
       "height": 1704
-    }
-  },
-  {
-    "id": "plan-move-sheet",
-    "title": "Mover sesión",
-    "flow": "Plan semanal · Tu semana",
-    "description": "Fechas alternativas con conflictos y avisos de recuperación.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2140
-    }
-  },
-  {
-    "id": "plan-duplicate-sheet",
-    "title": "Duplicar sesión",
-    "flow": "Plan semanal · Tu semana",
-    "description": "Elegir otro día para una copia de la sesión.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2140
     }
   },
   {
@@ -518,10 +532,10 @@
     }
   },
   {
-    "id": "coach-empty",
-    "title": "Coach · Sin datos",
-    "flow": "Progreso",
-    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
+    "id": "profile-measurement-sheet",
+    "title": "Añadir medida",
+    "flow": "Perfil",
+    "description": "Registro manual con fecha y valor.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -532,10 +546,10 @@
     }
   },
   {
-    "id": "coach",
-    "title": "Coach",
-    "flow": "Progreso",
-    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
+    "id": "profile-measurements",
+    "title": "Medidas corporales",
+    "flow": "Perfil",
+    "description": "Evolución de peso y perímetros con gráfica.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -546,10 +560,10 @@
     }
   },
   {
-    "id": "coach-recovery",
-    "title": "Coach · Tu cuerpo hoy",
-    "flow": "Progreso",
-    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
+    "id": "profile-data",
+    "title": "Datos",
+    "flow": "Perfil",
+    "description": "Copia de seguridad, restauración y almacenamiento local.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -560,10 +574,24 @@
     }
   },
   {
-    "id": "exercise-progress",
-    "title": "Progreso por ejercicio",
-    "flow": "Progreso",
-    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
+    "id": "profile-install-guide",
+    "title": "Instalar ATHÉRA",
+    "flow": "Perfil",
+    "description": "Instrucciones honestas de instalación en iPhone y iPad.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -700,73 +728,17 @@
     }
   },
   {
-    "id": "profile-measurements",
-    "title": "Medidas corporales",
-    "flow": "Perfil",
-    "description": "Evolución de peso y perímetros con gráfica.",
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
     "viewport": {
       "width": 786,
       "height": 1704
     },
     "full": {
       "width": 786,
-      "height": 1824
-    }
-  },
-  {
-    "id": "profile-measurement-sheet",
-    "title": "Añadir medida",
-    "flow": "Perfil",
-    "description": "Registro manual con fecha y valor.",
-    "viewport": {
-      "width": 786,
       "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1824
-    }
-  },
-  {
-    "id": "profile-data",
-    "title": "Datos",
-    "flow": "Perfil",
-    "description": "Copia de seguridad, restauración y almacenamiento local.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 2230
-    }
-  },
-  {
-    "id": "profile-install-guide",
-    "title": "Instalar ATHÉRA",
-    "flow": "Perfil",
-    "description": "Instrucciones honestas de instalación en iPhone y iPad.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1854
-    }
-  },
-  {
-    "id": "profile-about",
-    "title": "Acerca de ATHÉRA",
-    "flow": "Perfil",
-    "description": "Versión, filosofía local-first y privacidad de los datos.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1854
     }
   },
   {
@@ -868,10 +840,10 @@
     }
   },
   {
-    "id": "active-set-detail",
-    "title": "Detalles de la serie",
-    "flow": "Entrenar",
-    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "id": "plan-start",
+    "title": "Plan · Sin semana",
+    "flow": "Plan semanal · Empezar",
+    "description": "Dos caminos inequívocos: con Atlas o a mi manera. Debajo, Atlas ofrece un ejemplo para aprender.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -882,10 +854,10 @@
     }
   },
   {
-    "id": "library",
-    "title": "Ejercicios · Por músculo",
-    "flow": "Biblioteca",
-    "description": "Recientes con tu última marca y una cuadrícula de grupos con su silueta: sin filas de filtros.",
+    "id": "plan-demo",
+    "title": "Plan · Ejemplo",
+    "flow": "Plan semanal · Empezar",
+    "description": "El plan de ejemplo como aprendizaje: Atlas explica qué se ve y ofrece quedárselo o quitarlo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -896,10 +868,10 @@
     }
   },
   {
-    "id": "library-group",
-    "title": "Ejercicios · Grupo",
-    "flow": "Biblioteca",
-    "description": "Al tocar un grupo: miniatura anatómica en cada ejercicio, equipo y tu última serie; el equipamiento como segundo filtro.",
+    "id": "plan-weekly-empty",
+    "title": "Crear mi plan · Semana vacía",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Siete días en columna; Atlas explica en una línea cómo se empieza.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -910,10 +882,10 @@
     }
   },
   {
-    "id": "library-search",
-    "title": "Ejercicios · Búsqueda",
-    "flow": "Biblioteca",
-    "description": "La búsqueda recorre toda la biblioteca y muestra músculo, equipo y tu última marca.",
+    "id": "plan-new-session",
+    "title": "Crear mi plan · ¿Qué entrenas?",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Al tocar un día libre: puntos de partida en lugar de un formulario en blanco.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -924,10 +896,10 @@
     }
   },
   {
-    "id": "exercise-detail",
-    "title": "Ejercicio · Ficha",
-    "flow": "Biblioteca",
-    "description": "Primero tu historial (última, mejor y próxima), luego los músculos; la técnica queda plegada.",
+    "id": "plan-editor-blank",
+    "title": "Sesión en blanco",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Todo a la vista: tipo, grupos, ejercicios, duración en una línea y nota.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -938,10 +910,52 @@
     }
   },
   {
-    "id": "library-form",
-    "title": "Ejercicio · Nuevo",
-    "flow": "Biblioteca",
-    "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
+    "id": "plan-editor-new",
+    "title": "Sesión nueva",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre hace de título; si no hay ejercicios, Atlas propone unos para esos grupos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor",
+    "title": "Sesión con ejercicios",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Lo importante primero: ejercicios y duración. Tipo, grupos y notas, en «Más detalles».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-exercise",
+    "title": "Ajustar un ejercicio",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-filled",
+    "title": "Crear mi plan · Con sesiones",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre se cambia tocándolo; abajo, siempre a la vista, guardar y lo justo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1134,10 +1148,10 @@
     }
   },
   {
-    "id": "plan-start",
-    "title": "Plan · Sin semana",
-    "flow": "Plan semanal · Empezar",
-    "description": "Dos caminos inequívocos: con Atlas o a mi manera. Debajo, Atlas ofrece un ejemplo para aprender.",
+    "id": "library",
+    "title": "Ejercicios · Por músculo",
+    "flow": "Biblioteca",
+    "description": "Recientes con tu última marca y una cuadrícula de grupos con su silueta: sin filas de filtros.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1148,10 +1162,10 @@
     }
   },
   {
-    "id": "plan-demo",
-    "title": "Plan · Ejemplo",
-    "flow": "Plan semanal · Empezar",
-    "description": "El plan de ejemplo como aprendizaje: Atlas explica qué se ve y ofrece quedárselo o quitarlo.",
+    "id": "library-group",
+    "title": "Ejercicios · Grupo",
+    "flow": "Biblioteca",
+    "description": "Al tocar un grupo: miniatura anatómica en cada ejercicio, equipo y tu última serie; el equipamiento como segundo filtro.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1162,10 +1176,10 @@
     }
   },
   {
-    "id": "plan-weekly-empty",
-    "title": "Crear mi plan · Semana vacía",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Siete días en columna; Atlas explica en una línea cómo se empieza.",
+    "id": "library-search",
+    "title": "Ejercicios · Búsqueda",
+    "flow": "Biblioteca",
+    "description": "La búsqueda recorre toda la biblioteca y muestra músculo, equipo y tu última marca.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1176,10 +1190,10 @@
     }
   },
   {
-    "id": "plan-new-session",
-    "title": "Crear mi plan · ¿Qué entrenas?",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Al tocar un día libre: puntos de partida en lugar de un formulario en blanco.",
+    "id": "exercise-detail",
+    "title": "Ejercicio · Ficha",
+    "flow": "Biblioteca",
+    "description": "Primero tu historial (última, mejor y próxima), luego los músculos; la técnica queda plegada.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1190,66 +1204,10 @@
     }
   },
   {
-    "id": "plan-editor-blank",
-    "title": "Sesión en blanco",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Todo a la vista: tipo, grupos, ejercicios, duración en una línea y nota.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor-new",
-    "title": "Sesión nueva",
-    "flow": "Plan semanal · A mi manera",
-    "description": "El nombre hace de título; si no hay ejercicios, Atlas propone unos para esos grupos.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor",
-    "title": "Sesión con ejercicios",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Lo importante primero: ejercicios y duración. Tipo, grupos y notas, en «Más detalles».",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor-exercise",
-    "title": "Ajustar un ejercicio",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-weekly-filled",
-    "title": "Crear mi plan · Con sesiones",
-    "flow": "Plan semanal · A mi manera",
-    "description": "El nombre se cambia tocándolo; abajo, siempre a la vista, guardar y lo justo.",
+    "id": "library-form",
+    "title": "Ejercicio · Nuevo",
+    "flow": "Biblioteca",
+    "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1292,6 +1250,48 @@
     "title": "Tu semana como plan",
     "flow": "Coach",
     "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-empty",
+    "title": "Coach · Sin datos",
+    "flow": "Coach",
+    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Coach",
+    "flow": "Coach",
+    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-recovery",
+    "title": "Coach · Tu cuerpo hoy",
+    "flow": "Coach",
+    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
     "viewport": {
       "width": 786,
       "height": 1704
