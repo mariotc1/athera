@@ -47,14 +47,10 @@ describe('guardar la semana como plan', () => {
     expect(s!.name).toBe('Cuádriceps y glúteos');
   });
 
-  it('Atlas lo propone solo el domingo, sin plan, con dos entrenos y si no lo has descartado', () => {
-    const base = { today: '2026-12-13', hasPlan: false, sessions: 2 };
-    expect(shouldOfferWeekAsPlan(base)).toBe(true);
-    expect(shouldOfferWeekAsPlan({ ...base, today: '2026-12-12' })).toBe(false);
-    expect(shouldOfferWeekAsPlan({ ...base, hasPlan: true })).toBe(false);
-    expect(shouldOfferWeekAsPlan({ ...base, sessions: 1 })).toBe(false);
-    expect(shouldOfferWeekAsPlan({ ...base, dismissedWeek: '2026-12-07' })).toBe(false);
-    expect(shouldOfferWeekAsPlan({ ...base, dismissedWeek: '2026-11-30' })).toBe(true);
+  it('en la revisión semanal se propone solo sin plan y con al menos dos entrenos', () => {
+    expect(shouldOfferWeekAsPlan({ hasPlan: false, sessions: 2 })).toBe(true);
+    expect(shouldOfferWeekAsPlan({ hasPlan: true, sessions: 3 })).toBe(false);
+    expect(shouldOfferWeekAsPlan({ hasPlan: false, sessions: 1 })).toBe(false);
   });
 });
 

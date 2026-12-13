@@ -1,8 +1,8 @@
-import { APP_STATE_KEYS, appStateRepository, exerciseRepository, planRepository, scheduleRepository, workoutRepository } from '@/db/repositories';
-import { todayKey, weekStartOf } from '@/domain/dates';
+import { exerciseRepository, planRepository, scheduleRepository, workoutRepository } from '@/db/repositories';
+import { todayKey } from '@/domain/dates';
 import { estimateSessionMinutes } from '@/domain/planning';
 import { plannedFromDone, type WeekSession } from '@/domain/weekAsPlan';
-import type { DateKey, TrainingPlan } from '@/domain/types';
+import type { TrainingPlan } from '@/domain/types';
 import { nowIso } from '@/lib/id';
 import { planService } from './planService';
 
@@ -44,11 +44,4 @@ export const weekPlanService = {
     await planService.updateTemplate(templateId, { name, kind, groups, customActivity, notes, exercises: next, estimatedMin: estimateSessionMinutes(next, map) });
   },
 
-  async dismissedWeek(): Promise<DateKey | null> {
-    return (await appStateRepository.get<DateKey>(APP_STATE_KEYS.weekPlanOfferDismissed)) ?? null;
-  },
-
-  async dismissOffer(today = todayKey()): Promise<void> {
-    await appStateRepository.set(APP_STATE_KEYS.weekPlanOfferDismissed, weekStartOf(today));
-  },
 };

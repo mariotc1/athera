@@ -1,4 +1,4 @@
-import { addDaysKey, weekdayOf, weekStartOf } from './dates';
+import { addDaysKey, weekdayOf } from './dates';
 import { groupsFromSnapshots, inferSessionKind } from './planning';
 import { defaultSessionName } from './sessionPresets';
 import type { DateKey, ExerciseSet, PlannedExercise, SessionKind, TrainingGroup, Weekday, Workout, WorkoutExercise } from './types';
@@ -81,12 +81,9 @@ export function weekAsPlan(data: TrainingData, weekStart: DateKey): WeekSession[
     .filter((s) => s.exercises.length > 0);
 }
 
-/**
- * Atlas lo propone el último día de la semana (domingo), solo a quien no tiene plan semanal,
- * con al menos dos entrenos esa semana y si no lo ha descartado ya esa misma semana.
- */
-export function shouldOfferWeekAsPlan({ today, hasPlan, sessions, dismissedWeek }: { today: DateKey; hasPlan: boolean; sessions: number; dismissedWeek?: DateKey | null }): boolean {
-  return !hasPlan && weekdayOf(today) === 6 && sessions >= 2 && dismissedWeek !== weekStartOf(today);
+/** En la revisión semanal, Atlas lo propone a quien no tiene plan y entrenó al menos dos días. */
+export function shouldOfferWeekAsPlan({ hasPlan, sessions }: { hasPlan: boolean; sessions: number }): boolean {
+  return !hasPlan && sessions >= 2;
 }
 
 export interface SessionChanges {
