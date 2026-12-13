@@ -19,6 +19,7 @@ import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useWorkoutBundle, useWorkoutRecords } from './hooks/useWorkout';
 import { RecordList } from './components/RecordList';
+import { PlanChangesPrompt } from './components/PlanChangesPrompt';
 import { recordValue } from './recordText';
 
 const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
@@ -148,6 +149,7 @@ export default function WorkoutSummaryPage() {
         </dl>
 
         <div className="mt-4 space-y-4">
+          <PlanChangesPrompt workout={workout} exercises={exercises} sets={sets} />
           {records.length ? (
             <section aria-label="Récords" className={cn(SURFACE, 'border-accent/25 p-4')}>
               <RecordList records={records} unit={unit} />
