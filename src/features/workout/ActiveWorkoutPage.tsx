@@ -145,9 +145,9 @@ export default function ActiveWorkoutPage() {
     try {
       await workoutService.finish(workout.id, feedback, notes, durationMin !== undefined ? durationMin * 60 : undefined);
       haptic('success');
-      const unlocked = await gamificationService.evaluateAndPersist().catch(() => []);
-      for (const a of unlocked) toast.success(`Logro desbloqueado: ${a.title}`);
-      navigate(`/entrenamiento/resumen/${workout.id}`, { replace: true });
+      // Las medallas nuevas se celebran en el resumen, una a una.
+      const medals = await gamificationService.evaluateAndPersist().catch(() => []);
+      navigate(`/entrenamiento/resumen/${workout.id}`, { replace: true, state: medals.length ? { medals } : undefined });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se pudo guardar el entrenamiento');
       setSaving(false);

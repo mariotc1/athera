@@ -20,7 +20,7 @@ export function useWeekRings(prefs: UserPreferences | undefined, weekStart: stri
   const data = useTrainingData();
   return useMemo(() => {
     if (!data || !prefs || !sessions) return undefined;
-    return weekRings({ data, weekStart, sessions, weeklyActiveTarget: prefs.weeklyActiveTarget, minutesPerSession: profileMinutes(prefs) });
+    return weekRings({ data, weekStart, sessions, weeklyActiveTarget: prefs.weeklyActiveTarget, minutesPerSession: profileMinutes(prefs), goals: data.goals });
   }, [data, prefs, weekStart, sessions]);
 }
 
