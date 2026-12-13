@@ -74,7 +74,7 @@ export default function HomePage() {
       case 'today':
         return (
           <div data-tour="today">
-            <TodayPanel sessions={todaySessions} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} onPlanToday={() => setPlanToday(true)} />
+            <TodayPanel sessions={todaySessions} freeToday={(freeWorkouts ?? []).filter((w) => w.date === today)} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} onPlanToday={() => setPlanToday(true)} />
           </div>
         );
       case 'coach':

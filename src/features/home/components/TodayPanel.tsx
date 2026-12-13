@@ -44,6 +44,7 @@ export function TodayPanel({
   inProgress,
   onStartFree,
   onPlanToday,
+  freeToday = [],
 }: {
   sessions: ScheduledSession[];
   hasPlan: boolean;
@@ -51,6 +52,8 @@ export function TodayPanel({
   onStartFree: () => void;
   /** Planificar una sesión hoy (día de descanso): abre «¿Qué entrenas?». */
   onPlanToday?: () => void;
+  /** Entrenos de hoy fuera del plan (libres o registrados): también cuentan como hecho. */
+  freeToday?: Workout[];
 }) {
   const navigate = useNavigate();
   const exerciseMap = useExerciseMap();
@@ -123,7 +126,9 @@ export function TodayPanel({
     );
   }
 
-  if (done.length) {
+  // Lo hecho hoy: sesiones del plan completadas y entrenos por tu cuenta.
+  const doneToday = [...done.map((s) => ({ name: s.name, workoutId: s.workoutId })), ...freeToday.map((w) => ({ name: w.name, workoutId: w.id }))];
+  if (doneToday.length) {
     return (
       <Shell
         eyebrow={
@@ -132,10 +137,10 @@ export function TodayPanel({
           </span>
         }
       >
-        <Title>{done.map((s) => s.name).join(' · ')}</Title>
+        <Title>{doneToday.map((s) => s.name).join(' · ')}</Title>
         <div className="mt-5 flex gap-2.5">
-          {done[0]?.workoutId ? (
-            <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => navigate(`/historial/${done[0]!.workoutId}`)}>
+          {doneToday[0]?.workoutId ? (
+            <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => navigate(`/historial/${doneToday[0]!.workoutId}`)}>
               Ver resumen
             </Button>
           ) : null}
