@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Minus } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -13,6 +13,8 @@ import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useActivePlan, useSessionsInRange } from '@/features/planner/hooks/usePlanner';
 import { SaveWeekSheet } from '@/features/planner/components/SaveWeekSheet';
 import { useTrainingData } from './hooks/useCoach';
+import { useWeeklyReviewEntry } from './hooks/useWeeklyReview';
+import { weeklyReviewService } from '@/services/weeklyReviewService';
 
 const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
 const MOOD: Record<WeeklyReview['tone'], MascotMood> = { great: 'cheer', good: 'happy', short: 'happy', empty: 'idle' };
@@ -44,6 +46,12 @@ export default function WeeklyReviewPage() {
   const sessions = useSessionsInRange(weekStart, addDaysKey(weekStart, 6));
   const reduce = useReducedMotion();
   const [saveOpen, setSaveOpen] = useState(false);
+  const entry = useWeeklyReviewEntry();
+
+  // Abrir el resumen anunciado lo da por visto: deja de anunciarse hasta que haya un entreno nuevo.
+  useEffect(() => {
+    if (entry && entry.state !== 'hidden' && entry.weekStart === weekStart) void weeklyReviewService.markSeen(weekStart, entry.workouts);
+  }, [entry, weekStart]);
 
   const review = data && prefs && sessions ? weeklyReview({ data, weekStart, sessions, weeklyActiveTarget: prefs.weeklyActiveTarget }) : undefined;
   const weekSessions = data ? weekAsPlan(data, weekStart) : [];

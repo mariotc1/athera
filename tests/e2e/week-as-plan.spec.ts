@@ -28,7 +28,9 @@ test('el domingo, «Tu semana con Atlas» resume la semana y propone guardarla c
   await logPast(page, 2, 'Press de banca con barra');
 
   await page.goto('/');
-  await page.getByRole('link', { name: /Tu semana con Atlas/ }).click();
+  // Atlas lo anuncia en el inicio y con un punto en Coach.
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: /resumen semanal nuevo/ })).toBeVisible();
+  await page.getByRole('link', { name: /se acabó la semana/ }).click();
   await expect(page).toHaveURL(/\/semana/);
   await expect(page.getByRole('region', { name: 'Veredicto de Atlas' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Para la próxima' })).toContainText('Te faltó 1 día para tu objetivo de 3.');
@@ -47,6 +49,25 @@ test('el domingo, «Tu semana con Atlas» resume la semana y propone guardarla c
   await expect(page.getByRole('button', { name: 'Guardar como mi plan' })).toHaveCount(0);
 });
 
+test('visto, el resumen deja de anunciarse; con un entreno nuevo vuelve actualizado', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-13T12:00:00') });
+  await onboard(page, 'skip');
+  await logPast(page, 1, 'Sentadilla con barra');
+  await page.goto('/');
+  await page.getByRole('link', { name: /se acabó la semana/ }).click();
+  await expect(page.getByRole('region', { name: 'Veredicto de Atlas' })).toBeVisible();
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: /se acabó la semana/ })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: /resumen semanal/ })).toHaveCount(0);
+
+  // El domingo por la noche entrena otra vez: el resumen vuelve, actualizado.
+  await logPast(page, 0, 'Remo con barra');
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Has sumado un entreno más/ })).toBeVisible();
+});
+
 test('entre semana el inicio no muestra la revisión, pero Coach la tiene siempre', async ({ page }) => {
   // Miércoles 9 de diciembre de 2026.
   await page.clock.install({ time: new Date('2026-12-09T12:00:00') });
@@ -54,9 +75,9 @@ test('entre semana el inicio no muestra la revisión, pero Coach la tiene siempr
   await logPast(page, 1, 'Remo con barra');
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: /con Atlas/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /se acabó la semana/ })).toHaveCount(0);
   await page.goto('/coach');
-  await page.getByRole('link', { name: 'Tu semana con Atlas' }).click();
+  await page.getByRole('link', { name: 'Tu resumen semanal' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tu semana' })).toBeVisible();
 });
 

@@ -8,6 +8,7 @@ import { loadIncrementKg, nextTargets, TARGET_HINT } from '@/domain/nextTargets'
 import { formatWeight } from '@/lib/format';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { useWeeklyReviewEntry } from './hooks/useWeeklyReview';
 import type { InsightCategory } from '@/domain/coach';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
@@ -41,6 +42,8 @@ export default function CoachPage() {
   const insights = useCoachInsights();
   const data = useTrainingData();
   const navigate = useNavigate();
+  const reviewEntry = useWeeklyReviewEntry();
+  const fresh = !!reviewEntry && reviewEntry.state !== 'hidden';
   const [filter, setFilter] = useState<Filter>('all');
 
   if (!insights || !data) return <PageSkeleton />;
@@ -74,9 +77,15 @@ export default function CoachPage() {
           </section>
 
           {hasData ? (
-            <Link to="/semana" className="flex min-h-14 items-center gap-3 rounded-[20px] border border-border bg-surface/70 px-4 active:bg-surface-2">
+            <Link
+              to={fresh ? `/semana?semana=${reviewEntry!.weekStart}` : '/semana'}
+              className={cn('flex min-h-14 items-center gap-3 rounded-[20px] border px-4 active:bg-surface-2', fresh ? 'border-accent/35 bg-accent-soft' : 'border-border bg-surface/70')}
+            >
               <CalendarCheck className="size-5 shrink-0 text-accent" aria-hidden />
-              <span className="min-w-0 flex-1 font-semibold text-text">Tu semana con {MASCOT_NAME}</span>
+              <span className="min-w-0 flex-1 font-semibold text-text">Tu resumen semanal</span>
+              {fresh ? (
+                <span className="rounded-full bg-accent px-2 py-0.5 text-micro font-bold text-accent-text">{reviewEntry!.state === 'updated' ? 'Actualizado' : 'Nuevo'}</span>
+              ) : null}
               <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />
             </Link>
           ) : null}
