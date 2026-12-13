@@ -269,6 +269,18 @@ conservan y se muestran en su detalle.
   («5 días seguidos de entrenamiento»), aunque penaliza más cuanto más larga es; los compromisos
   repetidos se agrupan.
 
+## Lo entrenado, como plan (`weekAsPlan.ts`)
+
+- **Guarda esta semana como tu plan**: el domingo, a quien no tiene plan semanal y ha completado
+  al menos dos entrenos esa semana, Atlas le ofrece repetirla. Cada entreno se vuelve una sesión
+  del mismo día con lo realmente hecho: tantas series como completó, el rango planificado (o el
+  hecho, con al menos dos repeticiones de margen) y su descanso. Los entrenos libres se nombran por
+  lo que trabajan. «Ahora no» se recuerda para esa semana; el lunes la propuesta desaparece. Si hoy
+  ya entrenó, la sesión de hoy queda como hecha.
+- **¿Guardo los cambios en tu plan?**: al terminar una sesión del plan (no durante), si se
+  añadieron, quitaron o reordenaron ejercicios, Atlas pregunta una vez si actualiza esa sesión
+  para las próximas semanas. Los ejercicios que seguían conservan su prescripción.
+
 ## Próximo objetivo (`nextTargets.ts`)
 
 Doble progresión con todas las series: se sube carga solo cuando todas las series con el peso más

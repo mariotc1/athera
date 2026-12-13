@@ -1064,6 +1064,34 @@
     }
   },
   {
+    "id": "home-week-offer",
+    "title": "Inicio · Guarda tu semana",
+    "flow": "Plan semanal · Empezar",
+    "description": "El domingo, sin plan y con dos entrenos, Atlas propone repetir esa semana. «Ahora no» no vuelve a preguntar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "week-offer-sheet",
+    "title": "Tu semana como plan",
+    "flow": "Plan semanal · Empezar",
+    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "plan-start",
     "title": "Plan · Sin semana",
     "flow": "Plan semanal · Empezar",
