@@ -12,7 +12,7 @@ import { confirmAction, toast } from '@/stores/uiStore';
 import { AtlasTip, Button, Chip, HeroGlow, InlineStepper, PageHeader, PageSkeleton, Sheet } from '@/ui';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useActivePlan, useWeekSessions } from '@/features/planner/hooks/usePlanner';
-import { WeekRings } from '@/features/home/components/WeekRings';
+import { WeekRings, WeekRingsInfo } from '@/features/home/components/WeekRings';
 import { useWeekRings } from '@/features/home/hooks/useHome';
 import { usePreferences, useUpdatePreferences } from './hooks/usePreferences';
 
@@ -81,7 +81,16 @@ export default function GoalsPage() {
     <div className="relative">
       <HeroGlow height={320} />
       <div className="relative pb-6">
-        <PageHeader back eyebrow="Esta semana" title="Tus objetivos" />
+        <PageHeader
+          back
+          eyebrow={
+            <span className="inline-flex items-center gap-2.5">
+              Esta semana
+              <WeekRingsInfo rings={rings} />
+            </span>
+          }
+          title="Tus objetivos"
+        />
         <div className="space-y-6 px-5 lg:max-w-2xl lg:px-0">
           <WeekRings rings={rings} link={false} />
 
