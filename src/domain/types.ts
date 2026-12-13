@@ -398,6 +398,8 @@ export interface UserPreferences {
   notificationsEnabled: boolean;
   /** Objetivo de días activos por semana (base de la racha). */
   weeklyActiveTarget: number;
+  /** Minutos a la semana que el usuario fija a mano (null: los dice el plan o el perfil). */
+  weeklyMinutesTarget?: number | null;
   /** Metodología de series efectivas. */
   effectiveRirThreshold: number;
   countUnknownEffortAsEffective: boolean;

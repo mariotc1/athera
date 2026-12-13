@@ -18,9 +18,8 @@ import { useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
 import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
-import { AchievementsStrip } from './components/AchievementsStrip';
+import { WeekAtAGlance } from './components/WeekAtAGlance';
 import { WeekDots } from './components/WeekDots';
-import { WeekRings, WeekRingsInfo } from './components/WeekRings';
 import { useAtlasBrief, useWeekRings } from './hooks/useHome';
 
 function greeting(): string {
@@ -66,20 +65,10 @@ export default function HomePage() {
     switch (w) {
       case 'streak':
         return rings ? (
-          <section aria-label="Esta semana">
-            <div className="mb-3 flex items-center gap-2">
-              <WeekRingsInfo rings={rings} />
-              <h2 className="flex-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tus objetivos esta semana</h2>
-              <Link to="/plan" className="-mr-1 inline-flex min-h-9 items-center gap-0.5 px-1 text-caption font-semibold text-accent">
-                Plan <ChevronRight className="size-3.5" aria-hidden />
-              </Link>
-            </div>
-            <WeekRings rings={rings} />
+          <section aria-label="Tu semana y tus logros">
+            <WeekAtAGlance rings={rings} />
             {/* La semana va pegada a sus anillos: es la misma información, día a día. */}
             {weekStrip}
-            <div className="mt-4">
-              <AchievementsStrip />
-            </div>
           </section>
         ) : null;
       case 'today':

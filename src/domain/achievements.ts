@@ -126,7 +126,7 @@ export const FAMILIES: readonly AchievementFamily[] = [
     icon: 'trending',
     thresholds: [10, 25, 50, 75, 100],
     goal: (n) => `Mejora un ${n} % tu 1RM estimado en un ejercicio`,
-    format: (n) => `+${n} %`,
+    format: (n) => `${n} %`,
     measure: bestStrengthGainPct,
   },
   {

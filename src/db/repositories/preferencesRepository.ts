@@ -21,6 +21,7 @@ export function defaultPreferences(now = new Date().toISOString()): UserPreferen
     restTimerVibration: true,
     notificationsEnabled: false,
     weeklyActiveTarget: 3,
+    weeklyMinutesTarget: null,
     effectiveRirThreshold: 3,
     countUnknownEffortAsEffective: true,
     secondaryMuscleWeight: 0.5,

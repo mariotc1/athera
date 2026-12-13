@@ -45,6 +45,17 @@ function Track({ ring, index }: { ring: Ring; index: number }) {
  * Anillos de la semana: tres metas concéntricas (días, minutos y tus objetivos) y, a su derecha,
  * sus cifras. Al tocarlos se abren tus objetivos, donde se ajustan y se añaden.
  */
+/** Solo los tres anillos (sin cifras), al tamaño indicado. */
+export function RingsGraphic({ rings, size = SIZE }: { rings: Ring[]; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${SIZE} ${SIZE}`} className="shrink-0 -rotate-90" aria-hidden>
+      {rings.map((ring, i) => (
+        <Track key={ring.key} ring={ring} index={i} />
+      ))}
+    </svg>
+  );
+}
+
 function Wrapper({ link, summary, children }: { link: boolean; summary: string; children: React.ReactNode }) {
   const cls = 'flex items-center gap-5 rounded-[28px]';
   return link ? (

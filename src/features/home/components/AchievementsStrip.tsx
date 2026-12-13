@@ -43,7 +43,7 @@ export function AchievementsStrip() {
               <div className="h-full rounded-full" style={{ width: `${Math.min(1, next.value / next.next!.target) * 100}%`, background: TIER_METAL[next.next!.tier].mid }} />
             </div>
             <p className="mt-1 text-micro text-text-3 tabular">
-              {next.family.format(next.value)} / {next.family.format(next.next!.target)}
+              {next.value.toLocaleString('es-ES', { maximumFractionDigits: 1 })}/{next.family.format(next.next!.target)}
             </p>
           </div>
         ) : (

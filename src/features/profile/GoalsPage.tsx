@@ -95,18 +95,32 @@ export default function GoalsPage() {
                 </span>
                 <NumberStepper label="días a la semana" value={prefs.weeklyActiveTarget} min={1} max={7} onChange={(weeklyActiveTarget) => void update({ weeklyActiveTarget })} className="w-32" />
               </div>
-              <div className="flex items-center gap-3 px-4 py-3.5">
+              <div className="flex items-center gap-3 px-4 py-3">
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold" style={{ color: 'var(--ring-minutes)' }}>Minutos</span>
+                  <span className="block font-semibold" style={{ color: 'var(--ring-minutes)' }}>Minutos a la semana</span>
                   <span className="block text-caption text-text-2">
-                    {minutes.targetSource === 'plan'
-                      ? 'Lo que suman las sesiones de tu plan esta semana.'
-                      : minutes.targetSource === 'profile'
-                        ? 'Tus días por el tiempo por sesión que indicaste.'
-                        : 'Sin objetivo: crea un plan o indica tu tiempo por sesión.'}
+                    {minutes.targetSource === 'manual' ? (
+                      <button type="button" onClick={() => void update({ weeklyMinutesTarget: null })} className="font-semibold text-accent">
+                        Volver a los de tu plan
+                      </button>
+                    ) : minutes.targetSource === 'plan' ? (
+                      'Según tu plan. Cámbialo si te viene mejor otro.'
+                    ) : minutes.targetSource === 'profile' ? (
+                      'Según tu tiempo por sesión. Cámbialo si quieres.'
+                    ) : (
+                      'Ponte un objetivo de minutos.'
+                    )}
                   </span>
                 </span>
-                <span className="shrink-0 font-bold text-text tabular">{minutes.target ? `${minutes.target} min` : '—'}</span>
+                <NumberStepper
+                  label="minutos a la semana"
+                  value={minutes.target ?? prefs.weeklyActiveTarget * 45}
+                  step={15}
+                  min={30}
+                  max={1200}
+                  onChange={(weeklyMinutesTarget) => void update({ weeklyMinutesTarget })}
+                  className="w-36"
+                />
               </div>
             </div>
           </section>

@@ -41,7 +41,7 @@ test('funciona sin conexión tras la primera carga', async ({ page, context }) =
 
 test('objetivos: los anillos llevan a tus objetivos y se añade uno propio', async ({ page }) => {
   await onboard(page, 'demo');
-  await page.getByRole('link', { name: /Anillos de la semana/ }).click();
+  await page.getByRole('link', { name: /^Tu semana./ }).click();
   await expect(page).toHaveURL(/\/objetivos/);
   await page.getByRole('button', { name: 'Añade tu primer objetivo' }).click();
   await page.getByRole('radio', { name: /Sesiones de cardio/ }).click();

@@ -37,6 +37,11 @@ describe('weekRings', () => {
     expect(ringProgress(none!)).toBe(0);
   });
 
+  it('los minutos fijados a mano mandan sobre el plan', () => {
+    const [, minutes] = weekRings({ data: { workouts: [], exercises: [], sets: [] }, weekStart: WEEK, sessions: [session({ estimatedMin: 60 })], weeklyActiveTarget: 3, minutesTarget: 150 });
+    expect(minutes).toMatchObject({ target: 150, targetSource: 'manual' });
+  });
+
   it('el anillo de objetivos suma lo hecho de cada objetivo propio, cada uno hasta su tope', () => {
     const a = trained('2026-11-23', 4);
     const b = trained('2026-11-24', 4);

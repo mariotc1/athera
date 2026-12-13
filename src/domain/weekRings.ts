@@ -9,8 +9,8 @@ import type { DateKey, ScheduledSession, WeeklyGoal } from './types';
  * fijos y solo con datos registrados:
  *
  * - Días: días activos frente a tu objetivo semanal de días (el mismo que la racha).
- * - Minutos: tiempo entrenado frente a la duración estimada de las sesiones de la semana. Sin plan,
- *   días objetivo × duración por sesión indicada en el perfil (si existe).
+ * - Minutos: tiempo entrenado frente a lo que fijes a mano o, si no, a la duración estimada de las
+ *   sesiones de la semana (sin plan, días objetivo × duración por sesión indicada en el perfil).
  * - Objetivos: lo que llevas de los objetivos que tú eliges (dos días de pierna, dos de cardio…),
  *   cada uno hasta su tope. Sin objetivos, el anillo invita a crear uno.
  */
@@ -22,7 +22,7 @@ export interface Ring {
   /** null cuando no hay una referencia honesta con la que comparar. */
   target: number | null;
   /** Origen del objetivo, para explicarlo en la interfaz. */
-  targetSource: 'goal' | 'plan' | 'profile' | 'custom' | null;
+  targetSource: 'goal' | 'plan' | 'profile' | 'custom' | 'manual' | null;
 }
 
 export interface WeekRingsInput {
@@ -32,6 +32,8 @@ export interface WeekRingsInput {
   weeklyActiveTarget: number;
   /** Minutos por sesión del perfil de planificación, si el usuario los indicó. */
   minutesPerSession?: number;
+  /** Minutos fijados a mano por el usuario: mandan sobre el plan y el perfil. */
+  minutesTarget?: number | null;
   goals?: readonly WeeklyGoal[];
 }
 
@@ -46,7 +48,7 @@ export function ringProgress(ring: Ring): number {
   return Math.min(1, ring.value / ring.target);
 }
 
-export function weekRings({ data, weekStart, sessions, weeklyActiveTarget, minutesPerSession, goals = [] }: WeekRingsInput): Ring[] {
+export function weekRings({ data, weekStart, sessions, weeklyActiveTarget, minutesPerSession, minutesTarget: manual, goals = [] }: WeekRingsInput): Ring[] {
   const weekEnd = addDaysKey(weekStart, 6);
   const scoped = inRange(data, { from: weekStart, to: weekEnd });
   const activeDays = new Set(scoped.workouts.map((w) => w.date)).size;
@@ -59,6 +61,10 @@ export function weekRings({ data, weekStart, sessions, weeklyActiveTarget, minut
   if (!minutesTarget && minutesPerSession) {
     minutesTarget = weeklyActiveTarget * minutesPerSession;
     minutesSource = 'profile';
+  }
+  if (manual) {
+    minutesTarget = manual;
+    minutesSource = 'manual';
   }
 
   const progress = weeklyGoalProgress(customGoals(goals), weekStart, data);
