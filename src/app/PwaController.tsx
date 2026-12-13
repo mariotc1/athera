@@ -3,12 +3,32 @@ import { RefreshCw, WifiOff } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '@/ui/Button';
 
-/** Aviso de nueva versión disponible e indicador de modo sin conexión. */
+/** Cada cuánto se busca una versión nueva mientras la app está abierta. */
+const UPDATE_CHECK_MS = 30 * 60 * 1000;
+
+/**
+ * Aviso de nueva versión disponible e indicador de modo sin conexión.
+ *
+ * El navegador solo busca un service worker nuevo al cargar la página; una PWA instalada en iPhone
+ * que vuelve del segundo plano no recarga, así que el aviso podía tardar horas. Por eso se busca
+ * también al volver a la app y cada 30 minutos. No se aplica sola: recargar en mitad de un
+ * entreno sería molesto, así que se ofrece «Actualizar».
+ */
 export function PwaController() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      if (!registration) return;
+      const check = () => {
+        if (navigator.onLine && !registration.installing) void registration.update().catch(() => undefined);
+      };
+      window.setInterval(check, UPDATE_CHECK_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check();
+      });
+    },
     onRegisterError(error) {
       console.warn('[ATHÉRA] No se pudo registrar el service worker', error);
     },

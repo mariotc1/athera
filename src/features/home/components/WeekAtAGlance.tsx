@@ -3,7 +3,7 @@ import type { Ring } from '@/domain/weekRings';
 import { TIER_LABEL } from '@/domain/achievements';
 import { Medal } from '@/ui/Medal';
 import { useAchievements } from '@/features/coach/hooks/useCoach';
-import { RingsGraphic, WeekRingsInfo } from './WeekRings';
+import { RingsGraphic } from './WeekRings';
 
 const SIZE = 128;
 const nf = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 });
@@ -23,14 +23,8 @@ export function WeekAtAGlance({ rings }: { rings: Ring[] }) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="flex flex-col items-center">
-        {/* El título va centrado sobre los anillos; la (i) cuelga a su lado sin descentrarlo. */}
         <div className="mb-2 flex h-9 w-full items-center justify-center">
-          <h2 className="relative text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">
-            Tu semana
-            <span className="absolute top-1/2 left-full ml-2.5 -translate-y-1/2">
-              <WeekRingsInfo rings={rings} />
-            </span>
-          </h2>
+          <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu semana</h2>
         </div>
         <Link to="/objetivos" aria-label={`Tu semana. ${summary}. Ver y ajustar tus objetivos`} className="flex flex-col items-center active:opacity-80">
           <RingsGraphic rings={rings} size={SIZE} />
