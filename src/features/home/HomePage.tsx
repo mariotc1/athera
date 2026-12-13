@@ -14,10 +14,10 @@ import { useInProgressWorkout } from '@/features/workout/hooks/useWorkout';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
 import { AddSessionSheet } from '@/features/planner/components/AddSessionSheet';
-import { WeekAsPlanOffer } from '@/features/planner/components/WeekAsPlanOffer';
 import { useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
+import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
 import { WeekDots } from './components/WeekDots';
 import { WeekRings, WeekRingsInfo } from './components/WeekRings';
 import { useAtlasBrief, useWeekRings } from './hooks/useHome';
@@ -131,8 +131,8 @@ export default function HomePage() {
         </header>
 
         <div className="space-y-5 px-5 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:px-0">
-          {/* Solo el domingo, sin plan y con al menos dos entrenos esa semana. */}
-          <WeekAsPlanOffer className="lg:col-span-2" />
+          {/* Domingo y lunes, si esa semana entrenaste: una fila hacia «Tu semana con Atlas». */}
+          <WeeklyReviewEntry className="lg:col-span-2" />
           {prefs.homeWidgets.map((w) => {
             const node = render(w);
             return node ? (

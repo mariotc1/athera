@@ -73,6 +73,14 @@ export default function CoachPage() {
             </div>
           </section>
 
+          {hasData ? (
+            <Link to="/semana" className="flex min-h-14 items-center gap-3 rounded-[20px] border border-border bg-surface/70 px-4 active:bg-surface-2">
+              <CalendarCheck className="size-5 shrink-0 text-accent" aria-hidden />
+              <span className="min-w-0 flex-1 font-semibold text-text">Tu semana con {MASCOT_NAME}</span>
+              <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />
+            </Link>
+          ) : null}
+
           {!hasData ? (
             <>
               <ul className="grid grid-cols-2 gap-3">

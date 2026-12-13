@@ -5,7 +5,6 @@ import { planService } from '@/services/planService';
 import { toast } from '@/stores/uiStore';
 import { AtlasTip, AtlasTipAction } from '@/ui';
 import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
-import { WeekAsPlanOffer } from './WeekAsPlanOffer';
 
 /**
  * Plan sin semana montada: los dos caminos, inequívocos y sin título que repita lo que ya dicen.
@@ -30,7 +29,6 @@ export function PlanStart({ resume }: { resume: boolean }) {
 
   return (
     <section aria-label="Cómo crear tu plan" className="mt-6 space-y-3.5">
-      <WeekAsPlanOffer className="pb-1" />
       <button
         type="button"
         disabled={busy}

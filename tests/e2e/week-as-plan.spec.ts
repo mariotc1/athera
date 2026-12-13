@@ -20,7 +20,7 @@ async function logPast(page: Page, daysAgo: number, exercise: string) {
   await expect(page).toHaveURL(/resumen/);
 }
 
-test('el domingo, sin plan, Atlas ofrece guardar la semana como plan', async ({ page }) => {
+test('el domingo, «Tu semana con Atlas» resume la semana y propone guardarla como plan', async ({ page }) => {
   // Domingo 13 de diciembre de 2026 a mediodía.
   await page.clock.install({ time: new Date('2026-12-13T12:00:00') });
   await onboard(page, 'skip');
@@ -28,7 +28,11 @@ test('el domingo, sin plan, Atlas ofrece guardar la semana como plan', async ({ 
   await logPast(page, 2, 'Press de banca con barra');
 
   await page.goto('/');
-  await expect(page.getByText('Buena semana.')).toBeVisible();
+  await page.getByRole('link', { name: /Tu semana con Atlas/ }).click();
+  await expect(page).toHaveURL(/\/semana/);
+  await expect(page.getByRole('region', { name: 'Veredicto de Atlas' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Para la próxima' })).toContainText('Te faltó 1 día para tu objetivo de 3.');
+
   await page.getByRole('button', { name: 'Guardar como mi plan' }).click();
   await page.getByLabel('Nombre del plan').fill('Mi semana base');
   await page.getByRole('button', { name: 'Guardar mi plan' }).click();
@@ -37,22 +41,23 @@ test('el domingo, sin plan, Atlas ofrece guardar la semana como plan', async ({ 
   await expect(page.locator('li', { hasText: 'VIE' }).getByRole('link')).toBeVisible();
   await expect(page.locator('li', { hasText: 'SÁB' }).getByRole('link')).toBeVisible();
 
-  // Con plan, la propuesta desaparece.
-  await page.goto('/');
-  await expect(page.getByText('Buena semana.')).toHaveCount(0);
+  // Con plan, la revisión ya no propone guardar la semana.
+  await page.goto('/semana');
+  await expect(page.getByRole('region', { name: 'Veredicto de Atlas' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guardar como mi plan' })).toHaveCount(0);
 });
 
-test('«Ahora no» no vuelve a preguntar esa semana', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-13T12:00:00') });
+test('entre semana el inicio no muestra la revisión, pero Coach la tiene siempre', async ({ page }) => {
+  // Miércoles 9 de diciembre de 2026.
+  await page.clock.install({ time: new Date('2026-12-09T12:00:00') });
   await onboard(page, 'skip');
-  await logPast(page, 1, 'Sentadilla con barra');
-  await logPast(page, 3, 'Remo con barra');
+  await logPast(page, 1, 'Remo con barra');
   await page.goto('/');
-  await page.getByRole('button', { name: 'Ahora no' }).click();
-  await expect(page.getByText('Buena semana.')).toHaveCount(0);
-  await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByText('Buena semana.')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /con Atlas/ })).toHaveCount(0);
+  await page.goto('/coach');
+  await page.getByRole('link', { name: 'Tu semana con Atlas' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tu semana' })).toBeVisible();
 });
 
 test('al terminar una sesión del plan que cambiaste, Atlas pregunta si la guarda así', async ({ page }) => {
