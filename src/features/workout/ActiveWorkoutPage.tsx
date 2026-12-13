@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ChevronDown, Dumbbell, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
-import { nextTargets, type NextTarget } from '@/domain/nextTargets';
+import { loadIncrementKg, nextTargets, type NextTarget } from '@/domain/nextTargets';
 import { MUSCULAR_GROUPS } from '@/domain/muscles';
 import type { TrainingGroup } from '@/domain/types';
 import type { Exercise } from '@/domain/types';
@@ -69,11 +69,10 @@ export default function ActiveWorkoutPage() {
   // Objetivo de hoy por ejercicio: la misma doble progresión que propone el coach.
   const targets = useMemo(() => {
     if (!history || !prefs) return new Map<string, NextTarget>();
-    const lbStep = 5 * 0.45359237;
     const list = nextTargets(history, {
       today: todayKey(),
       limit: 200,
-      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+      increment: (we, w) => loadIncrementKg(we.snapshot, w, prefs.weightUnit),
     });
     return new Map(list.map((tg) => [tg.exerciseId, tg]));
   }, [history, prefs]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextTargets } from '@/domain/nextTargets';
+import { loadIncrementKg, nextTargets } from '@/domain/nextTargets';
 import { set, snapshot, workout, workoutExercise } from '@/test/factories';
 
 const increment = () => 2.5;
@@ -34,5 +34,33 @@ describe('próximo objetivo', () => {
   it('ignora ejercicios de hace más de cuatro semanas y prioriza los indicados', () => {
     expect(targets.has('old')).toBe(false);
     expect(nextTargets(data, { today: '2026-11-20', increment, priority: ['pull'] })[0]!.exerciseId).toBe('pull');
+  });
+
+  it('si solo la primera serie llega al techo, mantiene el peso hasta hacerlo en todas', () => {
+    const w = workout({ date: '2026-11-18' });
+    const row = workoutExercise(w.id, 'row', { plannedRepsMin: 8, plannedRepsMax: 12 });
+    const d = { workouts: [w], exercises: [row], sets: [set(row, 50, 12), set(row, 50, 10), set(row, 50, 9)] };
+    expect(nextTargets(d, { today: '2026-11-20', increment })[0]).toMatchObject({ next: { weightKg: 50, reps: 12 }, reason: 'all_sets' });
+    const all = { ...d, sets: [set(row, 50, 12), set(row, 50, 12), set(row, 50, 12)] };
+    expect(nextTargets(all, { today: '2026-11-20', increment })[0]).toMatchObject({ next: { weightKg: 52.5, reps: 8 }, reason: 'more_weight' });
+  });
+
+  it('por debajo del suelo del rango, el objetivo es volver a él con el mismo peso', () => {
+    const w = workout({ date: '2026-11-18' });
+    const sq = workoutExercise(w.id, 'sq', { plannedRepsMin: 6, plannedRepsMax: 10 });
+    const d = { workouts: [w], exercises: [sq], sets: [set(sq, 100, 4)] };
+    expect(nextTargets(d, { today: '2026-11-20', increment })[0]).toMatchObject({ next: { weightKg: 100, reps: 6 }, reason: 'more_reps' });
+  });
+
+  it('el incremento de carga depende del material y del peso', () => {
+    const db = { equipment: ['dumbbell' as const], category: 'shoulders' as const, primaryMuscles: ['side_delts' as const] };
+    const squat = { equipment: ['barbell' as const], category: 'legs' as const, primaryMuscles: ['quads' as const] };
+    const bench = { equipment: ['barbell' as const], category: 'chest' as const, primaryMuscles: ['chest' as const] };
+    expect(loadIncrementKg(db, 6)).toBe(1);
+    expect(loadIncrementKg(db, 20)).toBe(2);
+    expect(loadIncrementKg(squat, 80)).toBe(5);
+    expect(loadIncrementKg(squat, 30)).toBe(2.5);
+    expect(loadIncrementKg(bench, 80)).toBe(2.5);
+    expect(loadIncrementKg(bench, 80, 'lb')).toBeCloseTo(2.27, 2);
   });
 });

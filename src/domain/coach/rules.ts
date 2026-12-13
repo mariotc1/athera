@@ -192,7 +192,7 @@ export const progressionRule: CoachRule = (ctx) => {
           category: 'progression',
           severity: 'info',
           title: `${name}: rendimiento estable en las últimas sesiones`,
-          message: 'No se aprecia mejora en carga, repeticiones ni 1RM estimado. Puedes probar a variar el rango de repeticiones, ajustar el volumen o revisar el descanso.',
+          message: 'No mejoras en peso ni en repeticiones. Prueba una semana más ligera (un 10 % menos de peso, las mismas series) y vuelve a progresar desde ahí. Si sigue igual, cambia el rango de repeticiones o el ejercicio.',
           evidence: [`4 sesiones en ${span} días; 1RM estimado entre ${fmt(Math.min(...window.map((p) => p.bestE1rm ?? Infinity)))} y ${fmt(Math.max(...window.map((p) => p.bestE1rm ?? 0)))} (estimación).`],
           action: { label: 'Ver progresión', to: `/progreso/ejercicio/${id}` },
           priority: 35,

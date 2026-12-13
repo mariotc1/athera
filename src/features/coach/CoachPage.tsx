@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { coachHeadline } from '@/domain/atlasBrief';
 import { readyWhen, recoveringMuscles } from '@/domain/bodyStatus';
 import { todayKey, weekStartOf } from '@/domain/dates';
-import { nextTargets } from '@/domain/nextTargets';
+import { loadIncrementKg, nextTargets, TARGET_HINT } from '@/domain/nextTargets';
 import { formatWeight } from '@/lib/format';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
@@ -175,12 +175,11 @@ function NextTargetsCard() {
   const targets = useMemo(() => {
     if (!data || !prefs) return undefined;
     const next = sessions?.filter((s) => s.status === 'planned' && s.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-    const lbStep = 5 * 0.45359237;
     return nextTargets(data, {
       today,
       priority: next?.exercises.map((e) => e.exerciseId),
       limit: 4,
-      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+      increment: (we, w) => loadIncrementKg(we.snapshot, w, prefs.weightUnit),
     });
   }, [data, prefs, sessions, today]);
   if (!targets?.length || !prefs) return null;
@@ -214,7 +213,7 @@ function NextTargetsCard() {
               </span>
               <span className="shrink-0 text-right">
                 <span className="block font-bold text-accent tabular">{show(tg.next)}</span>
-                <span className="block text-micro text-text-3">{tg.reason === 'more_weight' ? 'sube peso' : '+1 repetición'}</span>
+                <span className="block text-micro text-text-3">{TARGET_HINT[tg.reason]}</span>
               </span>
             </Link>
           </li>

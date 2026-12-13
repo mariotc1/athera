@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { exerciseBoard } from '@/domain/exerciseBoard';
-import { nextTargets } from '@/domain/nextTargets';
+import { loadIncrementKg, nextTargets, TARGET_HINT } from '@/domain/nextTargets';
 import { formatDateKey, formatWeight } from '@/lib/format';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
@@ -20,11 +20,10 @@ export function ExerciseHistoryPanel({ exerciseId }: { exerciseId: string }) {
     const entry = exerciseBoard(data)
       .flatMap((s) => s.entries)
       .find((e) => e.exerciseId === exerciseId);
-    const lbStep = 5 * 0.45359237;
     const target = nextTargets(data, {
       today: todayKey(),
       limit: 500,
-      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+      increment: (we, w) => loadIncrementKg(we.snapshot, w, prefs.weightUnit),
     }).find((tg) => tg.exerciseId === exerciseId);
     return { entry, target };
   }, [data, prefs, exerciseId]);
@@ -39,7 +38,7 @@ export function ExerciseHistoryPanel({ exerciseId }: { exerciseId: string }) {
   const cells = [
     { label: 'Última', value: show(info.entry.last), hint: formatDateKey(info.entry.last.date, 'd MMM') },
     { label: 'Tu mejor', value: show(info.entry.best), hint: formatDateKey(info.entry.best.date, 'd MMM') },
-    ...(info.target ? [{ label: 'Próxima', value: show(info.target.next), hint: info.target.reason === 'more_weight' ? 'sube peso' : '+1 rep', accent: true }] : []),
+    ...(info.target ? [{ label: 'Próxima', value: show(info.target.next), hint: TARGET_HINT[info.target.reason], accent: true }] : []),
   ];
   return (
     <Link to={`/progreso/ejercicio/${exerciseId}`} aria-label="Ver la progresión de este ejercicio" className="block rounded-[24px] border border-border bg-surface/70 active:bg-surface-2">

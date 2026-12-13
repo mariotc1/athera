@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDownRight, ArrowUpRight, Minus, Target } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
-import { nextTargets } from '@/domain/nextTargets';
+import { loadIncrementKg, nextTargets } from '@/domain/nextTargets';
 import { groupsFromSnapshots } from '@/domain/planning';
 import type { PersonalRecord, WeightUnit } from '@/domain/types';
 import { workoutTotals } from '@/domain/workoutMetrics';
@@ -56,12 +56,11 @@ export default function WorkoutSummaryPage() {
   const targets = useMemo(() => {
     if (!bundle || !data || !prefs) return [];
     const ids = bundle.exercises.map((e) => e.exerciseId);
-    const lbStep = 5 * 0.45359237;
     return nextTargets(data, {
       today: todayKey(),
       priority: ids,
       limit: 20,
-      increment: (we) => (prefs.weightUnit === 'lb' ? lbStep : we.snapshot.equipment.includes('dumbbell') ? 2 : 2.5),
+      increment: (we, w) => loadIncrementKg(we.snapshot, w, prefs.weightUnit),
     })
       .filter((tg) => ids.includes(tg.exerciseId))
       .slice(0, 3);
