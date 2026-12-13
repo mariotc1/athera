@@ -183,9 +183,9 @@
   },
   {
     "id": "home-week-review",
-    "title": "Inicio · Tu semana con Atlas",
+    "title": "Inicio · Tu resumen semanal",
     "flow": "Inicio",
-    "description": "Domingo y lunes, si entrenaste: una sola fila hacia la revisión semanal. Nada más.",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704

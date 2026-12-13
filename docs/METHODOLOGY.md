@@ -271,8 +271,12 @@ conservan y se muestran en su detalle.
 
 ## Revisión semanal (`weeklyReview.ts`)
 
-«Tu semana con Atlas»: en el inicio aparece una sola fila el domingo (semana en curso) y el lunes
-(la que terminó), solo si esa semana hubo entrenos; en Coach está siempre. Muestra días frente al
+«Tu semana con Atlas» se calcula en directo con lo registrado (un entreno el domingo por la noche
+entra al momento). Se anuncia —tarjeta de Atlas en el inicio y un punto que late en Coach— el
+domingo (semana en curso) y el lunes (la que terminó), solo si esa semana hubo entrenos. El
+domingo no se anuncia si aún queda una sesión planificada para hoy: se anuncia el lunes. Al
+abrirlo se da por visto y deja de anunciarse; si después se registra otro entreno de esa semana,
+vuelve como «Resumen actualizado». En Coach está siempre. Muestra días frente al
 objetivo, series y tiempo frente a la semana anterior y:
 
 - **Lo que salió bien**: objetivo de días cumplido, récords de la semana, ≥10 % más series que la

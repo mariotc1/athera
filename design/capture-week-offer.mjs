@@ -9,7 +9,7 @@
 import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
-  'home-week-review': ['Inicio · Tu semana con Atlas', 'Domingo y lunes, si entrenaste: una sola fila hacia la revisión semanal. Nada más.'],
+  'home-week-review': ['Inicio · Tu resumen semanal', 'Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.'],
   'weekly-review': ['Tu semana con Atlas', 'Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.'],
   'weekly-review-offer': ['Tu semana · ¿Repetimos?', 'Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.'],
   'week-offer-sheet': ['Tu semana como plan', 'Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.'],
@@ -21,7 +21,8 @@ await onboard('Empezar sin plan');
 await logYesterday(['Sentadilla con barra', 'Peso muerto rumano'], { daysAgo: 1 });
 await logYesterday(['Press de banca con barra', 'Remo con barra'], { daysAgo: 3 });
 await page.goto(`${BASE}/`);
-await page.getByRole('link', { name: /Tu semana con Atlas/ }).waitFor();
+await page.getByRole('link', { name: /se acabó la semana/ }).waitFor();
+await page.waitForTimeout(2500);
 await shot('home-week-review');
 await page.goto(`${BASE}/semana`);
 await page.getByRole('region', { name: 'Veredicto de Atlas' }).waitFor();
