@@ -1,7 +1,9 @@
 import { useId, type KeyboardEvent } from 'react';
 import type { MuscleId } from '@/domain/types';
 import { t } from '@/i18n/es';
-import { BACK_MUSCLES, FRONT_MUSCLES, SILHOUETTE_HALF, VIEWBOX } from './assets/bodyMap';
+import type { BodyFigure } from '@/domain/types';
+import { usePreferences } from '@/features/profile/hooks/usePreferences';
+import { figurePaths, VIEWBOX } from './assets/bodyMap';
 
 const MIRROR = 'translate(200 0) scale(-1 1)';
 
@@ -21,6 +23,7 @@ export function BodyMap({
   interactive = true,
   glow,
   viewBox = VIEWBOX,
+  figure,
 }: {
   view: 'front' | 'back';
   fill: MuscleFill;
@@ -33,9 +36,13 @@ export function BodyMap({
   glow?: (muscle: MuscleId) => boolean;
   /** Recorte del lienzo (p. ej. solo el tren superior en miniaturas). */
   viewBox?: string;
+  /** Figura masculina o femenina; por defecto, la de tus preferencias. */
+  figure?: BodyFigure;
 }) {
+  const prefs = usePreferences();
+  const paths = figurePaths(figure ?? prefs?.bodyFigure ?? 'male');
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const muscles = view === 'front' ? FRONT_MUSCLES : BACK_MUSCLES;
+  const muscles = view === 'front' ? paths.front : paths.back;
   const onKey = (e: KeyboardEvent, m: MuscleId) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -64,8 +71,8 @@ export function BodyMap({
         </filter>
       </defs>
       <g fill={`url(#skin-${uid})`} stroke="var(--body-stroke)" strokeWidth="1" pointerEvents="none">
-        <path d={SILHOUETTE_HALF} />
-        <path d={SILHOUETTE_HALF} transform={MIRROR} />
+        <path d={paths.silhouette} />
+        <path d={paths.silhouette} transform={MIRROR} />
       </g>
       {muscles.map(({ muscle, d }) => {
         const isSel = selected === muscle;
@@ -95,9 +102,10 @@ export function BodyMap({
         );
       })}
       <g fill={`url(#light-${uid})`} pointerEvents="none" aria-hidden>
-        <path d={SILHOUETTE_HALF} />
-        <path d={SILHOUETTE_HALF} transform={MIRROR} />
+        <path d={paths.silhouette} />
+        <path d={paths.silhouette} transform={MIRROR} />
       </g>
     </svg>
   );
 }
+

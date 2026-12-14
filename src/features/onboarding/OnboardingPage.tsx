@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Activity, BicepsFlexed, CalendarDays, Dumbbell, Eye, Flame, HeartPulse, Lock, Mountain, Sprout, Trophy, WandSparkles, Zap, type LucideIcon } from 'lucide-react';
-import type { ExperienceLevel, TrainingObjective, WeightUnit } from '@/domain/types';
+import type { BodyFigure, ExperienceLevel, TrainingObjective, WeightUnit } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { haptic } from '@/lib/haptics';
@@ -48,6 +48,7 @@ export default function OnboardingPage() {
   const [direction, setDirection] = useState(1);
   const [name, setName] = useState('');
   const [unit, setUnit] = useState<WeightUnit>('kg');
+  const [figure, setFigure] = useState<BodyFigure>('male');
   const [objectives, setObjectives] = useState<TrainingObjective[]>([]);
   const [experience, setExperience] = useState<ExperienceLevel | null>(null);
   const [days, setDays] = useState(3);
@@ -85,6 +86,7 @@ export default function OnboardingPage() {
         {
           displayName: name,
           weightUnit: unit,
+          bodyFigure: figure,
           objectives,
           experience: experience ?? 'beginner',
           daysPerWeek: days,
@@ -179,6 +181,20 @@ export default function OnboardingPage() {
                       value={unit}
                       onChange={setUnit}
                       ariaLabel="Unidad de peso"
+                    />
+                  </div>
+                  {/* Para dibujar tu mapa muscular con una figura como la tuya. */}
+                  <div className="mt-4 flex items-center justify-between gap-4">
+                    <span className="text-body font-medium text-text-2">Tu figura</span>
+                    <Segmented
+                      className="max-w-[180px]"
+                      options={[
+                        { value: 'male', label: 'Hombre' },
+                        { value: 'female', label: 'Mujer' },
+                      ]}
+                      value={figure}
+                      onChange={setFigure}
+                      ariaLabel="Figura del mapa muscular"
                     />
                   </div>
                   <StepFooter>

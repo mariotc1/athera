@@ -380,6 +380,9 @@ export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 export type TrainingObjective = 'strength' | 'hypertrophy' | 'fat_loss' | 'endurance' | 'health' | 'performance';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type WeightUnit = 'kg' | 'lb';
+/** Figura del mapa muscular. */
+export type BodyFigure = 'male' | 'female';
+
 /** Avatar del perfil: tu inicial, un icono, Atlas o una foto, sobre un color. */
 export type AvatarIcon = 'dumbbell' | 'flame' | 'zap' | 'mountain' | 'bike' | 'footprints' | 'heart' | 'trophy' | 'waves' | 'target';
 export type AvatarColor = 'lime' | 'blue' | 'violet' | 'orange' | 'rose' | 'cyan' | 'graphite';
@@ -405,6 +408,8 @@ export interface UserPreferences {
   heightCm: number | null;
   theme: ThemePreference;
   avatar?: Avatar;
+  /** Figura del mapa muscular (por defecto, masculina). */
+  bodyFigure?: BodyFigure;
   /** Icono de la app al instalarla (por defecto, el oscuro). */
   appIcon?: AppIcon;
   language: 'es';

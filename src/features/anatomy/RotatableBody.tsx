@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { Rotate3d } from 'lucide-react';
 import type { MuscleId } from '@/domain/types';
 import { BodyMap, type MuscleFill } from './BodyMap';
 
@@ -9,8 +8,8 @@ const DEG_PER_PX = 0.7;
 
 /**
  * Figura que se gira con el dedo: delante y detrás son las dos caras de una misma pieza en 3D.
- * Al soltar se asienta en la cara más cercana. Un toque sin arrastrar selecciona el músculo;
- * el botón de girar ofrece la misma acción sin gesto (teclado y lectores de pantalla).
+ * Al soltar se asienta en la cara más cercana. Un toque sin arrastrar selecciona el músculo.
+ * Al entrar da un giro de muestra para que se note que se puede girar.
  */
 export function RotatableBody({
   fill,
@@ -106,18 +105,6 @@ export function RotatableBody({
             <BodyMap view="back" fill={fill} glow={glow} selected={selected} onSelect={onSelect} className="h-auto w-full" />
           </div>
         </div>
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => setAngle(snapped + 180)}
-          aria-label={back ? 'Girar: ver de frente' : 'Girar: ver de espaldas'}
-          className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface/70 px-3.5 text-caption font-semibold whitespace-nowrap text-text-2 active:bg-surface-2"
-        >
-          <Rotate3d className="size-4 text-accent" aria-hidden />
-          {back ? 'Espalda' : 'Frente'}
-          <span className="font-medium text-text-3">· desliza para girar</span>
-        </button>
       </div>
     </div>
   );

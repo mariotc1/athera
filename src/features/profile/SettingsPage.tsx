@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Database, Download, Dumbbell, Info, LayoutGrid, SlidersHorizontal } from 'lucide-react';
-import type { ExperienceLevel, HomeWidget, ThemePreference, TrainingObjective, WeightUnit } from '@/domain/types';
+import type { BodyFigure, ExperienceLevel, HomeWidget, ThemePreference, TrainingObjective, WeightUnit } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { formatDecimal } from '@/lib/format';
@@ -123,6 +123,17 @@ export default function SettingsPage() {
           </Field>
           <Field label="Experiencia">
             <Segmented<ExperienceLevel> options={(['beginner', 'intermediate', 'advanced'] as const).map((v) => ({ value: v, label: t.experience[v] }))} value={prefs.experience} onChange={(experience) => void update({ experience })} ariaLabel="Experiencia" />
+          </Field>
+          <Field label="Figura del mapa muscular">
+            <Segmented<BodyFigure>
+              options={[
+                { value: 'male', label: 'Hombre' },
+                { value: 'female', label: 'Mujer' },
+              ]}
+              value={prefs.bodyFigure ?? 'male'}
+              onChange={(bodyFigure) => void update({ bodyFigure })}
+              ariaLabel="Figura del mapa muscular"
+            />
           </Field>
           <Field label="Objetivos">
             <ChipGroup scroll options={OBJECTIVES.map((o) => ({ value: o, label: t.objectives[o] }))} value={prefs.objectives} onChange={(objectives) => void update({ objectives })} />
