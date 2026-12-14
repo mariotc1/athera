@@ -63,12 +63,12 @@ await page.getByRole('button', { name: /Entrenamiento y unidades/ }).click();
 await shot('settings-training');
 await page.keyboard.press('Escape');
 
-// Racha: con un objetivo de 1 día, el entreno de hoy cumple la semana y salta la celebración.
+// Racha: con un objetivo de 2 días, el entreno de hoy (segundo día de la semana) la cumple y salta la celebración.
 await page.goto(`${BASE}/objetivos`);
 for (let i = 0; i < 6; i++) {
-  const less = page.getByRole('button', { name: 'Reducir días a la semana' });
-  if (await less.isDisabled()) break;
-  await less.click();
+  const value = Number(await page.getByRole('group', { name: 'días a la semana' }).locator('span').filter({ hasText: /^\d+$/ }).first().textContent());
+  if (value <= 2) break;
+  await page.getByRole('button', { name: 'Reducir días a la semana' }).click();
   await page.waitForTimeout(250);
 }
 await logYesterday(['Sentadilla con barra'], { daysAgo: 0 });
