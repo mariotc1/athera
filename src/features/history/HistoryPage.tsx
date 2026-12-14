@@ -1,242 +1,114 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarX2, History, Moon, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, History, Moon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { buildDailyActivity } from '@/domain/activity';
 import { todayKey } from '@/domain/dates';
-import { MUSCULAR_GROUPS } from '@/domain/muscles';
-import type { DateKey, TrainingGroup } from '@/domain/types';
-import { t } from '@/i18n/es';
-import { cn } from '@/lib/cn';
-import { capitalize, formatDateKey, formatDurationShort, formatVolume } from '@/lib/format';
+import type { DateKey } from '@/domain/types';
+import { capitalize, formatDateKey } from '@/lib/format';
 import { historyService } from '@/services/historyService';
-import { Button, Chip, EmptyState, PageSkeleton, SectionTitle, Segmented, Select, Sheet } from '@/ui';
+import { EmptyState, IconButton, PageSkeleton } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { SessionStatusBadge } from '@/features/planner/components/SessionStatusBadge';
 import { MonthCalendar } from './components/MonthCalendar';
 import { WorkoutCard } from './components/WorkoutCard';
 import { ProgressShell } from '@/features/progress/components/ProgressShell';
 
-type TypeFilter = 'all' | 'strength' | 'cardio';
-type StatusFilter = 'completed' | 'abandoned' | 'all';
+const ymOf = (d: DateKey) => ({ y: Number(d.slice(0, 4)), m: Number(d.slice(5, 7)) });
 
+/**
+ * Historial sin ruido: el mes arriba con dos cifras (entrenos del mes y del año), el calendario con los días entrenados encendidos y, al tocar un día, sus entrenos. Abre en
+ * el último día entrenado para que siempre haya algo que ver.
+ */
 export default function HistoryPage() {
   const data = useLiveQuery(() => historyService.loadAll(), []);
   const prefs = usePreferences();
   const today = todayKey();
   const [params] = useSearchParams();
-  // Sin fecha en la URL no se abre ningún día: la lista ya muestra lo último y el día se ve al tocarlo.
   const linked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('fecha') ?? '') ? params.get('fecha')! : null;
-  const initialDate = linked ?? today;
-  const [ym, setYm] = useState(() => ({ y: Number(initialDate.slice(0, 4)), m: Number(initialDate.slice(5, 7)) }));
-  const [selected, setSelected] = useState<DateKey | null>(linked);
-  const [type, setType] = useState<TypeFilter>('all');
-  const [group, setGroup] = useState<TrainingGroup | ''>('');
-  const [exerciseId, setExerciseId] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('completed');
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
-  const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
   const summaries = useMemo(() => (data ? historyService.summarize(data) : []), [data]);
-
-  const exerciseOptions = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const s of summaries) s.exerciseIds.forEach((id, i) => map.set(id, s.exerciseNames[i] ?? id));
-    return [...map].sort((a, b) => a[1].localeCompare(b[1], 'es'));
-  }, [summaries]);
-
-  const filtered = summaries.filter((s) => {
-    if (status !== 'all' && s.workout.status !== status) return false;
-    if (type === 'cardio' && s.totals.cardioSeconds === 0) return false;
-    if (type === 'strength' && s.totals.workingSets === 0) return false;
-    if (group && !s.groups.includes(group)) return false;
-    if (exerciseId && !s.exerciseIds.includes(exerciseId)) return false;
-    return true;
-  });
+  const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
+  const done = summaries.filter((x) => x.workout.status === 'completed');
+  const lastDay = done.reduce<DateKey | null>((max, x) => (!max || x.workout.date > max ? x.workout.date : max), null);
+  const start = linked ?? lastDay ?? today;
+  const [ym, setYm] = useState<{ y: number; m: number } | null>(null);
+  const [picked, setPicked] = useState<DateKey | null | undefined>(undefined);
 
   if (!data) return <PageSkeleton />;
-  const activeFilters = [type !== 'all', group !== '', exerciseId !== '', status !== 'completed'].filter(Boolean).length;
+  const view = ym ?? ymOf(start);
+  // Hasta que se toque algo, el día abierto es el último entrenado (o el de la URL).
+  const selected = picked === undefined ? (linked ?? lastDay) : picked;
   const unit = prefs?.weightUnit ?? 'kg';
+  const monthPrefix = `${view.y}-${String(view.m).padStart(2, '0')}`;
+  const monthDone = done.filter((x) => x.workout.date.startsWith(monthPrefix));
+  const stats = [
+    { value: monthDone.length, label: 'entrenos del mes' },
+    { value: done.filter((x) => x.workout.date.startsWith(String(view.y))).length, label: `entrenos en ${view.y}` },
+  ];
   const daySummaries = selected ? summaries.filter((s) => s.workout.date === selected) : [];
   const daySessions = selected ? data.sessions.filter((s) => s.date === selected && s.status !== 'completed' && s.status !== 'in_progress') : [];
-
-  const monthPrefix = `${ym.y}-${String(ym.m).padStart(2, '0')}`;
-  const monthList = filtered.filter((x) => x.workout.date.startsWith(monthPrefix));
-  const monthDone = summaries.filter((x) => x.workout.status === 'completed' && x.workout.date.startsWith(monthPrefix));
-  const month = {
-    sessions: monthDone.length,
-    sets: monthDone.reduce((n, x) => n + x.totals.workingSets, 0),
-    durationSec: monthDone.reduce((n, x) => n + (x.workout.durationSec ?? 0), 0),
-    volumeKg: monthDone.reduce((n, x) => n + x.totals.volumeKg, 0),
+  const shift = (delta: number) => {
+    const d = new Date(view.y, view.m - 1 + delta, 1);
+    setYm({ y: d.getFullYear(), m: d.getMonth() + 1 });
+    setPicked(null);
   };
-  // Constancia: días distintos con al menos un entreno completado, en el mes y en el año.
-  const trainedDays = (prefix: string) => new Set(summaries.filter((x) => x.workout.status === 'completed' && x.workout.date.startsWith(prefix)).map((x) => x.workout.date)).size;
-  const monthDays = trainedDays(monthPrefix);
-  const yearDays = trainedDays(String(ym.y));
 
   return (
     <ProgressShell view="history">
-      <div className="grid gap-5 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
-        <div className="space-y-5 lg:sticky lg:top-8">
-          <div className="rounded-[24px] border border-border bg-surface/70 p-4">
-            <MonthCalendar year={ym.y} month={ym.m} onMonthChange={(y, m) => setYm({ y, m })} activity={activity} selected={selected} onSelect={(d) => setSelected(d === selected ? null : d)} today={today} />
+      <div className="grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
+        <div className="space-y-4 lg:sticky lg:top-8">
+          {/* El mes, una sola vez, con sus dos cifras */}
+          <div className="-mt-2 flex items-center justify-between">
+            <IconButton label="Mes anterior" size="sm" onClick={() => shift(-1)}>
+              <ChevronLeft className="size-5" />
+            </IconButton>
+            <h2 className="text-headline font-bold text-text">{capitalize(formatDateKey(`${monthPrefix}-01`, "MMMM 'de' yyyy"))}</h2>
+            <IconButton label="Mes siguiente" size="sm" onClick={() => shift(1)}>
+              <ChevronRight className="size-5" />
+            </IconButton>
           </div>
-          {selected ? (
-            <section aria-live="polite">
-              <SectionTitle>{capitalize(formatDateKey(selected))}</SectionTitle>
-              <div className="space-y-2">
-                {daySummaries.map((s) => (
-                  <WorkoutCard key={s.workout.id} summary={s} unit={unit} />
-                ))}
-                {daySessions.map((s) => (
-                  <Link key={s.id} to={`/plan/sesion/${s.id}`} className="flex items-center justify-between gap-3 rounded-[18px] border border-dashed border-border px-4 py-3">
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium text-text">{s.name}</span>
-                      <span className="block text-caption text-text-3">Sesión planificada</span>
-                    </span>
-                    <SessionStatusBadge status={s.status} overdue={s.status === 'planned' && s.date < today} />
-                  </Link>
-                ))}
-                {daySummaries.length === 0 && daySessions.length === 0 ? (
-                  <div className="flex items-center gap-2.5 rounded-[18px] border border-dashed border-border px-4 py-3.5 text-caption text-text-3">
-                    <Moon className="size-4" aria-hidden /> {selected > today ? 'Sin actividad registrada (fecha futura)' : 'Sin actividad · día de descanso'}
-                  </div>
-                ) : null}
+          <dl className="grid grid-cols-2 divide-x divide-border rounded-[22px] border border-border bg-surface/70 py-3.5">
+            {stats.map((st) => (
+              <div key={st.label} className="px-2 text-center">
+                <dd className="text-[1.75rem] leading-none font-bold tracking-[-0.03em] text-text tabular">{st.value}</dd>
+                <dt className="mt-1.5 text-micro text-text-3">{st.label}</dt>
               </div>
-            </section>
-          ) : null}
+            ))}
+          </dl>
+          <div className="rounded-[24px] border border-border bg-surface/70 p-3.5">
+            <MonthCalendar year={view.y} month={view.m} activity={activity} selected={selected} onSelect={(d) => setPicked(d === selected ? null : d)} today={today} />
+          </div>
         </div>
 
-        <section className="space-y-3">
-          <div className="flex items-start justify-between gap-3 px-1">
-            <div className="min-w-0">
-              <h2 className="text-headline font-bold text-text">{capitalize(formatDateKey(`${monthPrefix}-01`, "MMMM 'de' yyyy"))}</h2>
-              <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-caption text-text-2">
-                <span>
-                  <span className="text-[1.125rem] font-bold text-text tabular">{monthDays}</span> {monthDays === 1 ? 'día entrenado' : 'días entrenados'}
-                </span>
-                <span>
-                  <span className="font-bold text-text tabular">{yearDays}</span> en todo {ym.y}
-                </span>
-              </p>
-              <p className="mt-0.5 text-caption text-text-3 tabular">
-                {month.sessions
-                  ? [`${month.sessions} ${month.sessions === 1 ? 'entreno' : 'entrenos'}`, month.sets ? `${month.sets} series` : null, month.durationSec ? formatDurationShort(month.durationSec) : null, month.volumeKg ? formatVolume(month.volumeKg, unit) : null].filter(Boolean).join(' · ')
-                  : 'Sin entrenos este mes'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setFiltersOpen(true)}
-              aria-label={activeFilters ? `Filtros (${activeFilters} activos)` : 'Filtros'}
-              className={cn('flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-caption font-semibold', activeFilters ? 'bg-accent text-accent-text' : 'border border-border bg-surface/70 text-text-2')}
-            >
-              <SlidersHorizontal className="size-4" aria-hidden />
-              {activeFilters ? activeFilters : 'Filtrar'}
-            </button>
-          </div>
-
+        <section aria-live="polite" className="space-y-2">
           {summaries.length === 0 ? (
             <EmptyState icon={<History className="size-6" />} title="Tu historial está vacío" description="Cuando completes tu primer entrenamiento aparecerá aquí, con todas sus series." />
-          ) : monthList.length === 0 ? (
-            <p className="flex items-center gap-2.5 rounded-[20px] border border-dashed border-border px-4 py-3.5 text-caption text-text-3">
-              <CalendarX2 className="size-4" aria-hidden /> {activeFilters ? 'Ningún entreno de este mes coincide con los filtros.' : 'Nada registrado este mes.'}
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {monthList.map((s) => (
+          ) : selected ? (
+            <>
+              <h3 className="px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{formatDateKey(selected, "EEEE d 'de' MMMM")}</h3>
+              {daySummaries.map((s) => (
                 <WorkoutCard key={s.workout.id} summary={s} unit={unit} />
               ))}
-            </div>
+              {daySessions.map((s) => (
+                <Link key={s.id} to={`/plan/sesion/${s.id}`} className="flex items-center justify-between gap-3 rounded-[18px] border border-dashed border-border px-4 py-3">
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-text">{s.name}</span>
+                    <span className="block text-caption text-text-3">Sesión planificada</span>
+                  </span>
+                  <SessionStatusBadge status={s.status} overdue={s.status === 'planned' && s.date < today} />
+                </Link>
+              ))}
+              {daySummaries.length === 0 && daySessions.length === 0 ? (
+                <p className="flex items-center gap-2.5 rounded-[18px] border border-dashed border-border px-4 py-3.5 text-caption text-text-3">
+                  <Moon className="size-4" aria-hidden /> {selected > today ? 'Aún no ha llegado este día.' : 'Día de descanso.'}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="px-1 text-center text-caption text-text-3">Toca un día para ver su entreno.</p>
           )}
         </section>
       </div>
-
-      <Sheet
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-        title="Filtrar historial"
-        footer={
-          <div className="flex gap-2">
-            {activeFilters ? (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setType('all');
-                  setGroup('');
-                  setExerciseId('');
-                  setStatus('completed');
-                }}
-              >
-                Limpiar
-              </Button>
-            ) : null}
-            <Button block onClick={() => setFiltersOpen(false)}>
-              Ver {monthList.length} {monthList.length === 1 ? 'entreno' : 'entrenos'}
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-5">
-          <FilterBlock label="Tipo">
-            <Segmented
-              options={[
-                { value: 'all', label: 'Todo' },
-                { value: 'strength', label: 'Fuerza' },
-                { value: 'cardio', label: 'Cardio' },
-              ]}
-              value={type}
-              onChange={setType}
-              ariaLabel="Tipo de actividad"
-            />
-          </FilterBlock>
-          <FilterBlock label="Grupo muscular">
-            <div className="flex flex-wrap gap-2">
-              <Chip selected={group === ''} onClick={() => setGroup('')}>
-                Todos
-              </Chip>
-              {MUSCULAR_GROUPS.map((g) => (
-                <Chip key={g} selected={group === g} onClick={() => setGroup(group === g ? '' : g)}>
-                  {t.groups[g]}
-                </Chip>
-              ))}
-            </div>
-          </FilterBlock>
-          {exerciseOptions.length ? (
-            <FilterBlock label="Ejercicio">
-              <Select aria-label="Ejercicio" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
-                <option value="">Todos los ejercicios</option>
-                {exerciseOptions.map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </Select>
-            </FilterBlock>
-          ) : null}
-          <FilterBlock label="Estado">
-            <Segmented
-              options={[
-                { value: 'completed', label: 'Completados' },
-                { value: 'abandoned', label: 'Abandonados' },
-                { value: 'all', label: 'Todos' },
-              ]}
-              value={status}
-              onChange={setStatus}
-              ariaLabel="Estado"
-            />
-          </FilterBlock>
-        </div>
-      </Sheet>
     </ProgressShell>
-  );
-}
-
-function FilterBlock({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="mb-2 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{label}</p>
-      {children}
-    </div>
   );
 }
