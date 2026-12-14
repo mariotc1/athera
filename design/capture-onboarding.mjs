@@ -19,23 +19,27 @@ const FLOW = 'Primeros pasos';
 
 const SCREENS = [
   ['onboarding-welcome', 'Bienvenida', 'Atlas, el coach, presenta la promesa en una frase. Sin cuentas: los datos se quedan en el dispositivo.'],
-  ['onboarding-value-plan', 'Valor · Qué toca hoy', 'Dolor «no sé qué hacer en el gym» → plan semanal con la sesión de hoy a un toque.'],
-  ['onboarding-value-memory', 'Valor · Última vez', 'Dolor «¿cuánto levanté?» → la sesión anterior aparece al apuntar.'],
-  ['onboarding-value-progress', 'Valor · Progreso', 'Dolor «no sé si avanzo» → récords y fuerza con datos reales.'],
-  ['onboarding-name', 'Nombre y unidades', 'Pregunta conversacional de Atlas. Una sola decisión por pantalla.'],
-  ['onboarding-goal', 'Objetivos', 'Tarjetas grandes multiselección. Alimentan el asistente y el coach.'],
-  ['onboarding-level', 'Experiencia', 'Respuesta única que avanza sola: ajusta volumen y descansos.'],
-  ['onboarding-week', 'Semana ideal', 'Días por semana y duración: prellenan el asistente de planificación.'],
-  ['onboarding-try', 'Pruébalo', 'Simulación interactiva: el usuario apunta su primera serie antes de empezar.'],
-  ['onboarding-try-done', 'Serie apuntada', 'Momento «ajá»: serie guardada y descanso en marcha en dos toques.'],
-  ['onboarding-ready', 'Todo listo', 'Resumen de respuestas y una acción principal clara: crear mi plan.'],
-  ['tour-today', 'Recorrido · Hoy', 'Primera visita al inicio: Atlas señala la sesión de hoy.'],
-  ['tour-coach', 'Recorrido · Coach', 'El recorrido explica cada pestaña sobre la app real.'],
+  ['onboarding-install', 'Instálala primero', 'Según dónde se abre: vídeo en Safari, pasos en otros navegadores de iPhone, «ábrela en Safari» dentro de Instagram y similares, botón nativo o menú en Android, «ábrela en el móvil» en el ordenador.'],
+  ['onboarding-value-plan', 'Demo · Qué toca hoy', 'Antes del gym: Atlas te prepara la semana y la sesión de hoy a un toque.'],
+  ['onboarding-value-memory', 'Demo · Última vez', 'Durante: la sesión anterior aparece al apuntar y Atlas propone cuánto subir.'],
+  ['onboarding-value-body-locked', 'Demo · Tu cuerpo (toca)', 'Después: la demo jugable. «Siguiente» queda bloqueado hasta que tocas un músculo; un pulso indica dónde.'],
+  ['onboarding-value-body', 'Demo · Tu cuerpo', 'Al tocar, su nivel de carga y cuándo estará listo; ya se puede seguir.'],
+  ['onboarding-value-habit', 'Demo · Volver cada semana', 'La semana entera: anillos y una medalla que se gira con el dedo.'],
+  ['onboarding-name', 'Nombre, pesos y figura', 'Lo único que se pregunta: tu nombre, en qué unidad apuntas los pesos del gym y tu figura para el mapa muscular.'],
+  ['onboarding-ready', '¿Cómo empezamos?', 'Crear la semana con Atlas (que pregunta objetivos, nivel y días una sola vez), ver un ejemplo o empezar sin plan.'],
+  ['tour-intro', 'Recorrido · Empieza', 'Atlas avisa: lo justo en 30 segundos.'],
+  ['tour-today', 'Recorrido · Hoy', 'El foco late sobre la sesión de hoy; cada paso lleva su número y su icono.'],
+  ['tour-week', 'Recorrido · Semana y logros', 'Los anillos y la próxima medalla.'],
+  ['tour-progress', 'Recorrido · Progreso', 'El recorrido abre Progreso de verdad y señala la figura.'],
+  ['tour-profile', 'Recorrido · Perfil', 'Abre Perfil y señala racha, entrenos y medallas.'],
+  ['tour-end', 'Recorrido · A entrenar', 'De vuelta en el inicio, Atlas anima a empezar.'],
 ];
 const meta = new Map(SCREENS.map(([id, title, description]) => [id, { title, description }]));
 
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const browser = await chromium.launch();
 const context = await browser.newContext({
+  userAgent: IPHONE_UA,
   viewport: { width: 393, height: 852 },
   deviceScaleFactor: 2,
   isMobile: true,
@@ -62,39 +66,46 @@ const click = (name) => page.getByRole('button', { name, exact: true }).click();
 await page.goto(`${BASE}/bienvenida`);
 await shot('onboarding-welcome');
 await click('Empezar');
+await page.waitForTimeout(2200);
+await shot('onboarding-install');
+await click('Seguir en Safari por ahora');
 await shot('onboarding-value-plan');
 await click('Siguiente');
 await shot('onboarding-value-memory');
 await click('Siguiente');
-await shot('onboarding-value-progress');
+await shot('onboarding-value-body-locked');
+await page.getByRole('group', { name: /Figura de ejemplo/ }).getByRole('button', { name: 'Pectoral' }).first().dispatchEvent('click');
+await shot('onboarding-value-body');
+await click('Siguiente');
+await page.waitForTimeout(1600);
+await shot('onboarding-value-habit');
 await click('Me interesa');
 await page.getByLabel('Tu nombre').fill('Mario');
 await page.getByLabel('Tu nombre').blur();
 await shot('onboarding-name');
 await click('Continuar');
-await click('Ganar masa muscular');
-await click('Ganar fuerza');
-await shot('onboarding-goal');
-await click('Continuar');
-await shot('onboarding-level');
-await page.getByRole('button', { name: /Entreno con regularidad/ }).click();
-await page.getByRole('radio', { name: '4 días' }).click();
-await shot('onboarding-week');
-await click('Continuar');
-await shot('onboarding-try');
-await click('Completar serie');
-await page.waitForTimeout(1500);
-await shot('onboarding-try-done');
-await click('Continuar');
 await shot('onboarding-ready');
 await click('Empezar sin plan');
-await page.getByRole('dialog').waitFor();
+const tour = page.getByRole('dialog');
+await tour.waitFor();
+await shot('tour-intro');
+const nextStep = async () => {
+  await tour.getByRole('button', { name: 'Siguiente' }).click();
+  await page.waitForTimeout(900);
+};
+await nextStep();
 await shot('tour-today');
-for (let i = 0; i < 3; i++) {
-  await page.getByRole('dialog').getByRole('button', { name: 'Siguiente' }).click();
-  await settle();
-}
-await shot('tour-coach');
+await nextStep();
+await shot('tour-week');
+await nextStep();
+await nextStep();
+await nextStep();
+await shot('tour-progress');
+await nextStep();
+await nextStep();
+await shot('tour-profile');
+await nextStep();
+await shot('tour-end');
 await browser.close();
 
 // Sustituye las pantallas de «Primeros pasos» en el manifiesto, manteniendo el resto.

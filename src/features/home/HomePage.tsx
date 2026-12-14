@@ -64,7 +64,7 @@ export default function HomePage() {
     switch (w) {
       case 'streak':
         return rings ? (
-          <section aria-label="Tu semana y tus logros">
+          <section aria-label="Tu semana y tus logros" data-tour="week">
             <WeekAtAGlance rings={rings} />
             {/* La semana va pegada a sus anillos: es la misma información, día a día. */}
             {weekStrip}
@@ -77,7 +77,11 @@ export default function HomePage() {
           </div>
         );
       case 'coach':
-        return brief ? <AtlasCard brief={brief} /> : null;
+        return brief ? (
+          <div data-tour="atlas">
+            <AtlasCard brief={brief} />
+          </div>
+        ) : null;
       case 'week':
         // Con los anillos visibles la semana ya aparece bajo ellos.
         if (prefs.homeWidgets.includes('streak')) return null;

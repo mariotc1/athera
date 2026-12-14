@@ -14,9 +14,23 @@
     }
   },
   {
+    "id": "onboarding-install",
+    "title": "Instálala primero",
+    "description": "Según dónde se abre: vídeo en Safari, pasos en otros navegadores de iPhone, «ábrela en Safari» dentro de Instagram y similares, botón nativo o menú en Android, «ábrela en el móvil» en el ordenador.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "onboarding-value-plan",
-    "title": "Valor · Qué toca hoy",
-    "description": "Dolor «no sé qué hacer en el gym» → plan semanal con la sesión de hoy a un toque.",
+    "title": "Demo · Qué toca hoy",
+    "description": "Antes del gym: Atlas te prepara la semana y la sesión de hoy a un toque.",
     "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
@@ -29,8 +43,8 @@
   },
   {
     "id": "onboarding-value-memory",
-    "title": "Valor · Última vez",
-    "description": "Dolor «¿cuánto levanté?» → la sesión anterior aparece al apuntar.",
+    "title": "Demo · Última vez",
+    "description": "Durante: la sesión anterior aparece al apuntar y Atlas propone cuánto subir.",
     "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
@@ -42,9 +56,37 @@
     }
   },
   {
-    "id": "onboarding-value-progress",
-    "title": "Valor · Progreso",
-    "description": "Dolor «no sé si avanzo» → récords y fuerza con datos reales.",
+    "id": "onboarding-value-body-locked",
+    "title": "Demo · Tu cuerpo (toca)",
+    "description": "Después: la demo jugable. «Siguiente» queda bloqueado hasta que tocas un músculo; un pulso indica dónde.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-value-body",
+    "title": "Demo · Tu cuerpo",
+    "description": "Al tocar, su nivel de carga y cuándo estará listo; ya se puede seguir.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "onboarding-value-habit",
+    "title": "Demo · Volver cada semana",
+    "description": "La semana entera: anillos y una medalla que se gira con el dedo.",
     "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
@@ -57,78 +99,8 @@
   },
   {
     "id": "onboarding-name",
-    "title": "Nombre y unidades",
-    "description": "Pregunta conversacional de Atlas. Una sola decisión por pantalla.",
-    "flow": "Primeros pasos",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "onboarding-goal",
-    "title": "Objetivos",
-    "description": "Tarjetas grandes multiselección. Alimentan el asistente y el coach.",
-    "flow": "Primeros pasos",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "onboarding-level",
-    "title": "Experiencia",
-    "description": "Respuesta única que avanza sola: ajusta volumen y descansos.",
-    "flow": "Primeros pasos",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "onboarding-week",
-    "title": "Semana ideal",
-    "description": "Días por semana y duración: prellenan el asistente de planificación.",
-    "flow": "Primeros pasos",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "onboarding-try",
-    "title": "Pruébalo",
-    "description": "Simulación interactiva: el usuario apunta su primera serie antes de empezar.",
-    "flow": "Primeros pasos",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "onboarding-try-done",
-    "title": "Serie apuntada",
-    "description": "Momento «ajá»: serie guardada y descanso en marcha en dos toques.",
+    "title": "Nombre, pesos y figura",
+    "description": "Lo único que se pregunta: tu nombre, en qué unidad apuntas los pesos del gym y tu figura para el mapa muscular.",
     "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
@@ -141,8 +113,22 @@
   },
   {
     "id": "onboarding-ready",
-    "title": "Todo listo",
-    "description": "Resumen de respuestas y una acción principal clara: crear mi plan.",
+    "title": "¿Cómo empezamos?",
+    "description": "Crear la semana con Atlas (que pregunta objetivos, nivel y días una sola vez), ver un ejemplo o empezar sin plan.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "tour-intro",
+    "title": "Recorrido · Empieza",
+    "description": "Atlas avisa: lo justo en 30 segundos.",
     "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
@@ -156,7 +142,7 @@
   {
     "id": "tour-today",
     "title": "Recorrido · Hoy",
-    "description": "Primera visita al inicio: Atlas señala la sesión de hoy.",
+    "description": "El foco late sobre la sesión de hoy; cada paso lleva su número y su icono.",
     "flow": "Primeros pasos",
     "viewport": {
       "width": 786,
@@ -168,10 +154,80 @@
     }
   },
   {
-    "id": "tour-coach",
-    "title": "Recorrido · Coach",
-    "description": "El recorrido explica cada pestaña sobre la app real.",
+    "id": "tour-week",
+    "title": "Recorrido · Semana y logros",
+    "description": "Los anillos y la próxima medalla.",
     "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "tour-progress",
+    "title": "Recorrido · Progreso",
+    "description": "El recorrido abre Progreso de verdad y señala la figura.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "tour-profile",
+    "title": "Recorrido · Perfil",
+    "description": "Abre Perfil y señala racha, entrenos y medallas.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "tour-end",
+    "title": "Recorrido · A entrenar",
+    "description": "De vuelta en el inicio, Atlas anima a empezar.",
+    "flow": "Primeros pasos",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
+    "flow": "Inicio",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
+    "flow": "Inicio",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -238,38 +294,10 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
-    "flow": "Inicio",
-    "description": "Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "home-light",
     "title": "Inicio · Tema claro",
     "flow": "Inicio",
     "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
-    "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -420,6 +448,20 @@
     }
   },
   {
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
@@ -507,7 +549,7 @@
     "id": "history",
     "title": "Progreso · Historial",
     "flow": "Progreso",
-    "description": "El mes del calendario manda: resumen del mes y sus entrenos; filtros en una hoja.",
+    "description": "Sin ruido: el mes una vez, dos cifras (entrenos del mes y del año), el calendario con los días entrenados encendidos y, al tocar un día, su entreno. Abre en el último día entrenado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -522,20 +564,6 @@
     "title": "Historial · Detalle",
     "flow": "Progreso",
     "description": "Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "exercise-progress",
-    "title": "Progreso por ejercicio",
-    "flow": "Progreso",
-    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -784,6 +812,20 @@
     }
   },
   {
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-start-sheet",
     "title": "Empezar · ¿Qué entrenas hoy?",
     "flow": "Entrenar",
@@ -882,10 +924,80 @@
     }
   },
   {
-    "id": "active-set-detail",
-    "title": "Detalles de la serie",
-    "flow": "Entrenar",
-    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "id": "weekly-review",
+    "title": "Tu semana con Atlas",
+    "flow": "Coach",
+    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "weekly-review-offer",
+    "title": "Tu semana · ¿Repetimos?",
+    "flow": "Coach",
+    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "week-offer-sheet",
+    "title": "Tu semana como plan",
+    "flow": "Coach",
+    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-empty",
+    "title": "Coach · Sin datos",
+    "flow": "Coach",
+    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Coach",
+    "flow": "Coach",
+    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-recovery",
+    "title": "Coach · Tu cuerpo hoy",
+    "flow": "Coach",
+    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1264,90 +1376,6 @@
     "title": "Ejercicio · Nuevo",
     "flow": "Biblioteca",
     "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review",
-    "title": "Tu semana con Atlas",
-    "flow": "Coach",
-    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review-offer",
-    "title": "Tu semana · ¿Repetimos?",
-    "flow": "Coach",
-    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "week-offer-sheet",
-    "title": "Tu semana como plan",
-    "flow": "Coach",
-    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-empty",
-    "title": "Coach · Sin datos",
-    "flow": "Coach",
-    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach",
-    "title": "Coach",
-    "flow": "Coach",
-    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-recovery",
-    "title": "Coach · Tu cuerpo hoy",
-    "flow": "Coach",
-    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
     "viewport": {
       "width": 786,
       "height": 1704

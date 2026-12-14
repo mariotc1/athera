@@ -15,15 +15,10 @@ export async function onboard(page: Page, path: 'manual' | 'demo' | 'skip' = 'sk
 export async function completeOnboarding(page: Page, path: 'manual' | 'demo' | 'skip' = 'skip', name = 'Lucía') {
   await expect(page).toHaveURL(/bienvenida/);
   await page.getByRole('button', { name: 'Empezar' }).click();
+  // En el móvil, desde el navegador, se pide instalar antes de las preguntas.
+  await page.getByRole('button', { name: /^Seguir (en Safari por ahora|aquí por ahora|en el ordenador)$/ }).click({ timeout: 3000 }).catch(() => undefined);
   await page.getByRole('button', { name: 'Saltar' }).click();
   await page.getByLabel('Tu nombre').fill(name);
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Ganar masa muscular' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: /Entreno con regularidad/ }).click();
-  await page.getByRole('radio', { name: '3 días' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Completar serie' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: path === 'demo' ? 'Ver un plan de ejemplo' : 'Empezar sin plan' }).click();
   // El onboarding guarda las preferencias antes de navegar: esperamos a que termine.

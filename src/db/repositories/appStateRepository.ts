@@ -23,4 +23,6 @@ export const APP_STATE_KEYS = {
   tourPending: 'tourPending',
   /** Último resumen semanal visto: semana y entrenos que tenía (ver `weeklyReview.reviewEntryState`). */
   weeklyReviewSeen: 'weeklyReviewSeen',
+  /** Ya se preguntó por los avisos del descanso (se pregunta una vez, en el primer descanso). */
+  notifyAsked: 'notifyAsked',
 } as const;

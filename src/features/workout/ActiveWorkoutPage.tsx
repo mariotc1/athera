@@ -22,6 +22,7 @@ import { ExercisePicker } from '@/features/library/components/ExercisePicker';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useActiveWorkout } from './hooks/useWorkout';
 import { ExerciseBlock } from './components/ExerciseBlock';
+import { NotifyPrompt } from './components/NotifyPrompt';
 import { RestTimerBar } from './components/RestTimerBar';
 import { FinishWorkoutSheet } from './components/FinishWorkoutSheet';
 
@@ -262,6 +263,7 @@ export default function ActiveWorkoutPage() {
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-2xl">
+          <NotifyPrompt />
           <RestTimerBar />
         </div>
       </div>

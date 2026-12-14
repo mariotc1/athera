@@ -38,15 +38,10 @@ export async function openPhone({ userAgent } = {}) {
   async function onboard(choice) {
     await page.goto(`${BASE}/bienvenida`);
     await btn('Empezar').click();
+    // En móvil desde el navegador se pide instalar antes de nada.
+    await page.getByRole('button', { name: /^Seguir (en Safari por ahora|aquí por ahora|en el ordenador)$/ }).click({ timeout: 1500 }).catch(() => undefined);
     await btn('Saltar').click();
     await page.getByLabel('Tu nombre').fill('Mario');
-    await btn('Continuar').click();
-    await btn('Ganar masa muscular').click();
-    await btn('Continuar').click();
-    await page.getByRole('button', { name: /Entreno con regularidad/ }).click();
-    await page.getByRole('radio', { name: '4 días' }).click();
-    await btn('Continuar').click();
-    await btn('Completar serie').click();
     await btn('Continuar').click();
     await btn(choice).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Saltar' }).click();

@@ -45,15 +45,12 @@ test('2-3. crear un plan semanal manual y añadir ejercicios', async ({ page }) 
 test('«Crear mi plan» al final del onboarding abre el asistente sin pasar por el inicio', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empezar' }).click();
+  // iPhone desde Safari: primero se pide instalar (Safari y la app no comparten datos).
+  await expect(page.getByText(/llévame a tu pantalla de inicio/)).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir en Safari por ahora' }).click();
   await page.getByRole('button', { name: 'Saltar' }).click();
   await page.getByRole('button', { name: 'Prefiero no decirlo' }).click();
-  await page.getByRole('button', { name: 'Ganar fuerza' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: /Estoy empezando/ }).click();
-  await page.getByRole('radio', { name: '2 días' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Saltar' }).click();
-  await page.getByRole('button', { name: 'Crear mi plan' }).click();
+  await page.getByRole('button', { name: 'Crear mi semana con Atlas' }).click();
   await expect(page).toHaveURL(/plan\/asistente/);
   // El tour no aparece fuera del inicio.
   await expect(page.getByRole('dialog')).toHaveCount(0);

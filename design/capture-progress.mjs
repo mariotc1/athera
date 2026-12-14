@@ -18,7 +18,7 @@ const SCREENS = {
   'progress-body-detail': ['Progreso · Detalle de músculo', 'Cuánto lleva recuperado y cuándo estará listo; qué sesión lo cargó, con qué ejercicios y si fue principal o secundario; y su volumen de 7 días frente al rango habitual.'],
   progress: ['Progreso · Ejercicios', 'Tus ejercicios por grupo muscular con tu mejor peso real, la última vez y si subes o bajas.'],
   'history-detail': ['Historial · Detalle', 'Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.'],
-  history: ['Progreso · Historial', 'El mes del calendario manda: resumen del mes y sus entrenos; filtros en una hoja.'],
+  history: ['Progreso · Historial', 'Sin ruido: el mes una vez, dos cifras (entrenos del mes y del año), el calendario con los días entrenados encendidos y, al tocar un día, su entreno. Abre en el último día entrenado.'],
   'home-start-sheet': ['Empezar · ¿Qué entrenas hoy?', 'Cada grupo dice si está listo o cuándo lo estará y abre el buscador ya filtrado; libre, cardio y registrar debajo.'],
   'active-picker': ['Entreno · Buscador filtrado', 'Al elegir un grupo, el buscador se abre solo con ese grupo activo.'],
   'finish-sheet': ['Entreno · Terminar', 'Repaso de lo hecho, aviso de series pendientes y una sola pregunta útil: cómo acabas. Atlas dice qué hará con la respuesta.'],
