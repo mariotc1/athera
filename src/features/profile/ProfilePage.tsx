@@ -1,9 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Moon, Plus, Settings, Sun } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Download, Moon, Plus, Settings, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { measurementRepository } from '@/db/repositories';
 import { todayKey, weekStartOf } from '@/domain/dates';
 import { kgToUnit } from '@/domain/units';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
+import { isStandalone } from '@/lib/install';
 import { TOTAL_MEDALS } from '@/domain/achievements';
 import type { BodyMeasurement, MeasurementKind } from '@/domain/types';
 import { t } from '@/i18n/es';
@@ -16,6 +19,7 @@ import { AchievementsStrip } from '@/features/home/components/AchievementsStrip'
 import { WeekRings } from '@/features/home/components/WeekRings';
 import { useWeekRings } from '@/features/home/hooks/useHome';
 import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { InstallGuide } from './InstallGuide';
 import { usePreferences, useUpdatePreferences } from './hooks/usePreferences';
 
 /** Medidas que se enseñan primero, si las tienes. */
@@ -35,7 +39,8 @@ function SectionHead({ title, to, action }: { title: string; to: string; action:
 /** Sol o luna: cambia entre claro y oscuro de un toque (el modo «sistema» está en Ajustes). */
 function ThemeToggle() {
   const update = useUpdatePreferences();
-  const dark = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
+  // Desde las preferencias, no desde el documento: así el icono y el siguiente toque van al día.
+  const dark = useResolvedTheme() === 'dark';
   return (
     <IconButton label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => void update({ theme: dark ? 'light' : 'dark' })}>
       {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
@@ -103,6 +108,7 @@ export default function ProfilePage() {
   const weekStart = weekStartOf(todayKey());
   const sessions = useWeekSessions(weekStart);
   const rings = useWeekRings(prefs, weekStart, sessions);
+  const [install, setInstall] = useState(false);
   if (!prefs || !measures) return <PageSkeleton />;
 
   const initial = (prefs.displayName || 'A').charAt(0).toUpperCase();
@@ -118,6 +124,12 @@ export default function ProfilePage() {
       <HeroGlow height={380} />
       <div className="relative pb-6">
         <header className="flex items-center justify-end gap-1 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:px-0 lg:pt-8">
+          {/* Solo en la web: ya instalada no hace falta. */}
+          {!isStandalone() ? (
+            <IconButton label="Descargar la app" onClick={() => setInstall(true)}>
+              <Download className="size-5" />
+            </IconButton>
+          ) : null}
           <ThemeToggle />
           <Link to="/perfil/ajustes" aria-label="Ajustes" className="flex size-11 items-center justify-center rounded-[13px] text-text-2 active:bg-surface-2">
             <Settings className="size-5" />
@@ -162,6 +174,7 @@ export default function ProfilePage() {
           </section>
         </div>
       </div>
+      <InstallGuide open={install} onClose={() => setInstall(false)} />
     </div>
   );
 }

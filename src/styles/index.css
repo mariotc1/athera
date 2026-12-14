@@ -25,7 +25,8 @@
  * Tokens de diseño. Toda la UI consume estas variables (directamente o vía
  * utilidades Tailwind generadas en @theme inline).
  * ------------------------------------------------------------------------- */
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
   --bg: #f7f7f4;
   --bg-elevated: #fcfcfa;

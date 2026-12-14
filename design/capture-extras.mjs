@@ -16,14 +16,16 @@ const SCREENS = {
   'plan-duplicate-sheet': ['Duplicar sesión', 'Elegir otro día para una copia de la sesión.'],
   'exercise-progress': ['Progreso por ejercicio', 'Evolución de carga y repeticiones de un ejercicio concreto.'],
   'active-set-detail': ['Detalles de la serie', 'Tipo de serie, RIR y notas sin salir del entreno.'],
-  'profile-measurements': ['Medidas corporales', 'Evolución de peso y perímetros con gráfica.'],
-  'profile-measurement-sheet': ['Añadir medida', 'Registro manual con fecha y valor.'],
+  'profile-measurements': ['Tu cuerpo', 'Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.'],
+  'profile-measurement-sheet': ['Apuntar medida', 'El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.'],
   'profile-data': ['Datos', 'Copia de seguridad, restauración y almacenamiento local.'],
-  'profile-install-guide': ['Instalar ATHÉRA', 'Instrucciones honestas de instalación en iPhone y iPad.'],
+  'profile-install-guide': ['Descarga ATHÉRA', 'Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.'],
   'profile-about': ['Acerca de ATHÉRA', 'Versión, filosofía local-first y privacidad de los datos.'],
 };
 
-const { browser, page, shots, shot, btn, onboard, logYesterday } = await openPhone();
+// Como un iPhone con Safari, para que la descarga enseñe el paso a paso de iOS.
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+const { browser, page, shots, shot, btn, onboard, logYesterday } = await openPhone({ userAgent: IPHONE_UA });
 await onboard('Ver un plan de ejemplo');
 await logYesterday(['Press de banca con barra', 'Remo con barra'], { daysAgo: 3, weight: 60 });
 await logYesterday(['Press de banca con barra', 'Remo con barra'], {
@@ -57,26 +59,45 @@ await btn('Duplicar en otro día').click();
 await shot('plan-duplicate-sheet');
 await page.keyboard.press('Escape');
 
-// Medidas: dos registros para que haya gráfica.
+// Tu cuerpo: peso, cintura y brazo con varias medidas, para que haya tendencia y lectura de Atlas.
 await page.goto(`${BASE}/perfil/medidas`);
-for (const [date, value] of [['2026-11-15', '78,4'], ['2026-12-01', '77,6']]) {
-  await btn('Añadir').first().click();
+const ENTRIES = [
+  ['Cintura', '2026-11-01', '82'],
+  ['Cintura', '2026-12-01', '81,5'],
+  ['Brazo', '2026-11-01', '35'],
+  ['Brazo', '2026-12-01', '35,5'],
+  ['Peso corporal', '2026-11-01', '76,2'],
+  ['Peso corporal', '2026-11-15', '76,6'],
+  ['Peso corporal', null, '77'],
+];
+for (const [kind, date, value] of ENTRIES) {
+  await page.getByRole('button', { name: /^Apuntar / }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: kind, exact: true }).click();
   await page.locator('#m-value').fill(value);
-  await page.locator('#m-date').fill(date);
-  if (date === '2026-12-01') await shot('profile-measurement-sheet');
+  if (date) {
+    await sheet.getByRole('button', { name: 'Otro día' }).click();
+    await page.locator('#m-date').fill(date);
+  } else {
+    await shot('profile-measurement-sheet');
+  }
   await btn('Guardar').click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(500);
 }
+await page.waitForTimeout(1500);
 await shot('profile-measurements');
 
 await page.goto(`${BASE}/perfil/datos`);
 await shot('profile-data');
-await page.goto(`${BASE}/perfil/ajustes`);
-await page.getByRole('button', { name: 'Instalar la aplicación' }).click();
+await page.goto(`${BASE}/perfil`);
+await page.getByRole('button', { name: 'Descargar la app' }).click();
+// El vídeo en el paso 3: la hoja de Compartir con «Añadir a pantalla de inicio».
+await page.getByRole('tab', { name: /^Paso 3/ }).click();
+await page.waitForTimeout(1400);
 await shot('profile-install-guide');
 await page.keyboard.press('Escape');
-await page.waitForTimeout(400);
-await page.getByRole('button', { name: 'Acerca de ATHÉRA' }).click();
+await page.goto(`${BASE}/perfil/ajustes`);
+await page.getByRole('button', { name: /Acerca de ATHÉRA/ }).click();
 await shot('profile-about');
 await browser.close();
 

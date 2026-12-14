@@ -10,7 +10,7 @@ import { chromium } from '@playwright/test';
 export const BASE = process.env.ATHERA_URL ?? 'http://localhost:4174';
 const design = path.join(process.cwd(), 'design');
 
-export async function openPhone() {
+export async function openPhone({ userAgent } = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: 393, height: 852 },
@@ -20,6 +20,7 @@ export async function openPhone() {
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
     colorScheme: 'dark',
+    ...(userAgent ? { userAgent } : {}),
   });
   const page = await context.newPage();
   const shots = [];

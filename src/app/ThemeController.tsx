@@ -1,15 +1,15 @@
 import { useEffect } from 'react';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
+import { applyAppIcon } from '@/lib/appIcon';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 
 export const THEME_CACHE_KEY = 'athera-theme';
 
-/** Aplica el tema elegido (o el del sistema) al documento. */
+/** Aplica el tema elegido (o el del sistema) al documento, y el icono de la app elegido. */
 export function ThemeController() {
   const prefs = usePreferences();
-  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
-  const pref = prefs?.theme ?? 'system';
-  const resolved = pref === 'system' ? (systemDark ? 'dark' : 'light') : pref;
+  const resolved = useResolvedTheme();
+  const icon = prefs?.appIcon ?? 'dark';
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolved;
@@ -22,6 +22,10 @@ export function ThemeController() {
       /* almacenamiento no disponible */
     }
   }, [resolved]);
+
+  useEffect(() => {
+    if (prefs) applyAppIcon(icon);
+  }, [prefs, icon]);
 
   return null;
 }

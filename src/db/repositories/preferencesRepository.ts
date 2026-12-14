@@ -15,6 +15,7 @@ export function defaultPreferences(now = new Date().toISOString()): UserPreferen
     weightUnit: 'kg',
     heightCm: null,
     theme: 'system',
+    appIcon: 'dark',
     language: 'es',
     defaultRestSec: 120,
     restTimerSound: true,

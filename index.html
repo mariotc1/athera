@@ -26,6 +26,11 @@
           document.documentElement.dataset.theme = t;
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', t === 'dark' ? '#000000' : '#f7f7f4');
+          // Icono de la app elegido: iOS lo lee al añadirla a la pantalla de inicio.
+          if (localStorage.getItem('athera-icon') === 'light') {
+            var touch = document.querySelector('link[rel="apple-touch-icon"]');
+            if (touch) touch.setAttribute('href', '/apple-touch-icon-light.png?v=2');
+          }
         } catch (e) {
           document.documentElement.dataset.theme = 'dark';
         }

@@ -17,8 +17,9 @@ const SCREENS = {
   'goals-add': ['Nuevo objetivo', 'Fuerza, cardio o un músculo concreto, y cuántas veces a la semana.'],
   achievements: ['Logros', 'Ocho medallas que suben de bronce a titanio; cuánto falta para el siguiente nivel.'],
   'achievement-tiers': ['Logro · Niveles', 'Los cinco niveles de una medalla, lo que pide cada uno y cuándo lo conseguiste.'],
-  profile: ['Perfil', 'Tú, no la app: cifras, tu cuerpo, tus objetivos y tus medallas. Ajustes tras el engranaje; apariencia en el sol / luna.'],
-  settings: ['Ajustes', 'Apariencia, perfil, unidades, metodología, inicio y la gestión de la app.'],
+  profile: ['Perfil', 'Tú, no la app: cifras, tu cuerpo, tus objetivos y tus medallas. Arriba, descargar la app (solo en la web), el sol / luna y los ajustes.'],
+  settings: ['Ajustes', 'Sin abrumar: arriba tu nombre, experiencia y objetivos; la apariencia con miniaturas y el icono claro u oscuro; el resto en filas que dicen lo que tienes puesto.'],
+  'settings-training': ['Ajustes · Entrenamiento', 'Unidades, días, descanso, altura, sonido y avisos, en su propia hoja.'],
 };
 
 const { browser, page, shots, shot, btn, onboard, logYesterday } = await openPhone();
@@ -51,6 +52,8 @@ await page.goto(`${BASE}/perfil`);
 await shot('profile');
 await page.goto(`${BASE}/perfil/ajustes`);
 await shot('settings');
+await page.getByRole('button', { name: /Entrenamiento y unidades/ }).click();
+await shot('settings-training');
 await browser.close();
 
 updateManifest('Perfil', shots, SCREENS);
