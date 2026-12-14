@@ -18,7 +18,7 @@ test('navegación principal y tema oscuro', async ({ page }) => {
   // La apariencia se cambia de un toque con el sol / luna del perfil y, con más opciones, en Ajustes.
   await page.getByRole('button', { name: /Cambiar a modo (claro|oscuro)/ }).click();
   await page.getByRole('link', { name: 'Ajustes' }).click();
-  await page.getByRole('tab', { name: 'Oscuro' }).click();
+  await page.getByRole('radiogroup', { name: 'Tema' }).getByRole('radio', { name: 'Oscuro' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   // Sin desbordamiento horizontal.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
