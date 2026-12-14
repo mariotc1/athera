@@ -103,7 +103,7 @@ export default function HomePage() {
     <div className="relative">
       <HeroGlow />
       <div className="relative">
-        <header className="flex items-start justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-5 lg:px-0 lg:pt-10">
+        <header className="flex items-start justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+1.75rem)] pb-2 lg:px-0 lg:pt-10">
           <div className="min-w-0">
             <p className="text-micro font-semibold tracking-[0.16em] text-text-2 uppercase">{capitalize(formatDateKey(today))}</p>
             <h1 className="mt-1.5 text-[2.125rem] leading-[1.02] font-bold tracking-[-0.045em] text-text">
