@@ -1,5 +1,6 @@
 import { achievementRepository, goalRepository, preferencesRepository, recordRepository } from '@/db/repositories';
 import { evaluateFamilies, reachedMedals } from '@/domain/achievements';
+import { weeklyStreak } from '@/domain/analytics';
 import { MAX_CUSTOM_GOALS } from '@/domain/weekRings';
 import { todayKey } from '@/domain/dates';
 import type { GoalType, TrainingGroup, UnlockedAchievement, WeeklyGoal } from '@/domain/types';
@@ -31,6 +32,13 @@ export const gamificationService = {
     const now = nowIso();
     await achievementRepository.bulkPut(fresh.map((m): UnlockedAchievement => ({ id: m.id, unlockedAt: now, evidence: m.evidence })));
     return fresh.map((m) => ({ id: m.id, evidence: m.evidence }));
+  },
+
+  /** Semanas seguidas cumpliendo tu objetivo de días, ahora mismo (y ese objetivo). */
+  async currentStreak(): Promise<{ weeks: number; target: number }> {
+    const [data, prefs] = await Promise.all([historyService.loadAll(), preferencesRepository.get()]);
+    const dates = data.workouts.filter((w) => w.status === 'completed').map((w) => w.date);
+    return { weeks: weeklyStreak(dates, prefs.weeklyActiveTarget, todayKey()).current, target: prefs.weeklyActiveTarget };
   },
 
   async addGoal(type: GoalType, target: number, group?: TrainingGroup): Promise<WeeklyGoal> {

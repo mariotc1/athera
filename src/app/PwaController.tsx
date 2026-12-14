@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, WifiOff } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useUpdateStore } from '@/stores/updateStore';
 import { Button } from '@/ui/Button';
 
 /** Cada cuánto se busca una versión nueva mientras la app está abierta. */
@@ -16,7 +17,7 @@ const UPDATE_CHECK_MS = 30 * 60 * 1000;
  */
 export function PwaController() {
   const {
-    needRefresh: [needRefresh, setNeedRefresh],
+    needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registration) {
@@ -34,6 +35,12 @@ export function PwaController() {
     },
   });
   const online = useOnlineStatus();
+  // «Luego» solo cierra el aviso: la versión sigue disponible desde el botón del perfil.
+  const [dismissed, setDismissed] = useState(false);
+  const setApply = useUpdateStore((st) => st.setApply);
+  useEffect(() => {
+    setApply(needRefresh ? () => void updateServiceWorker(true) : null);
+  }, [needRefresh, setApply, updateServiceWorker]);
 
   return (
     <>
@@ -46,11 +53,11 @@ export function PwaController() {
           Sin conexión · tus datos siguen disponibles
         </div>
       ) : null}
-      {needRefresh ? (
+      {needRefresh && !dismissed ? (
         <div className="fixed inset-x-3 bottom-[calc(74px+env(safe-area-inset-bottom))] z-[65] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-surface p-3 pl-4 shadow-raised lg:bottom-6">
           <RefreshCw className="size-5 shrink-0 text-accent" aria-hidden />
           <p className="flex-1 text-caption font-medium text-text">Hay una nueva versión de ATHÉRA.</p>
-          <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>
+          <Button size="sm" variant="ghost" onClick={() => setDismissed(true)}>
             Luego
           </Button>
           <Button size="sm" onClick={() => void updateServiceWorker(true)}>

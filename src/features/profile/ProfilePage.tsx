@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Download, Moon, Plus, Settings, Sun } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Download, Dumbbell, Flame, Medal as MedalIcon, Moon, Pencil, Plus, RefreshCw, Settings, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { measurementRepository } from '@/db/repositories';
 import { todayKey, weekStartOf } from '@/domain/dates';
 import { kgToUnit } from '@/domain/units';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { isStandalone } from '@/lib/install';
+import { useUpdateStore } from '@/stores/updateStore';
 import { TOTAL_MEDALS } from '@/domain/achievements';
 import type { BodyMeasurement, MeasurementKind } from '@/domain/types';
 import { t } from '@/i18n/es';
@@ -14,11 +15,13 @@ import { cn } from '@/lib/cn';
 import { formatDecimal, formatInt } from '@/lib/format';
 import { MEASUREMENT_LIMITS } from '@/services/measurementService';
 import { AtlasTip, HeroGlow, IconButton, PageSkeleton } from '@/ui';
+import { Avatar } from '@/ui/Avatar';
 import { useAchievements, useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AchievementsStrip } from '@/features/home/components/AchievementsStrip';
 import { WeekRings } from '@/features/home/components/WeekRings';
 import { useWeekRings } from '@/features/home/hooks/useHome';
 import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { AvatarSheet } from './components/AvatarSheet';
 import { InstallGuide } from './InstallGuide';
 import { usePreferences, useUpdatePreferences } from './hooks/usePreferences';
 
@@ -33,6 +36,20 @@ function SectionHead({ title, to, action }: { title: string; to: string; action:
         {action} <ChevronRight className="size-3.5" aria-hidden />
       </Link>
     </div>
+  );
+}
+
+/** Si hay una versión nueva (aunque se cerrara el aviso), un toque la aplica. */
+function UpdateButton() {
+  const apply = useUpdateStore((st) => st.apply);
+  if (!apply) return null;
+  return (
+    <IconButton label="Actualizar ATHÉRA" onClick={apply}>
+      <span className="relative">
+        <RefreshCw className="size-5 text-accent" />
+        <span className="absolute -top-0.5 -right-0.5 size-2 animate-pulse rounded-full bg-accent ring-2 ring-bg" />
+      </span>
+    </IconButton>
   );
 }
 
@@ -109,52 +126,61 @@ export default function ProfilePage() {
   const sessions = useWeekSessions(weekStart);
   const rings = useWeekRings(prefs, weekStart, sessions);
   const [install, setInstall] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   if (!prefs || !measures) return <PageSkeleton />;
 
-  const initial = (prefs.displayName || 'A').charAt(0).toUpperCase();
   const workouts = data?.workouts.filter((w) => w.status === 'completed').length ?? 0;
+  const name = prefs.displayName || 'Sin nombre';
   const stats = [
-    { label: 'Racha', value: `${streak?.current ?? 0}`, unit: 'sem', to: '/objetivos' },
-    { label: 'Entrenos', value: formatInt(workouts), unit: '', to: '/historial' },
-    { label: 'Medallas', value: `${achievements?.unlocked.length ?? 0}`, unit: `/${TOTAL_MEDALS}`, to: '/perfil/logros' },
+    { label: 'Racha', value: `${streak?.current ?? 0}`, unit: 'sem', to: '/objetivos', icon: Flame, tone: 'bg-warning-soft text-warning' },
+    { label: 'Entrenos', value: formatInt(workouts), unit: '', to: '/historial', icon: Dumbbell, tone: 'bg-accent-soft text-accent' },
+    { label: 'Medallas', value: `${achievements?.unlocked.length ?? 0}`, unit: `/${TOTAL_MEDALS}`, to: '/perfil/logros', icon: MedalIcon, tone: 'bg-surface-2 text-text' },
   ];
 
   return (
     <div className="relative">
-      <HeroGlow height={380} />
-      <div className="relative pb-6">
-        <header className="flex items-center justify-end gap-1 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:px-0 lg:pt-8">
-          {/* Solo en la web: ya instalada no hace falta. */}
-          {!isStandalone() ? (
-            <IconButton label="Descargar la app" onClick={() => setInstall(true)}>
-              <Download className="size-5" />
-            </IconButton>
-          ) : null}
-          <ThemeToggle />
-          <Link to="/perfil/ajustes" aria-label="Ajustes" className="flex size-11 items-center justify-center rounded-[13px] text-text-2 active:bg-surface-2">
-            <Settings className="size-5" />
-          </Link>
+      <HeroGlow height={260} />
+      <div className="relative space-y-6 pb-6">
+        {/* Tú, en una línea: avatar (toca para cambiarlo), nombre y, a la derecha, descargar, tema y ajustes. */}
+        <header className="flex items-center gap-3 pr-3 pl-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:px-0 lg:pt-8">
+          <button type="button" aria-label="Cambiar avatar" onClick={() => setAvatarOpen(true)} className="relative shrink-0 rounded-full transition-transform active:scale-95">
+            <Avatar avatar={prefs.avatar} name={prefs.displayName} className="size-14 ring-2 ring-accent/25 ring-offset-2 ring-offset-bg" />
+            <span className="absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full bg-surface text-text-2 shadow-card ring-2 ring-bg">
+              <Pencil className="size-3" aria-hidden />
+            </span>
+          </button>
+          <h1 className="min-w-0 flex-1 truncate text-[1.625rem] leading-tight font-bold tracking-[-0.03em] text-text">{name}</h1>
+          <div className="flex shrink-0 items-center">
+            {/* Solo en la web: ya instalada no hace falta. */}
+            {!isStandalone() ? (
+              <IconButton label="Descargar la app" onClick={() => setInstall(true)}>
+                <Download className="size-5" />
+              </IconButton>
+            ) : null}
+            <UpdateButton />
+            <ThemeToggle />
+            <Link to="/perfil/ajustes" aria-label="Ajustes" className="flex size-11 items-center justify-center rounded-[13px] text-text-2 active:bg-surface-2">
+              <Settings className="size-5" />
+            </Link>
+          </div>
         </header>
         <div className="space-y-6 px-5 lg:max-w-2xl lg:px-0">
-          <section aria-label="Tu perfil" className="flex flex-col items-center text-center">
-            <span className="flex size-24 items-center justify-center rounded-full bg-accent text-[2.5rem] font-bold text-accent-text ring-4 ring-accent/20 ring-offset-4 ring-offset-bg">{initial}</span>
-            <h1 className="mt-4 text-[1.75rem] leading-tight font-bold tracking-[-0.03em] text-text">{prefs.displayName || 'Sin nombre'}</h1>
-            <p className="mt-1 text-caption text-text-2">
-              {t.experience[prefs.experience]}
-              {prefs.objectives.length ? ` · ${prefs.objectives.map((o) => t.objectives[o]).join(', ')}` : ''}
-            </p>
-            <dl className="mt-5 grid w-full grid-cols-3 divide-x divide-border rounded-[24px] border border-border bg-surface/70 py-4">
-              {stats.map((st) => (
-                <Link key={st.label} to={st.to} className="px-2 active:opacity-70">
-                  <dt className="text-micro font-semibold tracking-[0.1em] text-text-3 uppercase">{st.label}</dt>
-                  <dd className="mt-1 text-[1.375rem] leading-none font-bold tracking-[-0.03em] text-text tabular">
+          <div aria-label="Tus cifras" role="group" className="-mt-2 grid grid-cols-3 gap-2.5">
+            {stats.map((st) => (
+              <Link key={st.label} to={st.to} className="flex min-w-0 items-center gap-2.5 rounded-[18px] border border-border bg-surface/70 px-2.5 py-2.5 transition-transform active:scale-[0.97]">
+                <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', st.tone)}>
+                  <st.icon className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[1.125rem] leading-none font-bold tracking-[-0.02em] text-text tabular">
                     {st.value}
-                    {st.unit ? <span className="ml-0.5 text-caption font-semibold text-text-3">{st.unit}</span> : null}
-                  </dd>
-                </Link>
-              ))}
-            </dl>
-          </section>
+                    {st.unit ? <span className="ml-0.5 text-micro font-semibold text-text-3">{st.unit}</span> : null}
+                  </span>
+                  <span className="mt-1 block truncate text-micro text-text-3">{st.label}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
 
           <section aria-label="Tu cuerpo">
             <SectionHead title="Tu cuerpo" to="/perfil/medidas" action={measures.length ? 'Medidas' : 'Empezar'} />
@@ -175,6 +201,7 @@ export default function ProfilePage() {
         </div>
       </div>
       <InstallGuide open={install} onClose={() => setInstall(false)} />
+      <AvatarSheet open={avatarOpen} onClose={() => setAvatarOpen(false)} avatar={prefs.avatar} name={prefs.displayName} />
     </div>
   );
 }

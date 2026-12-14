@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight, Flame, History } from 'lucide-react';
+import { ChevronRight, History } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { inRange } from '@/domain/analytics';
 import { addDaysKey, todayKey, weekStartOf } from '@/domain/dates';
@@ -14,7 +14,7 @@ import { useInProgressWorkout } from '@/features/workout/hooks/useWorkout';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
 import { AddSessionSheet } from '@/features/planner/components/AddSessionSheet';
-import { useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
+import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
 import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
@@ -39,7 +39,6 @@ export default function HomePage() {
   const nextWeek = useWeekSessions(addDaysKey(weekStart, 7));
   const active = useActivePlan();
   const inProgress = useInProgressWorkout();
-  const streak = useStreak();
   const [startOpen, setStartOpen] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
   const [planToday, setPlanToday] = useState(false);
@@ -111,16 +110,6 @@ export default function HomePage() {
               {firstName ? `Hola, ${firstName}` : greeting()}
             </h1>
           </div>
-          {streak && streak.current > 0 ? (
-            <Link
-              to="/perfil/logros"
-              aria-label={`Racha de ${streak.current} ${streak.current === 1 ? 'semana' : 'semanas'} cumpliendo tu objetivo`}
-              className="mt-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface/80 px-3 text-caption font-bold text-text tabular backdrop-blur"
-            >
-              <Flame className="size-4 text-warning" aria-hidden />
-              {streak.current} sem
-            </Link>
-          ) : null}
         </header>
 
         <div className="space-y-5 px-5 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:px-0">

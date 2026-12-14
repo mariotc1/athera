@@ -17,7 +17,9 @@ const SCREENS = {
   'goals-add': ['Nuevo objetivo', 'Fuerza, cardio o un músculo concreto, y cuántas veces a la semana.'],
   achievements: ['Logros', 'Ocho medallas que suben de bronce a titanio; cuánto falta para el siguiente nivel.'],
   'achievement-tiers': ['Logro · Niveles', 'Los cinco niveles de una medalla, lo que pide cada uno y cuándo lo conseguiste.'],
-  profile: ['Perfil', 'Tú, no la app: cifras, tu cuerpo, tus objetivos y tus medallas. Arriba, descargar la app (solo en la web), el sol / luna y los ajustes.'],
+  profile: ['Perfil', 'Tú en una línea: avatar, nombre y, a la derecha, descargar (solo en la web), sol / luna y ajustes; racha, entrenos y medallas en tres píldoras. Luego tu cuerpo, tus objetivos y tus medallas.'],
+  'streak-celebration': ['Racha · Celebración', 'Con el entreno que cumple tu objetivo de la semana: prende la llama, el número de semanas sube y la cadena suma un eslabón.'],
+  'profile-avatar': ['Tu avatar', 'Tu inicial, Atlas, un icono o una foto tuya, sobre el color que elijas. Se guarda al tocar.'],
   settings: ['Ajustes', 'Sin abrumar: arriba tu nombre, experiencia y objetivos; la apariencia con miniaturas y el icono claro u oscuro; el resto en filas que dicen lo que tienes puesto.'],
   'settings-training': ['Ajustes · Entrenamiento', 'Unidades, días, descanso, altura, sonido y avisos, en su propia hoja.'],
 };
@@ -50,10 +52,29 @@ await shot('achievement-tiers');
 await page.keyboard.press('Escape');
 await page.goto(`${BASE}/perfil`);
 await shot('profile');
+await page.getByRole('button', { name: 'Cambiar avatar' }).click();
+await page.getByRole('radio', { name: 'Mancuerna' }).click();
+await page.getByRole('radio', { name: 'Violeta' }).click();
+await shot('profile-avatar');
+await page.keyboard.press('Escape');
 await page.goto(`${BASE}/perfil/ajustes`);
 await shot('settings');
 await page.getByRole('button', { name: /Entrenamiento y unidades/ }).click();
 await shot('settings-training');
+await page.keyboard.press('Escape');
+
+// Racha: con un objetivo de 1 día, el entreno de hoy cumple la semana y salta la celebración.
+await page.goto(`${BASE}/objetivos`);
+for (let i = 0; i < 6; i++) {
+  const less = page.getByRole('button', { name: 'Reducir días a la semana' });
+  if (await less.isDisabled()) break;
+  await less.click();
+  await page.waitForTimeout(250);
+}
+await logYesterday(['Sentadilla con barra'], { daysAgo: 0 });
+await page.getByRole('dialog', { name: /^Racha de/ }).waitFor();
+await page.waitForTimeout(1800);
+await shot('streak-celebration');
 await browser.close();
 
 updateManifest('Perfil', shots, SCREENS);

@@ -143,11 +143,14 @@ export default function ActiveWorkoutPage() {
   const finish = async (feedback: Parameters<typeof workoutService.finish>[1], notes: string, durationMin?: number) => {
     setSaving(true);
     try {
+      const before = await gamificationService.currentStreak().catch(() => null);
       await workoutService.finish(workout.id, feedback, notes, durationMin !== undefined ? durationMin * 60 : undefined);
       haptic('success');
-      // Las medallas nuevas se celebran en el resumen, una a una.
+      // En el resumen se celebra primero la racha (si este entreno cumple la semana) y luego las medallas nuevas.
+      const after = await gamificationService.currentStreak().catch(() => null);
+      const streak = before && after && after.weeks > before.weeks ? after : undefined;
       const medals = await gamificationService.evaluateAndPersist().catch(() => []);
-      navigate(`/entrenamiento/resumen/${workout.id}`, { replace: true, state: medals.length ? { medals } : undefined });
+      navigate(`/entrenamiento/resumen/${workout.id}`, { replace: true, state: medals.length || streak ? { medals, streak } : undefined });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'No se pudo guardar el entrenamiento');
       setSaving(false);
