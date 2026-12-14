@@ -20,6 +20,7 @@ import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { useWorkoutBundle, useWorkoutRecords } from './hooks/useWorkout';
 import { RecordList } from './components/RecordList';
 import { PlanChangesPrompt } from './components/PlanChangesPrompt';
+import { StreakCelebration } from './components/StreakCelebration';
 import { MedalUnlock } from './components/MedalUnlock';
 import { recordValue } from './recordText';
 
@@ -56,7 +57,11 @@ export default function WorkoutSummaryPage() {
   const location = useLocation();
   const reduce = useReducedMotion();
   // Medallas ganadas con este entreno: se celebran al entrar y se quitan del historial al cerrar.
-  const medals = (location.state as { medals?: { id: string; evidence: string }[] } | null)?.medals ?? [];
+  const state = location.state as { medals?: { id: string; evidence: string }[]; streak?: { weeks: number; target: number } } | null;
+  const medals = state?.medals ?? [];
+  const streak = state?.streak;
+  // Lo ya celebrado se quita del historial, para que al volver no se repita.
+  const consume = (rest: object | null) => navigate(location.pathname, { replace: true, state: rest });
 
   const targets = useMemo(() => {
     if (!bundle || !data || !prefs) return [];
@@ -99,7 +104,11 @@ export default function WorkoutSummaryPage() {
 
   return (
     <div className="relative min-h-dvh">
-      {medals.length ? <MedalUnlock medals={medals} onDone={() => navigate(location.pathname, { replace: true, state: null })} /> : null}
+      {streak ? (
+        <StreakCelebration weeks={streak.weeks} target={streak.target} onDone={() => consume(medals.length ? { medals } : null)} />
+      ) : medals.length ? (
+        <MedalUnlock medals={medals} onDone={() => consume(null)} />
+      ) : null}
       <HeroGlow height={520} />
       <div className="relative mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <header className="flex flex-col items-center text-center">
