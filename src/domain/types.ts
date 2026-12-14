@@ -380,6 +380,8 @@ export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 export type TrainingObjective = 'strength' | 'hypertrophy' | 'fat_loss' | 'endurance' | 'health' | 'performance';
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type WeightUnit = 'kg' | 'lb';
+/** Variante del icono de la app en la pantalla de inicio. */
+export type AppIcon = 'dark' | 'light';
 
 export type HomeWidget = 'today' | 'week' | 'upcoming' | 'streak' | 'summary' | 'coach';
 
@@ -391,6 +393,8 @@ export interface UserPreferences {
   weightUnit: WeightUnit;
   heightCm: number | null;
   theme: ThemePreference;
+  /** Icono de la app al instalarla (por defecto, el oscuro). */
+  appIcon?: AppIcon;
   language: 'es';
   defaultRestSec: number;
   restTimerSound: boolean;
