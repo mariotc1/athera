@@ -11,10 +11,11 @@ import path from 'node:path';
 import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
-  'progress-empty': ['Progreso · Cuerpo sin datos', 'La figura ya se puede girar y tocar; Atlas explica qué aparecerá al registrar.'],
-  'progress-body': ['Progreso · Cuerpo', 'Figura girable con el dedo: rojo recién entrenado, ámbar recuperando, volt listo. Debajo, cuánto le falta a cada músculo.'],
-  'progress-body-back': ['Progreso · Cuerpo de espaldas', 'Misma figura girada: la cara posterior con su estado.'],
-  'progress-body-detail': ['Progreso · Detalle de músculo', 'En lenguaje claro: hace cuánto lo entrenaste, cuánto suele necesitar y cuándo estará listo.'],
+  'progress-empty': ['Progreso · Cuerpo sin datos', 'Delante y detrás a la vez, ya tocables; Atlas explica qué aparecerá al registrar.'],
+  'progress-body': ['Progreso · Cuerpo', 'Figura que se gira con el dedo (al entrar da un giro de muestra), coloreada por carga real: muy cargado, cargado, casi listo y listo, con cuántos hay de cada. Debajo, lo que se recupera con su barra y las horas que faltan.'],
+  'progress-body-turning': ['Progreso · Girando', 'La figura a mitad de giro, siguiendo el dedo.'],
+  'progress-body-female': ['Progreso · Figura femenina', 'La misma vista con la figura femenina, elegida en el inicio o en Ajustes.'],
+  'progress-body-detail': ['Progreso · Detalle de músculo', 'Cuánto lleva recuperado y cuándo estará listo; qué sesión lo cargó, con qué ejercicios y si fue principal o secundario; y su volumen de 7 días frente al rango habitual.'],
   progress: ['Progreso · Ejercicios', 'Tus ejercicios por grupo muscular con tu mejor peso real, la última vez y si subes o bajas.'],
   'history-detail': ['Historial · Detalle', 'Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.'],
   history: ['Progreso · Historial', 'El mes del calendario manda: resumen del mes y sus entrenos; filtros en una hoja.'],
@@ -26,7 +27,7 @@ const SCREENS = {
   'workout-summary': ['Entreno · Resumen', 'Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.'],
   'active-sets': ['Entreno · Sugerencias', 'Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.'],
 };
-const STALE = ['progress-detail', 'progress-exercises', 'progress-anatomy'];
+const STALE = ['progress-detail', 'progress-exercises', 'progress-anatomy', 'progress-body-back'];
 
 const { browser, page, shots, btn, shot, onboard, logYesterday } = await openPhone();
 await onboard('Empezar sin plan');
@@ -34,16 +35,34 @@ await page.goto(`${BASE}/progreso`);
 await shot('progress-empty');
 
 await logYesterday(['Press de banca con barra', 'Sentadilla con barra'], { daysAgo: 4, weight: 50 });
-await logYesterday(['Press de banca con barra', 'Remo con barra', 'Curl con barra'], { weight: 62.5 });
+await logYesterday(['Press de banca con barra', 'Remo con barra', 'Remo en máquina', 'Jalón al pecho', 'Remo sentado en polea', 'Curl con barra'], { weight: 62.5 });
 
 await page.goto(`${BASE}/progreso`);
 await shot('progress-body');
-await page.getByRole('button', { name: /^Girar/ }).click();
-await shot('progress-body-back');
-await page.getByRole('button', { name: /^Girar/ }).click();
-await page.locator('section[aria-label="Recuperándose"] button').first().click();
+{
+  const box = await page.locator('section[aria-label="Tu cuerpo hoy"] .touch-pan-y').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 95, box.y + box.height / 2, { steps: 10 });
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: path.join(process.cwd(), 'design', 'screens', 'progress-body-turning.jpg'), type: 'jpeg', quality: 88 });
+  fs.copyFileSync(path.join(process.cwd(), 'design', 'screens', 'progress-body-turning.jpg'), path.join(process.cwd(), 'design', 'screens-full', 'progress-body-turning.jpg'));
+  shots.push('progress-body-turning');
+  await page.mouse.up();
+  await page.goto(`${BASE}/progreso`);
+}
+await page.locator('section[aria-label="En recuperación"] li button').first().click();
 await shot('progress-body-detail');
 await page.keyboard.press('Escape');
+await page.goto(`${BASE}/perfil/ajustes`);
+await page.getByRole('tab', { name: 'Mujer' }).click();
+await page.waitForTimeout(600);
+await page.goto(`${BASE}/progreso`);
+await shot('progress-body-female');
+await page.goto(`${BASE}/perfil/ajustes`);
+await page.getByRole('tab', { name: 'Hombre' }).click();
+await page.waitForTimeout(600);
+await page.goto(`${BASE}/progreso`);
 await page.getByRole('link', { name: 'Ejercicios' }).click();
 await page.waitForURL(/ejercicios/);
 await shot('progress');

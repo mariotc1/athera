@@ -1,4 +1,4 @@
-import type { MuscleId } from '@/domain/types';
+import type { BodyFigure, MuscleId } from '@/domain/types';
 
 /**
  * Mapa anatómico propio de ATHÉRA (vectorial, sin licencias de terceros).
@@ -21,7 +21,7 @@ export const FRONT_MUSCLES: MusclePath[] = [
   { muscle: 'side_delts', d: 'M55 69 C47 72 42 80 42 93 C42 101 43 107 45 112 C46 99 49 86 56 76 C57 73 57 71 55 69 Z' },
   { muscle: 'front_delts', d: 'M58 70 C56 74 53 80 50 88 C48 96 48 104 50 110 C55 104 60 94 66 84 C66 79 64 74 60 70 Z' },
   { muscle: 'chest', d: 'M67 76 C64 82 61 92 59 102 C63 113 74 119 87 119 C93 119 97 117 99 113 L99 76 C89 72 77 72 67 76 Z' },
-  { muscle: 'biceps', d: 'M48 110 C45 120 43 132 43 145 C46 150 51 150 53 146 C55 133 56 120 56 110 C54 106 50 106 48 110 Z' },
+  { muscle: 'biceps', d: 'M48 110 C45.5 120 44 132 44 145 C46.5 149.5 50.5 149.5 52.5 146 C53.5 134 54 121 54 111 C52.5 107 49.5 106.5 48 110 Z' },
   { muscle: 'forearms', d: 'M43 156 C39 172 36 190 34 208 C36 213 41 213 42 209 C44 191 47 173 50 157 C48 152 45 152 43 156 Z' },
   { muscle: 'abs', d: 'M99 121 C93 121 87 123 85 127 C84 147 85 171 88 197 C92 205 96 207 99 207 Z' },
   { muscle: 'obliques', d: 'M83 124 C75 126 69 129 64 132 C66 148 68 164 70 177 C74 186 80 194 86 199 C84 173 82 149 83 124 Z' },
@@ -46,3 +46,65 @@ export const BACK_MUSCLES: MusclePath[] = [
   { muscle: 'adductors', d: 'M96 254 C95 264 96 274 97 284 C99 274 99 264 99 252 Z' },
   { muscle: 'calves', d: 'M73 316 C69 330 69 348 73 362 C77 370 83 372 87 364 C91 350 92 334 90 318 C84 312 78 312 73 316 Z' },
 ];
+
+
+/**
+ * Proporciones de la figura femenina: cuánto se acerca (o aleja) del eje cada altura del cuerpo.
+ * Hombros y cintura más estrechos, cadera y muslos más anchos. Se aplica a la silueta y a todos
+ * los músculos con la misma función, así las zonas de toque siguen encajando.
+ */
+const FEMALE_WIDTH: [number, number][] = [
+  [0, 0.95],
+  [55, 0.92],
+  [75, 0.86],
+  [110, 0.87],
+  [150, 0.8],
+  [180, 0.86],
+  [205, 1.05],
+  [235, 1.1],
+  [270, 1.05],
+  [310, 0.97],
+  [430, 0.94],
+];
+
+function widthAt(y: number): number {
+  for (let i = 1; i < FEMALE_WIDTH.length; i++) {
+    const [y1, w1] = FEMALE_WIDTH[i]!;
+    const [y0, w0] = FEMALE_WIDTH[i - 1]!;
+    if (y <= y1) {
+      const t = (y - y0) / (y1 - y0);
+      const smooth = t * t * (3 - 2 * t);
+      return w0 + (w1 - w0) * smooth;
+    }
+  }
+  return FEMALE_WIDTH[FEMALE_WIDTH.length - 1]![1];
+}
+
+/** Deforma un trazado (solo comandos absolutos M/L/C/Z) acercando cada punto al eje según su altura. */
+/** Por debajo del hombro, el brazo se desplaza entero (sin curvarse) lo mismo que la axila. */
+const ARM_FROM_Y = 95;
+const ARM_MAX_X = 58;
+const ARM_SHIFT = (100 - ARM_MAX_X) * (1 - widthAt(ARM_FROM_Y));
+
+function warpPoint(x: number, y: number): number {
+  if (y > ARM_FROM_Y && x < ARM_MAX_X) return x + ARM_SHIFT;
+  return 100 - (100 - x) * widthAt(y);
+}
+
+function warp(d: string): string {
+  // Los trazados son pares «x y» consecutivos: se recorren por parejas.
+  return d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, xs: string, ys: string) => {
+    const y = Number(ys);
+    return `${Math.round(warpPoint(Number(xs), y) * 10) / 10} ${y}`;
+  });
+}
+
+const FEMALE = {
+  silhouette: warp(SILHOUETTE_HALF),
+  front: FRONT_MUSCLES.map((m) => ({ ...m, d: warp(m.d) })),
+  back: BACK_MUSCLES.map((m) => ({ ...m, d: warp(m.d) })),
+};
+
+export function figurePaths(figure: BodyFigure) {
+  return figure === 'female' ? FEMALE : { silhouette: SILHOUETTE_HALF, front: FRONT_MUSCLES, back: BACK_MUSCLES };
+}

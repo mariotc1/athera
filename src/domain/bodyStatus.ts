@@ -1,4 +1,4 @@
-import type { RecoveryEstimate } from './coach/recoveryEstimates';
+import type { FatigueLevel, RecoveryEstimate } from './coach/recoveryEstimates';
 import { MUSCLE_IDS, type DateKey, type MuscleId } from './types';
 
 /**
@@ -16,6 +16,12 @@ export interface MuscleStatus {
   /** Horas que faltan para cumplir la ventana orientativa (0 si ya se cumplió). */
   hoursLeft: number;
   readyAt: Date | null;
+  /** Nivel de carga ahora (null si no lo has entrenado estos días). */
+  level: FatigueLevel | null;
+  /** Fatiga actual en series duras equivalentes. */
+  fatigue: number;
+  /** La última sesión que lo cargó: cuánto y con qué ejercicios (y si fue principal o secundario). */
+  last: Pick<RecoveryEstimate, 'lastSessionSets' | 'primary' | 'lastSession'> | null;
 }
 
 /** Días hacia atrás que mira el estado del cuerpo (más allá, el músculo se considera descansado). */
@@ -27,12 +33,22 @@ export function bodyStatus(estimates: readonly RecoveryEstimate[], now: Date): M
   for (const muscle of MUSCLE_IDS) {
     const e = byMuscle.get(muscle);
     if (!e) {
-      out.set(muscle, { muscle, state: 'rested', hoursSince: null, windowHours: null, hoursLeft: 0, readyAt: null });
+      out.set(muscle, { muscle, state: 'rested', hoursSince: null, windowHours: null, hoursLeft: 0, readyAt: null, level: null, fatigue: 0, last: null });
       continue;
     }
-    const hoursLeft = Math.max(0, e.windowHours - e.hoursSince);
+    const hoursLeft = e.hoursLeft;
     const state: BodyState = e.state === 'recent' ? 'recent' : e.state === 'recovering' ? 'recovering' : 'ready';
-    out.set(muscle, { muscle, state, hoursSince: e.hoursSince, windowHours: e.windowHours, hoursLeft, readyAt: hoursLeft ? new Date(now.getTime() + hoursLeft * 3_600_000) : null });
+    out.set(muscle, {
+      muscle,
+      state,
+      hoursSince: e.hoursSince,
+      windowHours: e.windowHours,
+      hoursLeft,
+      readyAt: hoursLeft ? new Date(now.getTime() + hoursLeft * 3_600_000) : null,
+      level: e.level,
+      fatigue: e.fatigue,
+      last: { lastSessionSets: e.lastSessionSets, primary: e.primary, lastSession: e.lastSession },
+    });
   }
   return out;
 }
@@ -78,11 +94,11 @@ export function statusText(s: MuscleStatus, now: Date): { title: string; body: s
   if (s.state === 'rested' || s.hoursSince === null || s.windowHours === null) {
     return { title: 'Descansado', body: `No lo has entrenado en los últimos ${BODY_LOOKBACK_DAYS} días. Puedes trabajarlo cuando quieras.` };
   }
-  const ago = `Lo entrenaste hace ${formatAgo(s.hoursSince)} y suele necesitar unas ${s.windowHours} h para recuperarse`;
-  if (s.state === 'ready') return { title: 'Listo para entrenar', body: `${ago}: ya ha tenido su descanso habitual.` };
+  const ago = `Lo cargaste hace ${formatAgo(s.hoursSince)}`;
+  if (s.state === 'ready') return { title: 'Listo para entrenar', body: `${ago} y esa carga ya se ha disipado.` };
   return {
     title: `Le quedan unas ${Math.max(1, Math.round(s.hoursLeft))} h`,
-    body: `${ago}. Estará listo ${readyWhen(s.readyAt!, now)}.`,
+    body: `${ago}; con esa carga necesita unas ${s.windowHours} h. Estará listo ${readyWhen(s.readyAt!, now)}.`,
   };
 }
 

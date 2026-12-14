@@ -420,24 +420,10 @@
     }
   },
   {
-    "id": "exercise-progress",
-    "title": "Progreso por ejercicio",
-    "flow": "Progreso",
-    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
-    "description": "La figura ya se puede girar y tocar; Atlas explica qué aparecerá al registrar.",
+    "description": "Delante y detrás a la vez, ya tocables; Atlas explica qué aparecerá al registrar.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -451,7 +437,7 @@
     "id": "progress-body",
     "title": "Progreso · Cuerpo",
     "flow": "Progreso",
-    "description": "Figura girable con el dedo: rojo recién entrenado, ámbar recuperando, volt listo. Debajo, cuánto le falta a cada músculo.",
+    "description": "Figura que se gira con el dedo (al entrar da un giro de muestra), coloreada por carga real: muy cargado, cargado, casi listo y listo, con cuántos hay de cada. Debajo, lo que se recupera con su barra y las horas que faltan.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -462,10 +448,10 @@
     }
   },
   {
-    "id": "progress-body-back",
-    "title": "Progreso · Cuerpo de espaldas",
+    "id": "progress-body-turning",
+    "title": "Progreso · Girando",
     "flow": "Progreso",
-    "description": "Misma figura girada: la cara posterior con su estado.",
+    "description": "La figura a mitad de giro, siguiendo el dedo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -479,7 +465,21 @@
     "id": "progress-body-detail",
     "title": "Progreso · Detalle de músculo",
     "flow": "Progreso",
-    "description": "En lenguaje claro: hace cuánto lo entrenaste, cuánto suele necesitar y cuándo estará listo.",
+    "description": "Cuánto lleva recuperado y cuándo estará listo; qué sesión lo cargó, con qué ejercicios y si fue principal o secundario; y su volumen de 7 días frente al rango habitual.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "progress-body-female",
+    "title": "Progreso · Figura femenina",
+    "flow": "Progreso",
+    "description": "La misma vista con la figura femenina, elegida en el inicio o en Ajustes.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -522,6 +522,20 @@
     "title": "Historial · Detalle",
     "flow": "Progreso",
     "description": "Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Evolución de carga y repeticiones de un ejercicio concreto.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -770,20 +784,6 @@
     }
   },
   {
-    "id": "active-set-detail",
-    "title": "Detalles de la serie",
-    "flow": "Entrenar",
-    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "home-start-sheet",
     "title": "Empezar · ¿Qué entrenas hoy?",
     "flow": "Entrenar",
@@ -872,6 +872,20 @@
     "title": "Entreno · Resumen",
     "flow": "Entrenar",
     "description": "Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
     "viewport": {
       "width": 786,
       "height": 1704

@@ -1,11 +1,12 @@
 import { defaultPlanningProfile } from '@/domain/onboarding';
-import type { ExperienceLevel, TrainingObjective, WeightUnit } from '@/domain/types';
+import type { BodyFigure, ExperienceLevel, TrainingObjective, WeightUnit } from '@/domain/types';
 import { APP_STATE_KEYS, appStateRepository, preferencesRepository } from '@/db/repositories';
 import { planService } from './planService';
 
 export interface OnboardingAnswers {
   displayName: string;
   weightUnit: WeightUnit;
+  bodyFigure?: BodyFigure;
   objectives: TrainingObjective[];
   experience: ExperienceLevel;
   daysPerWeek: number;
@@ -24,6 +25,7 @@ export const onboardingService = {
     await preferencesRepository.update({
       displayName: answers.displayName.trim(),
       weightUnit: answers.weightUnit,
+      bodyFigure: answers.bodyFigure ?? 'male',
       objectives: answers.objectives,
       experience: answers.experience,
       weeklyActiveTarget: answers.daysPerWeek,
