@@ -165,7 +165,7 @@ export default function ProfilePage() {
           </div>
         </header>
         <div className="space-y-6 px-5 lg:max-w-2xl lg:px-0">
-          <div aria-label="Tus cifras" role="group" className="-mt-2 grid grid-cols-3 gap-2.5">
+          <div aria-label="Tus cifras" role="group" data-tour="profile-stats" className="-mt-2 grid grid-cols-3 gap-2.5">
             {stats.map((st) => (
               <Link key={st.label} to={st.to} className="flex min-w-0 items-center gap-2.5 rounded-[18px] border border-border bg-surface/70 px-2.5 py-2.5 transition-transform active:scale-[0.97]">
                 <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', st.tone)}>

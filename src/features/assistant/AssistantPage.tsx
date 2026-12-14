@@ -107,7 +107,8 @@ function Assistant({ initial, library }: { initial: PlanningProfile; library: Ex
     }
     setSaving(true);
     try {
-      await updatePrefs({ planningProfile: profile });
+      // Lo que Atlas acaba de preguntar pasa a ser tu perfil (objetivos, nivel y días de tu racha).
+      await updatePrefs({ planningProfile: profile, objectives: profile.objectives, experience: profile.experience, weeklyActiveTarget: profile.daysPerWeek });
       await planService.createPlan(
         { name: proposal.name, splitType: proposal.splitType, origin: 'assistant', explanation: proposal.explanation },
         proposal.sessions.map((s) => ({ weekday: s.weekday, name: s.name, kind: s.kind, groups: s.groups, exercises: s.exercises, estimatedMin: s.estimatedMin })),

@@ -3,14 +3,18 @@ import type { BodyFigure, ExperienceLevel, TrainingObjective, WeightUnit } from 
 import { APP_STATE_KEYS, appStateRepository, preferencesRepository } from '@/db/repositories';
 import { planService } from './planService';
 
+/**
+ * Lo que se pregunta al empezar. Objetivos, nivel y días son opcionales: el onboarding ya no los
+ * pide (los pregunta Atlas al crear la semana), pero se aceptan si llegan.
+ */
 export interface OnboardingAnswers {
   displayName: string;
   weightUnit: WeightUnit;
   bodyFigure?: BodyFigure;
-  objectives: TrainingObjective[];
-  experience: ExperienceLevel;
-  daysPerWeek: number;
-  minutesPerSession: number;
+  objectives?: TrainingObjective[];
+  experience?: ExperienceLevel;
+  daysPerWeek?: number;
+  minutesPerSession?: number;
 }
 
 export type OnboardingStart = 'assistant' | 'demo' | 'free';
@@ -26,15 +30,19 @@ export const onboardingService = {
       displayName: answers.displayName.trim(),
       weightUnit: answers.weightUnit,
       bodyFigure: answers.bodyFigure ?? 'male',
-      objectives: answers.objectives,
-      experience: answers.experience,
-      weeklyActiveTarget: answers.daysPerWeek,
-      planningProfile: defaultPlanningProfile({
-        experience: answers.experience,
-        objectives: answers.objectives,
-        daysPerWeek: answers.daysPerWeek,
-        minutesPerSession: answers.minutesPerSession,
-      }),
+      ...(answers.objectives && answers.experience && answers.daysPerWeek
+        ? {
+            objectives: answers.objectives,
+            experience: answers.experience,
+            weeklyActiveTarget: answers.daysPerWeek,
+            planningProfile: defaultPlanningProfile({
+              experience: answers.experience,
+              objectives: answers.objectives,
+              daysPerWeek: answers.daysPerWeek,
+              minutesPerSession: answers.minutesPerSession ?? 60,
+            }),
+          }
+        : {}),
       onboardingCompleted: true,
     });
     await appStateRepository.set(APP_STATE_KEYS.tourPending, true);
