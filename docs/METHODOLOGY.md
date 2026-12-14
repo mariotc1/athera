@@ -71,17 +71,28 @@ base (36 h pequeño · 48 h mediano · 60 h grande)
 
 Se comunica como estimación (ver «Estado del cuerpo»), nunca como músculo «recuperado».
 
-### Músculos principales y secundarios (`coach/recoveryEstimates.ts`)
+### Fatiga por músculo (`coach/recoveryEstimates.ts`)
 
-- Cada serie suma 1 al músculo principal y una **fracción configurable** (por defecto 0,5) a cada
-  secundario. Menos series ponderadas → factor de series menor → ventana más corta: un secundario
-  se recupera antes que el principal de la misma sesión, pero no se ignora.
-- Una sesión con menos de 1 serie ponderada para un músculo no se considera fatigante para él.
-- **Manda la sesión cuya ventana termina más tarde** dentro de los últimos 6 días. Antes solo se
-  miraba la última sesión que tocó el músculo, y un roce ligero como secundario «borraba» la fatiga
-  de una sesión dura anterior. Ahora es conservador por construcción.
+Lo que usan el mapa del cuerpo, Atlas, el coach y el plan. En vez de una ventana fija por sesión,
+cada serie de trabajo deja una **carga** que se va disipando:
 
-### Una sola regla de conflicto (`bodyStatus.sessionConflicts`)
+```
+carga de una serie = papel del músculo (principal 1 · secundario 0,5 configurable)
+                   × esfuerzo (al fallo 1,2 · RIR ≤ 1 1,15 · RIR 2-3 1 · RIR 4 0,75 · RIR ≥ 5 0,5 · sin RIR 0,9 · drop ×0,7)
+fatiga ahora = Σ carga de cada sesión × 2^(−horas desde que acabó / vida media)
+vida media = 13 h pequeño · 17 h mediano · 21 h grande × energía (1,2 si 1/5 · 1,1 si 2/5) × multiplicador
+```
+
+- Niveles (en «series duras equivalentes»): **muy cargado** ≥ 6 · **cargado** ≥ 3,5 · **casi listo**
+  ≥ 2 · **listo** < 2. «Listo» es cuando la fatiga baja de 2; de ahí salen las horas que faltan.
+- Así cinco dominadas sueltas (≈1) no pintan la espalda, y una sesión de espalda de cinco ejercicios
+  (≈13) la deja muy cargada unas 10 h y lista en unos 2 días. Un secundario recibe la mitad y se
+  recupera antes, pero no se ignora; varias sesiones seguidas se suman.
+- La ficha de cada músculo dice qué sesión lo cargó, con qué ejercicios y si fue principal o
+  secundario, y su volumen de los últimos 7 días frente a un rango orientativo (6–14 series en
+  músculos pequeños, 10–20 en medianos y grandes).
+
+## Una sola regla de conflicto (`bodyStatus.sessionConflicts`)
 
 Una sesión planificada entra en conflicto con un músculo si le pide al menos 3 series ponderadas y
 el músculo no habrá terminado su descanso a la hora de entrenar (ahora si es hoy, o las 17:00 de ese
@@ -227,16 +238,17 @@ y a frases sin jerga:
 
 | Estado | Regla | Color |
 | --- | --- | --- |
-| Recién entrenado | < 50 % de la ventana orientativa | rojo (`--danger`) |
-| Recuperando | 50–100 % de la ventana | ámbar (`--warning`) |
-| Listo | ventana cumplida | volt (`--accent`) |
-| Sin entrenar esta semana | sin estímulo en 6 días | neutro |
+| Muy cargado | fatiga ≥ 6 | rojo (`--danger`) |
+| Cargado | fatiga 3,5–6 | ámbar (`--warning`) |
+| Casi listo | fatiga 2–3,5 | ámbar verdoso |
+| Listo | fatiga < 2 (lo trabajaste estos días) | volt (`--accent`) |
+| Descansado | sin carga en 6 días | neutro |
 
-Cada músculo se explica así: «Lo entrenaste hace 28 h y suele necesitar unas 45 h para recuperarse.
-Estará listo mañana por la tarde». Se indica siempre que es una estimación; nunca se afirma que un
+Cada músculo se explica así: «Lo cargaste hace 28 h; con esa carga necesita unas 45 h. Estará listo
+mañana por la tarde». Se indica siempre que es una estimación; nunca se afirma que un
 músculo esté recuperado fisiológicamente. El color nunca va solo: lleva etiqueta y horas.
 
-Atlas usa el mismo estado en el inicio: si hoy toca una sesión con un músculo **recién entrenado**,
+Atlas usa el mismo estado en el inicio: si hoy toca una sesión con un músculo **muy cargado**,
 lo avisa antes que cualquier otro mensaje y sugiere bajar series o mover la sesión.
 
 ## Tablero de ejercicios (`exerciseBoard.ts`)

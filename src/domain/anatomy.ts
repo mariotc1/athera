@@ -2,6 +2,7 @@ import { addDaysKey, daysBetween, hoursBetween, weekStartOf } from './dates';
 import { estimatedOneRepMax, isWorkingSet } from './workoutMetrics';
 import { classifySet, countsAsEffective, inRange, muscleStats, type AnalyticsInput, type EffortSettings } from './analytics';
 import { recoveryState, recoveryWindowHours, type RecoveryState } from './recovery';
+import { MUSCLE_SIZE, type MuscleSize } from './muscles';
 import type { DateKey, MuscleId } from './types';
 
 export interface MuscleHistoryItem {
@@ -24,12 +25,22 @@ export interface MuscleDetail {
   sessionsThisWeek: number;
   sessionsThisMonth: number;
   workingSets30d: number;
+  /** Series ponderadas de los últimos 7 días (principal = 1, secundario = fracción), sus sesiones y el rango habitual. */
+  weekSets: number;
+  weekSessions: number;
+  weekRange: [number, number];
   effectiveSets30d: number;
   history: MuscleHistoryItem[];
   /** Tendencia del ejercicio principal más frecuente (e1RM estimado, últimas 8 semanas). */
   trend: { exerciseId: string; exerciseName: string; first: number; last: number; sessions: number } | null;
   recommendations: string[];
 }
+
+/**
+ * Series semanales que suelen bastar para progresar, por tamaño del músculo (orientativo; los
+ * músculos pequeños reciben además mucho trabajo indirecto).
+ */
+export const WEEKLY_SETS: Record<MuscleSize, [number, number]> = { small: [6, 14], medium: [10, 20], large: [10, 20] };
 
 export function muscleDetail(
   muscle: MuscleId,
@@ -64,6 +75,7 @@ export function muscleDetail(
   const primaryDates = new Set(history.filter((h) => h.role === 'primary').map((h) => `${h.date}|${h.workoutId}`));
   const sessionsSince = (from: DateKey) => [...primaryDates].filter((k) => k.split('|')[0]! >= from).length;
 
+  const weekSets = muscleStats(inRange(data, { from: addDaysKey(today, -6), to: today }), effort).get(muscle)!.workingSets;
   const scoped30 = inRange(data, { from: addDaysKey(today, -29), to: today });
   const st30 = muscleStats(scoped30, effort).get(muscle)!;
   const all = muscleStats(data, effort).get(muscle)!;
@@ -115,6 +127,9 @@ export function muscleDetail(
     sessionsThisWeek: sessionsSince(weekStartOf(today)),
     sessionsThisMonth: sessionsSince(addDaysKey(today, -29)),
     workingSets30d: st30.workingSets,
+    weekSets,
+    weekSessions: sessionsSince(addDaysKey(today, -6)),
+    weekRange: WEEKLY_SETS[MUSCLE_SIZE[muscle]],
     effectiveSets30d: st30.effectiveSets,
     history: history.slice(0, 8),
     trend,
