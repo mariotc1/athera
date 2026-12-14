@@ -4,6 +4,7 @@ import { TIER_LABEL, TIERS, TOTAL_MEDALS, type FamilyStatus } from '@/domain/ach
 import { formatDateKey } from '@/lib/format';
 import { HeroGlow, PageHeader, PageSkeleton, Sheet } from '@/ui';
 import { Medal } from '@/ui/Medal';
+import { Medal3D } from '@/ui/Medal3D';
 import { TIER_METAL } from '@/ui/medalStyle';
 import { useAchievements } from '@/features/coach/hooks/useCoach';
 
@@ -28,6 +29,13 @@ function NextBar({ status }: { status: FamilyStatus }) {
  * tarjeta muestra el nivel actual, los cinco niveles y cuánto falta para el siguiente. Al tocarla
  * se ven los cinco niveles con lo que pide cada uno.
  */
+/** Lo grabado en el reverso: el nivel y cuándo lo conseguiste, o lo que falta. */
+function backOf(st: FamilyStatus, unlockedAt?: string): { title: string; detail: string } {
+  if (st.tier && unlockedAt) return { title: TIER_LABEL[st.tier], detail: formatDateKey(unlockedAt.slice(0, 10), 'd MMM yyyy') };
+  if (st.next) return { title: 'Siguiente', detail: `${st.family.format(st.value)} de ${st.family.format(st.next.target)}` };
+  return { title: st.family.title, detail: '' };
+}
+
 export default function AchievementsPage() {
   const data = useAchievements();
   const reduce = useReducedMotion();
@@ -101,23 +109,32 @@ export default function AchievementsPage() {
 
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.family.title} description={open ? `Ahora: ${open.family.format(open.value)}` : undefined}>
         {open ? (
-          <ul className="space-y-2.5">
-            {TIERS.map((tier, i) => {
-              const got = unlockedIds.get(`${open.family.id}:${tier}`);
-              return (
-                <li key={tier} className="flex items-center gap-3.5 rounded-[18px] border border-border bg-surface/70 p-3">
-                  <Medal icon={open.family.icon} tier={got ? tier : null} size={52} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-micro font-bold tracking-[0.12em] uppercase" style={{ color: got ? TIER_METAL[tier].glow : undefined }}>
-                      {TIER_LABEL[tier]}
+          <>
+            <Medal3D
+              key={open.family.id}
+              icon={open.family.icon}
+              tier={open.tier}
+              label={`${open.family.title}: ${open.tier ? TIER_LABEL[open.tier] : 'sin desbloquear'}`}
+              back={backOf(open, unlockedIds.get(`${open.family.id}:${open.tier}`)?.unlockedAt)}
+            />
+            <ul className="mt-4 space-y-2.5">
+              {TIERS.map((tier, i) => {
+                const got = unlockedIds.get(`${open.family.id}:${tier}`);
+                return (
+                  <li key={tier} className="flex items-center gap-3.5 rounded-[18px] border border-border bg-surface/70 p-3">
+                    <Medal icon={open.family.icon} tier={got ? tier : null} size={52} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-micro font-bold tracking-[0.12em] uppercase" style={{ color: got ? TIER_METAL[tier].glow : undefined }}>
+                        {TIER_LABEL[tier]}
+                      </span>
+                      <span className="block text-caption text-text">{open.family.goal(open.family.thresholds[i]!)}</span>
+                      <span className="block text-micro text-text-3">{got ? `Conseguida el ${formatDateKey(got.unlockedAt.slice(0, 10), "d 'de' MMMM yyyy")}` : `${open.family.format(Math.min(open.value, open.family.thresholds[i]!))} de ${open.family.format(open.family.thresholds[i]!)}`}</span>
                     </span>
-                    <span className="block text-caption text-text">{open.family.goal(open.family.thresholds[i]!)}</span>
-                    <span className="block text-micro text-text-3">{got ? `Conseguida el ${formatDateKey(got.unlockedAt.slice(0, 10), "d 'de' MMMM yyyy")}` : `${open.family.format(Math.min(open.value, open.family.thresholds[i]!))} de ${open.family.format(open.family.thresholds[i]!)}`}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : null}
       </Sheet>
     </div>

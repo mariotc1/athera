@@ -8,7 +8,24 @@ import { cn } from '@/lib/cn';
  * diagonal. Sin nivel (bloqueada) se ve en grafito; `progress` dibuja un arco alrededor con lo
  * que falta para desbloquearla.
  */
-export function Medal({ icon, tier, size = 64, progress, className, label }: { icon: AchievementIcon; tier: Tier | null; size?: number; progress?: number; className?: string; label?: string }) {
+export function Medal({
+  icon,
+  tier,
+  size = 64,
+  progress,
+  className,
+  label,
+  relief,
+}: {
+  icon: AchievementIcon;
+  tier: Tier | null;
+  size?: number;
+  progress?: number;
+  className?: string;
+  label?: string;
+  /** Levanta el icono sobre la cara (para la medalla en 3D, que lo ve con paralaje). */
+  relief?: number;
+}) {
   const id = useId().replace(/:/g, '');
   const metal = TIER_METAL[tier ?? 'locked'];
   const Icon = MEDAL_ICON[icon];
@@ -16,7 +33,7 @@ export function Medal({ icon, tier, size = 64, progress, className, label }: { i
   const r = 49;
   const c = 2 * Math.PI * r;
   return (
-    <span className={cn('relative inline-flex shrink-0 items-center justify-center', className)} style={{ width: size, height: size }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <span className={cn('relative inline-flex shrink-0 items-center justify-center', className)} style={{ width: size, height: size, transformStyle: relief ? 'preserve-3d' : undefined }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible">
         <defs>
           <linearGradient id={`rim${id}`} x1="0" y1="0" x2="1" y2="1">
@@ -61,7 +78,13 @@ export function Medal({ icon, tier, size = 64, progress, className, label }: { i
       </svg>
       <Icon
         className="relative"
-        style={{ width: size * 0.36, height: size * 0.36, color: metal.ink, filter: locked ? undefined : `drop-shadow(0 1px 0 ${metal.light}88)` }}
+        style={{
+          width: size * 0.36,
+          height: size * 0.36,
+          color: metal.ink,
+          filter: locked ? undefined : `drop-shadow(0 1px 0 ${metal.light}88)`,
+          transform: relief ? `translateZ(${relief}px)` : undefined,
+        }}
         strokeWidth={2.4}
         aria-hidden
       />

@@ -5,6 +5,9 @@ import { describeMedal, TIER_LABEL, type Tier } from '@/domain/achievements';
 import { haptic } from '@/lib/haptics';
 import { Button } from '@/ui';
 import { Medal } from '@/ui/Medal';
+import { Medal3D } from '@/ui/Medal3D';
+import { formatDateKey } from '@/lib/format';
+import { todayKey } from '@/domain/dates';
 import { TIER_METAL } from '@/ui/medalStyle';
 
 const CHARGE_MS = 1300;
@@ -104,7 +107,21 @@ export function MedalUnlock({ medals, onDone }: { medals: { id: string; evidence
           }
           transition={revealed ? { duration: 0.7, ease: [0.2, 0.9, 0.2, 1.1] } : { duration: CHARGE_MS / 1000, ease: 'easeIn' }}
         >
-          <Medal icon={medal.family.icon} tier={tier} size={200} />
+          {revealed && !reduce ? (
+            // Revelada, es la misma medalla en 3D de su ficha: se balancea sola y se puede girar.
+            <Medal3D
+              icon={medal.family.icon}
+              tier={tier}
+              size={200}
+              label={`${medal.family.title}: ${TIER_LABEL[tier]}`}
+              back={{ title: TIER_LABEL[tier], detail: formatDateKey(todayKey(), 'd MMM yyyy') }}
+              introDelay={0.9}
+              floor={false}
+              className="-mb-6 py-0 text-white"
+            />
+          ) : (
+            <Medal icon={medal.family.icon} tier={tier} size={200} />
+          )}
         </motion.div>
       </div>
 
