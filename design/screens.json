@@ -196,20 +196,6 @@
     }
   },
   {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
-    "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
     "flow": "Inicio",
@@ -270,6 +256,20 @@
     "title": "Inicio · Tema claro",
     "flow": "Inicio",
     "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
+    "flow": "Inicio",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -532,6 +532,76 @@
     }
   },
   {
+    "id": "profile-measurement-sheet",
+    "title": "Apuntar medida",
+    "flow": "Perfil",
+    "description": "El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-measurements",
+    "title": "Tu cuerpo",
+    "flow": "Perfil",
+    "description": "Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-data",
+    "title": "Datos",
+    "flow": "Perfil",
+    "description": "Copia de seguridad, restauración y almacenamiento local.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-install-guide",
+    "title": "Descarga ATHÉRA",
+    "flow": "Perfil",
+    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "medal-charge",
     "title": "Nueva medalla · Se viene…",
     "flow": "Perfil",
@@ -633,7 +703,7 @@
     "id": "profile",
     "title": "Perfil",
     "flow": "Perfil",
-    "description": "Tú, no la app: cifras, tu cuerpo, tus objetivos y tus medallas. Ajustes tras el engranaje; apariencia en el sol / luna.",
+    "description": "Tú, no la app: cifras, tu cuerpo, tus objetivos y tus medallas. Arriba, descargar la app (solo en la web), el sol / luna y los ajustes.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -647,7 +717,7 @@
     "id": "settings",
     "title": "Ajustes",
     "flow": "Perfil",
-    "description": "Apariencia, perfil, unidades, metodología, inicio y la gestión de la app.",
+    "description": "Sin abrumar: arriba tu nombre, experiencia y objetivos; la apariencia con miniaturas y el icono claro u oscuro; el resto en filas que dicen lo que tienes puesto.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -658,66 +728,10 @@
     }
   },
   {
-    "id": "profile-measurement-sheet",
-    "title": "Añadir medida",
+    "id": "settings-training",
+    "title": "Ajustes · Entrenamiento",
     "flow": "Perfil",
-    "description": "Registro manual con fecha y valor.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-measurements",
-    "title": "Medidas corporales",
-    "flow": "Perfil",
-    "description": "Evolución de peso y perímetros con gráfica.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-data",
-    "title": "Datos",
-    "flow": "Perfil",
-    "description": "Copia de seguridad, restauración y almacenamiento local.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-install-guide",
-    "title": "Instalar ATHÉRA",
-    "flow": "Perfil",
-    "description": "Instrucciones honestas de instalación en iPhone y iPad.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-about",
-    "title": "Acerca de ATHÉRA",
-    "flow": "Perfil",
-    "description": "Versión, filosofía local-first y privacidad de los datos.",
+    "description": "Unidades, días, descanso, altura, sonido y avisos, en su propia hoja.",
     "viewport": {
       "width": 786,
       "height": 1704

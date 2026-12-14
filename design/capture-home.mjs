@@ -48,7 +48,7 @@ if (await start.count()) {
 await page.emulateMedia({ colorScheme: 'light' });
 await page.evaluate(() => localStorage.setItem('athera-theme', 'light'));
 await page.goto(`${BASE}/perfil/ajustes`);
-const light = page.getByRole('tab', { name: 'Claro' });
+const light = page.getByRole('radiogroup', { name: 'Tema' }).getByRole('radio', { name: 'Claro' });
 if (await light.count()) await light.click();
 await page.goto(`${BASE}/`);
 await shot('home-light');
