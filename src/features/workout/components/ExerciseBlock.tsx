@@ -238,9 +238,9 @@ export function ExerciseBlock({
             ))}
           </div>
           {!isCardio ? (
-            <div className="flex items-center justify-between gap-3 rounded-[18px] border border-border bg-surface-2/60 py-3.5 pr-3 pl-4">
+            <div className="flex items-center justify-between gap-3 rounded-[18px] border border-border bg-surface-2/60 py-2.5 pr-3 pl-4">
               <span className="text-body font-semibold text-text">Descanso</span>
-              <InlineStepper label="descanso" unit="s" value={we.restSec} step={15} min={0} max={600} onChange={(v) => void workoutService.updateExercise(we.id, { restSec: v })} />
+              <InlineStepper label="descanso" unit="s" unitInline value={we.restSec} step={15} min={0} max={600} onChange={(v) => void workoutService.updateExercise(we.id, { restSec: v })} />
             </div>
           ) : null}
           <TextInput

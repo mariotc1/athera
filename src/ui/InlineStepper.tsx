@@ -15,6 +15,7 @@ export function InlineStepper({
   max = 9999,
   step = 1,
   className,
+  unitInline = false,
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -24,6 +25,8 @@ export function InlineStepper({
   max?: number;
   step?: number;
   className?: string;
+  /** La unidad junto al número («150 s») en vez de debajo. */
+  unitInline?: boolean;
 }) {
   const set = (v: number) => {
     const next = Math.min(max, Math.max(min, v));
@@ -37,9 +40,9 @@ export function InlineStepper({
       <button type="button" className={btn} onClick={() => set(value - step)} disabled={value <= min} aria-label={`Reducir ${label}`}>
         <Minus className="size-4" strokeWidth={2.5} />
       </button>
-      <span className="flex min-w-12 flex-col items-center leading-none" aria-live="polite">
+      <span className={cn('flex min-w-12 items-center justify-center leading-none', unitInline ? 'flex-row items-baseline gap-1' : 'flex-col')} aria-live="polite">
         <span className="text-[1.375rem] font-bold tracking-[-0.03em] text-text tabular">{value}</span>
-        {unit ? <span className="mt-0.5 text-[0.625rem] font-semibold tracking-[0.08em] text-text-3 uppercase">{unit}</span> : null}
+        {unit ? <span className={cn('font-semibold text-text-3', unitInline ? 'text-body' : 'mt-0.5 text-[0.625rem] tracking-[0.08em] uppercase')}>{unit}</span> : null}
       </span>
       <button type="button" className={btn} onClick={() => set(value + step)} disabled={value >= max} aria-label={`Aumentar ${label}`}>
         <Plus className="size-4" strokeWidth={2.5} />
