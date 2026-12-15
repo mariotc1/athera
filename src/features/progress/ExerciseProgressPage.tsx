@@ -80,23 +80,25 @@ export default function ExerciseProgressPage() {
 
   return (
     <div>
-      {/* Cabecera compacta: volver, nombre y grupo, y la técnica a un toque */}
-      <header className="flex items-start gap-1 px-2 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 lg:px-0 lg:pt-8">
+      {/* Cabecera compacta: volver, nombre a lo ancho (los nombres son largos) y, debajo, la técnica a un toque */}
+      <header className="px-2 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 lg:px-0 lg:pt-8">
         <IconButton label="Volver" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/progreso/ejercicios'))}>
           <ChevronLeft className="size-6" />
         </IconButton>
-        <div className="min-w-0 flex-1 pt-1.5">
-          <h1 className="text-[1.5rem] leading-tight font-bold tracking-[-0.03em] text-balance text-text">{name}</h1>
-          <p className="mt-0.5 text-caption text-text-3">
-            {muscle ? t.muscles[muscle] : 'Ejercicio'} · {points.length} {points.length === 1 ? 'sesión' : 'sesiones'}
-          </p>
+        <div className="px-3">
+          <h1 className="mt-1 text-[1.5rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance text-text">{name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {exercise ? (
+              <Link to={`/ejercicios/${id}`} className="flex h-8 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-caption font-semibold text-accent active:opacity-80">
+                <BookOpen className="size-3.5" aria-hidden />
+                Ver técnica
+              </Link>
+            ) : null}
+            <p className="text-caption text-text-3">
+              {muscle ? t.muscles[muscle] : 'Ejercicio'} · {points.length} {points.length === 1 ? 'sesión' : 'sesiones'}
+            </p>
+          </div>
         </div>
-        {exercise ? (
-          <Link to={`/ejercicios/${id}`} className="mt-1 mr-2 flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface/70 px-3 text-caption font-semibold text-text-2 active:bg-surface-2">
-            <BookOpen className="size-4 text-accent" aria-hidden />
-            Técnica
-          </Link>
-        ) : null}
       </header>
 
       <div className="space-y-4 px-4 pb-6 lg:max-w-2xl lg:px-0">

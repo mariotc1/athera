@@ -51,9 +51,34 @@ export function ExerciseHistoryPanel({ exerciseId }: { exerciseId: string }) {
           </div>
         ))}
       </dl>
-      <p className="flex items-center justify-center gap-1 border-t border-border/70 py-2.5 text-caption font-semibold text-text-2">
-        Ver progresión <ChevronRight className="size-3.5" aria-hidden />
-      </p>
+      {/* La curva de sus últimas sesiones, junto al acceso a la progresión completa */}
+      <div className="flex items-center gap-3 border-t border-border/70 px-4 py-2.5">
+        {info.entry.trend.length > 1 ? <MiniCurve values={info.entry.trend} /> : <span className="flex-1" />}
+        <span className="flex shrink-0 items-center gap-1 text-caption font-semibold text-accent">
+          Ver progresión <ChevronRight className="size-3.5" aria-hidden />
+        </span>
+      </div>
     </Link>
+  );
+}
+
+/** Curva de área de las últimas sesiones (sin ejes), para ver la forma de la progresión. */
+function MiniCurve({ values }: { values: number[] }) {
+  const w = 200;
+  const h = 28;
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const line = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - 3 - ((v - min) / span) * (h - 6)}`).join(' ');
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-7 min-w-0 flex-1" aria-hidden>
+      <defs>
+        <linearGradient id="panel-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--accent)" stopOpacity="0.3" />
+          <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={`0,${h} ${line} ${w},${h}`} fill="url(#panel-area)" />
+      <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }

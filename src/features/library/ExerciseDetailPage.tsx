@@ -51,9 +51,6 @@ export default function ExerciseDetailPage() {
         className="pb-0"
         actions={
           <>
-            <IconButton label={favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'} onClick={() => void exerciseService.toggleFavorite(exercise.id, !favorite)}>
-              <Star className={favorite ? 'size-5 fill-warning text-warning' : 'size-5'} />
-            </IconButton>
             {isCustom && !exercise.archived ? (
               <>
                 <IconButton label="Editar" onClick={() => setEditing(true)}>
@@ -69,7 +66,19 @@ export default function ExerciseDetailPage() {
       />
       <div className="space-y-4 px-5 pb-6 lg:max-w-2xl lg:px-0">
         <header>
-          <h1 className="text-[1.625rem] leading-[1.1] font-bold tracking-[-0.035em] text-balance text-text">{exercise.nameEs}</h1>
+          {/* Favorito pegado al nombre, a mano del pulgar: no arriba del todo. */}
+          <div className="-ml-2.5 flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={favorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+              aria-pressed={favorite}
+              onClick={() => void exerciseService.toggleFavorite(exercise.id, !favorite)}
+              className="flex size-10 shrink-0 items-center justify-center rounded-full active:bg-surface-2"
+            >
+              <Star className={favorite ? 'size-[1.375rem] fill-warning text-warning' : 'size-[1.375rem] text-text-3'} />
+            </button>
+            <h1 className="text-[1.625rem] leading-[1.15] font-bold tracking-[-0.035em] text-balance text-text">{exercise.nameEs}</h1>
+          </div>
           <p className="mt-1 text-caption text-text-2">
             {[exercise.equipment.map((e) => t.equipment[e]).join(' · '), t.difficulty[exercise.difficulty], exercise.defaultRestSec ? `descanso ${exercise.defaultRestSec} s` : null].filter(Boolean).join(' · ')}
           </p>
