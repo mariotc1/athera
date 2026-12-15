@@ -14,8 +14,9 @@ const EDGE_LAYERS = 7;
 
 /**
  * Medalla en 3D para su ficha: se inclina siguiendo el dedo con un brillo metálico que la recorre
- * según el ángulo, el icono flota sobre la cara y un toque la hace girar para ver el reverso
- * (nivel y fecha grabados). Sin desbloquear no brilla. Con movimiento reducido, quieta.
+ * según el ángulo y un toque la hace girar para ver el reverso
+ * (nivel y fecha grabados). El icono va grabado en la cara, sin relieve 3D: Safari lo dibujaba
+ * desplazado al girar. Sin desbloquear no brilla. Con movimiento reducido, quieta.
  *
  * Al aparecer se mueve sola un momento (como si alguien la girase) y enseña «Gírala con el
  * dedo», para que se sepa que se puede tocar; el aviso se va al tocarla o a los pocos segundos.
@@ -124,13 +125,13 @@ export function Medal3D({
           />
         ))}
         {/* Anverso */}
-        <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transformStyle: 'preserve-3d' }}>
-          <Medal icon={icon} tier={tier} size={size} relief={size * 0.09} />
+        <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
+          <Medal icon={icon} tier={tier} size={size} />
           {!locked ? (
             <motion.div
               aria-hidden
               className="pointer-events-none absolute rounded-full mix-blend-screen"
-              style={{ inset: size * 0.04, background: sheen, opacity: sheenOpacity, transform: `translateZ(${size * 0.02}px)` }}
+              style={{ inset: size * 0.04, background: sheen, opacity: sheenOpacity }}
             />
           ) : null}
         </div>
