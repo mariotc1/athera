@@ -33,7 +33,10 @@ test('funciona sin conexión tras la primera carga', async ({ page, context }) =
   await page.reload();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText('Sin conexión')).toBeVisible();
+  // Sin aviso fijo: un wifi tachado en el inicio y, al tocarlo, Atlas lo explica.
+  await page.getByRole('button', { name: 'Sin conexión' }).click();
+  await expect(page.getByText('Estás sin conexión')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Progreso' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Progreso' })).toBeVisible();
   await context.setOffline(false);
