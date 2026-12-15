@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import type { Exercise, TrainingGroup } from '@/domain/types';
 import { Button, Sheet } from '@/ui';
 import { LibraryBrowser } from './LibraryBrowser';
+import { usePickerStore } from '@/stores/pickerStore';
 import { ExerciseFormSheet } from './ExerciseFormSheet';
 import { TechniqueSheet } from './ExerciseTechnique';
 
@@ -17,15 +18,25 @@ export function ExercisePicker({
   title = 'Añadir ejercicios',
   initialGroup,
   single = false,
+  persist = false,
 }: {
   open: boolean;
   onClose: () => void;
   onConfirm: (exercises: Exercise[]) => void;
   title?: string;
-  initialGroup?: TrainingGroup | null;
+  initialGroup?: TrainingGroup | 'custom' | null;
   single?: boolean;
+  /** Guarda selección y grupo en `pickerStore` (el entreno): sobreviven a ir a la ficha completa y volver. */
+  persist?: boolean;
 }) {
-  const [selected, setSelected] = useState<Exercise[]>([]);
+  const [localSelected, setLocalSelected] = useState<Exercise[]>([]);
+  const stored = usePickerStore();
+  const selected = persist ? stored.selected : localSelected;
+  const setSelected = (next: Exercise[] | ((s: Exercise[]) => Exercise[])) => {
+    const value = typeof next === 'function' ? next(selected) : next;
+    if (persist) stored.setSelected(value);
+    else setLocalSelected(value);
+  };
   const [creating, setCreating] = useState(false);
   const [info, setInfo] = useState<Exercise | null>(null);
 
@@ -75,7 +86,15 @@ export function ExercisePicker({
           )
         }
       >
-        <LibraryBrowser selectedIds={selected.map((e) => e.id)} onToggle={toggle} onInfo={setInfo} initialGroup={initialGroup} stickyTop="-top-px" stickyBg="bg-bg-elevated/95" />
+        <LibraryBrowser
+          selectedIds={selected.map((e) => e.id)}
+          onToggle={toggle}
+          onInfo={setInfo}
+          initialGroup={persist ? stored.collection : initialGroup}
+          onCollectionChange={persist ? stored.setCollection : undefined}
+          stickyTop="-top-px"
+          stickyBg="bg-bg-elevated/95"
+        />
       </Sheet>
       <TechniqueSheet exercise={info} onClose={() => setInfo(null)} />
       <ExerciseFormSheet

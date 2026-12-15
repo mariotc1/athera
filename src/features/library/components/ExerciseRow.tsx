@@ -14,6 +14,7 @@ export function ExerciseRow({
   onSelect,
   trailing,
   detail,
+  tint = true,
 }: {
   exercise: Exercise;
   favorite?: boolean;
@@ -23,6 +24,8 @@ export function ExerciseRow({
   trailing?: ReactNode;
   /** Sustituye la línea secundaria (por defecto, músculos y equipamiento). */
   detail?: ReactNode;
+  /** Tiñe la fila al seleccionarla (desactívalo si lo hace el contenedor, p. ej. con el botón (i)). */
+  tint?: boolean;
 }) {
   const content = (
     <>
@@ -51,7 +54,7 @@ export function ExerciseRow({
       {trailing}
     </>
   );
-  const cls = cn('flex min-h-16 w-full items-center gap-3 px-4 py-2 transition-colors active:bg-surface-2', selected && 'bg-accent/[0.06]');
+  const cls = cn('flex min-h-16 w-full items-center gap-3 px-4 py-2 transition-colors active:bg-surface-2', selected && tint && 'bg-accent/[0.06]');
   if (onSelect) {
     return (
       <button type="button" className={cls} onClick={onSelect} aria-pressed={selected}>
