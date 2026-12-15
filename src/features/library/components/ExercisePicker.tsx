@@ -4,10 +4,11 @@ import type { Exercise, TrainingGroup } from '@/domain/types';
 import { Button, Sheet } from '@/ui';
 import { LibraryBrowser } from './LibraryBrowser';
 import { ExerciseFormSheet } from './ExerciseFormSheet';
+import { TechniqueSheet } from './ExerciseTechnique';
 
 /**
  * Selector de ejercicios reutilizado por el planificador y el entreno activo.
- * Permite seleccionar varios y crear uno propio sin salir del flujo.
+ * Permite seleccionar varios, ver la técnica de cada uno (i) y crear uno propio sin salir del flujo.
  */
 export function ExercisePicker({
   open,
@@ -26,6 +27,7 @@ export function ExercisePicker({
 }) {
   const [selected, setSelected] = useState<Exercise[]>([]);
   const [creating, setCreating] = useState(false);
+  const [info, setInfo] = useState<Exercise | null>(null);
 
   const close = () => {
     setSelected([]);
@@ -73,8 +75,9 @@ export function ExercisePicker({
           )
         }
       >
-        <LibraryBrowser selectedIds={selected.map((e) => e.id)} onToggle={toggle} initialGroup={initialGroup} stickyTop="-top-px" stickyBg="bg-bg-elevated/95" />
+        <LibraryBrowser selectedIds={selected.map((e) => e.id)} onToggle={toggle} onInfo={setInfo} initialGroup={initialGroup} stickyTop="-top-px" stickyBg="bg-bg-elevated/95" />
       </Sheet>
+      <TechniqueSheet exercise={info} onClose={() => setInfo(null)} />
       <ExerciseFormSheet
         open={creating}
         onClose={() => setCreating(false)}
