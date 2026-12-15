@@ -108,7 +108,11 @@ describe('preguntas de Atlas', () => {
   });
 
   it('«¿Qué mejoro?» cuenta solo lo que ajustar', () => {
-    expect(improveAnswer([of('info', 'balance'), of('positive', 'progression')]).title).toBe('Una cosa que ajustar');
-    expect(improveAnswer([of('positive', 'progression')])).toMatchObject({ mood: 'cheer', title: 'Nada que corregir' });
+    expect(improveAnswer([of('info', 'balance'), of('positive', 'progression')], 1).title).toBe('Una cosa que ajustar');
+    expect(improveAnswer([of('positive', 'progression')], 6)).toMatchObject({ mood: 'cheer', title: 'Nada que corregir' });
+  });
+
+  it('con pocos entrenos no dice que todo está en orden', () => {
+    expect(improveAnswer([], 2).title).toBe('Aún es pronto');
   });
 });

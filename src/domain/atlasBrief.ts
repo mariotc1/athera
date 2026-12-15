@@ -149,9 +149,15 @@ export function progressAnswer(insights: readonly Insight[], week: { days: numbe
   return { mood: 'idle', title: 'Aún no puedo compararte', body: 'Repite un ejercicio en las próximas dos semanas y te diré si subes peso o repeticiones.' };
 }
 
-/** «¿Qué mejoro?»: cuántas cosas ajustar (avisos primero), o que todo está en orden. */
-export function improveAnswer(insights: readonly Insight[]): TopicAnswer {
+/** Entrenos completados por debajo de los cuales «todo en orden» sería decir algo sin pruebas. */
+export const IMPROVE_MIN_WORKOUTS = 4;
+
+/** «¿Qué mejoro?»: cuántas cosas ajustar (avisos primero), que aún es pronto o que todo está en orden. */
+export function improveAnswer(insights: readonly Insight[], completedWorkouts: number): TopicAnswer {
   const n = insights.filter((i) => topicOf(i) === 'improve').length;
+  if (!n && completedWorkouts < IMPROVE_MIN_WORKOUTS) {
+    return { mood: 'idle', title: 'Aún es pronto', body: 'Prefiero no opinar sin datos: con unos entrenos más veré si algún grupo se queda atrás.' };
+  }
   if (!n) return { mood: 'cheer', title: 'Nada que corregir', body: 'Frecuencia, volumen y equilibrio en orden. Sigue así.' };
   return { mood: 'thinking', title: n === 1 ? 'Una cosa que ajustar' : `${n} cosas que ajustar`, body: 'Toca cada una y te enseño los datos.' };
 }

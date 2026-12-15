@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CalendarCheck, ChevronRight, CircleCheck, Dumbbell, PersonStanding, SearchCheck, ShieldCheck, Sun, Target, TrendingUp, Wrench } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { improveAnswer, progressAnswer, topicOf, type AtlasTopic, type TopicAnswer } from '@/domain/atlasBrief';
+import { IMPROVE_MIN_WORKOUTS, improveAnswer, progressAnswer, topicOf, type AtlasTopic, type TopicAnswer } from '@/domain/atlasBrief';
 import { readyWhen, recoveringMuscles } from '@/domain/bodyStatus';
 import { addDaysKey, todayKey, weekStartOf } from '@/domain/dates';
 import { loadIncrementKg, nextTargets, TARGET_HINT } from '@/domain/nextTargets';
@@ -14,7 +14,8 @@ import { formatDateKey, formatWeight } from '@/lib/format';
 import { Button, HeroGlow, InfoTip, PageHeader, PageSkeleton } from '@/ui';
 import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
-import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { useActivePlan, useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { useBodyStatus } from '@/features/anatomy/hooks/useBodyStatus';
 import { useAtlasBrief } from '@/features/home/hooks/useHome';
 import { useWeeklyReviewEntry } from './hooks/useWeeklyReview';
@@ -25,10 +26,11 @@ const SURFACE = 'overflow-hidden rounded-[24px] border border-border bg-surface/
 /** Observaciones visibles antes de «Ver más»: lo importante primero, sin listas largas. */
 const ROWS_PREVIEW = 4;
 
-const TOPICS: { key: AtlasTopic; label: string; icon: typeof Sun; hint: string }[] = [
-  { key: 'today', label: '¿Qué hago hoy?', icon: Sun, hint: 'Qué toca, qué superar y qué músculo sigue cargado.' },
-  { key: 'progress', label: '¿Cómo voy?', icon: TrendingUp, hint: 'Si subes peso o repeticiones en lo comparable.' },
-  { key: 'improve', label: '¿Qué mejoro?', icon: Wrench, hint: 'Grupos olvidados, exceso de volumen o constancia.' },
+/** `label`, corto para que las tres tarjetas midan lo mismo; `question`, la pregunta completa. */
+const TOPICS: { key: AtlasTopic; label: string; question: string; icon: typeof Sun; hint: string }[] = [
+  { key: 'today', label: 'Hoy', question: '¿Qué hago hoy?', icon: Sun, hint: 'Qué toca, qué superar y qué músculo sigue cargado.' },
+  { key: 'progress', label: 'Cómo voy', question: '¿Cómo voy?', icon: TrendingUp, hint: 'Si subes peso o repeticiones en lo comparable.' },
+  { key: 'improve', label: 'Qué mejoro', question: '¿Qué mejoro?', icon: Wrench, hint: 'Grupos olvidados, exceso de volumen o constancia.' },
 ];
 
 /**
@@ -54,16 +56,20 @@ export default function CoachPage() {
   );
   const brief = useAtlasBrief(prefs, todaySessions, upcoming[0]);
   const [topic, setTopic] = useState<AtlasTopic>('today');
+  const [startOpen, setStartOpen] = useState(false);
+  const plan = useActivePlan();
 
   if (!insights || !data || !prefs || !brief) return <PageSkeleton />;
-  const hasData = data.workouts.some((w) => w.status === 'completed');
+  const completedCount = data.workouts.filter((w) => w.status === 'completed').length;
+  const hasData = completedCount > 0;
+  const hasPlan = !!plan?.plan && plan.templates.length > 0;
   const fresh = !!reviewEntry && reviewEntry.state !== 'hidden';
   const days = new Set(data.workouts.filter((w) => w.status === 'completed' && w.date >= weekStart && w.date <= today).map((w) => w.date)).size;
   const byTopic = (k: AtlasTopic) => insights.filter((i) => topicOf(i) === k);
   const answers: Record<AtlasTopic, TopicAnswer> = {
     today: { mood: brief.mood, title: brief.text, body: '' },
     progress: progressAnswer(insights, { days, target: prefs.weeklyActiveTarget }),
-    improve: improveAnswer(insights),
+    improve: improveAnswer(insights, completedCount),
   };
   const answer: TopicAnswer = hasData ? answers[topic] : { mood: 'idle', title: 'Aún no te conozco', body: 'Registra tu primer entreno y te responderé a estas tres preguntas con tus datos.' };
   const todaySession = todaySessions?.find((s) => s.status === 'planned');
@@ -73,8 +79,20 @@ export default function CoachPage() {
   const subs: Record<AtlasTopic, string> = {
     today: todaySession ? todaySession.name : data.workouts.some((w) => w.status === 'completed' && w.date === today) ? 'Hecho' : 'Descanso',
     progress: upCount ? `${upCount} a más` : byTopic('progress').length ? 'Estable' : 'Pronto',
-    improve: improveCount ? `${improveCount} ${improveCount === 1 ? 'ajuste' : 'ajustes'}` : 'Todo en orden',
+    improve: improveCount ? `${improveCount} ${improveCount === 1 ? 'ajuste' : 'ajustes'}` : completedCount < IMPROVE_MIN_WORKOUTS ? 'Pronto' : 'Todo en orden',
   };
+
+  // La llamada a entrenar: con plan, empezar un entreno; sin plan, crearlo.
+  const goTrain = (variant: 'primary' | 'secondary') =>
+    hasPlan ? (
+      <Button block variant={variant} onClick={() => setStartOpen(true)}>
+        Entrenar ahora
+      </Button>
+    ) : (
+      <Button block variant={variant} onClick={() => navigate('/plan')}>
+        Crear mi plan semanal
+      </Button>
+    );
 
   return (
     <div className="relative">
@@ -113,13 +131,16 @@ export default function CoachPage() {
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    aria-label={`${tp.question} ${subs[tp.key]}`}
                     onClick={() => setTopic(tp.key)}
-                    className={cn('relative flex min-h-[5.25rem] flex-col items-start rounded-[20px] p-3 text-left transition-colors active:scale-[0.98]', active ? 'text-accent-text' : 'border border-border bg-surface/70 text-text')}
+                    className={cn('relative rounded-[18px] px-3 py-2.5 text-left transition-colors active:scale-[0.98]', active ? 'text-accent-text' : 'border border-border bg-surface/70 text-text')}
                   >
-                    {active ? <motion.span layoutId="atlas-topic" className="absolute inset-0 rounded-[20px] bg-accent shadow-[0_8px_24px_-10px_var(--accent-glow)]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} /> : null}
-                    <tp.icon className={cn('relative size-5', !active && 'text-accent')} aria-hidden />
-                    <span className="relative mt-auto block pt-2 text-caption leading-tight font-bold">{tp.label}</span>
-                    <span className={cn('relative mt-0.5 block w-full truncate text-micro font-semibold', active ? 'opacity-70' : alert ? 'text-warning' : 'text-text-3')}>{subs[tp.key]}</span>
+                    {active ? <motion.span layoutId="atlas-topic" className="absolute inset-0 rounded-[18px] bg-accent shadow-[0_8px_24px_-10px_var(--accent-glow)]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} /> : null}
+                    <span className="relative block truncate text-[0.875rem] leading-tight font-bold">{tp.label}</span>
+                    <span className={cn('relative mt-1 flex items-center gap-1 text-micro font-semibold', active ? 'opacity-75' : alert ? 'text-warning' : 'text-text-3')}>
+                      <tp.icon className={cn('size-3.5 shrink-0', !active && !alert && 'text-accent')} aria-hidden />
+                      <span className="truncate">{subs[tp.key]}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -152,7 +173,7 @@ export default function CoachPage() {
                   <li key={tp.key} className="flex items-center gap-3 px-4 py-3">
                     <tp.icon className="size-5 shrink-0 text-accent" aria-hidden />
                     <span className="min-w-0">
-                      <span className="block font-semibold text-text">{tp.label}</span>
+                      <span className="block font-semibold text-text">{tp.question}</span>
                       <span className="block text-caption text-text-2">{tp.hint}</span>
                     </span>
                   </li>
@@ -169,23 +190,29 @@ export default function CoachPage() {
                   <InsightList insights={byTopic('today')} />
                   <TargetsCard session={nextSession} today={today} />
                   <BodyCard />
+                  {!todaySession && subs.today !== 'Hecho' ? goTrain('secondary') : null}
                 </>
               ) : topic === 'progress' ? (
                 <>
                   <InsightList insights={byTopic('progress')} />
+                  {/* Para comparar hace falta repetir ejercicios: la llamada es entrenar, sin cuenta atrás que no sería exacta. */}
+                  {!byTopic('progress').length ? goTrain('primary') : null}
                   <Link to="/progreso/ejercicios" className="flex min-h-11 items-center justify-center gap-1 text-caption font-semibold text-accent">
                     Ver todos tus ejercicios <ChevronRight className="size-3.5" aria-hidden />
                   </Link>
                 </>
               ) : byTopic('improve').length ? (
                 <InsightList insights={byTopic('improve')} />
-              ) : (
+              ) : completedCount >= IMPROVE_MIN_WORKOUTS ? (
                 <Checked />
+              ) : (
+                <EarlyCard done={completedCount} goal={IMPROVE_MIN_WORKOUTS} what="para revisar tu equilibrio" action={goTrain('primary')} />
               )}
             </motion.div>
           )}
         </div>
       </div>
+      <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
     </div>
   );
 }
@@ -207,6 +234,29 @@ function InsightList({ insights }: { insights: Insight[] }) {
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** Pocos datos aún: cuántos entrenos faltan para que Atlas opine, en una barra por tramos, y a entrenar. */
+function EarlyCard({ done, goal, what, action }: { done: number; goal: number; what: string; action: ReactNode }) {
+  const left = Math.max(0, goal - done);
+  return (
+    <section aria-label="Lo que falta" className={cn(SURFACE, 'space-y-3 p-4')}>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-semibold text-text">
+          {left === 1 ? 'Te falta 1 entreno' : `Te faltan ${left} entrenos`} <span className="font-normal text-text-2">{what}</span>
+        </p>
+        <span className="shrink-0 text-caption font-bold text-accent tabular">
+          {Math.min(done, goal)}/{goal}
+        </span>
+      </div>
+      <div className="flex gap-1.5" aria-hidden>
+        {Array.from({ length: goal }, (_, i) => (
+          <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < done ? 'bg-accent' : 'bg-surface-2')} />
+        ))}
+      </div>
+      {action}
+    </section>
   );
 }
 

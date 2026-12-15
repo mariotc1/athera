@@ -7,7 +7,8 @@ import { todayKey } from '@/domain/dates';
 import type { DateKey } from '@/domain/types';
 import { capitalize, formatDateKey } from '@/lib/format';
 import { historyService } from '@/services/historyService';
-import { EmptyState, IconButton, PageSkeleton } from '@/ui';
+import { Button, EmptyState, IconButton, PageSkeleton } from '@/ui';
+import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { SessionStatusBadge } from '@/features/planner/components/SessionStatusBadge';
 import { MonthCalendar } from './components/MonthCalendar';
@@ -25,6 +26,7 @@ export default function HistoryPage() {
   const prefs = usePreferences();
   const today = todayKey();
   const [params] = useSearchParams();
+  const [startOpen, setStartOpen] = useState(false);
   const linked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('fecha') ?? '') ? params.get('fecha')! : null;
   const summaries = useMemo(() => (data ? historyService.summarize(data) : []), [data]);
   const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
@@ -82,7 +84,12 @@ export default function HistoryPage() {
 
         <section aria-live="polite" className="space-y-2">
           {summaries.length === 0 ? (
-            <EmptyState icon={<History className="size-6" />} title="Tu historial está vacío" description="Cuando completes tu primer entrenamiento aparecerá aquí, con todas sus series." />
+            <EmptyState
+              icon={<History className="size-6" />}
+              title="Tu historial está vacío"
+              description="Cuando completes tu primer entrenamiento aparecerá aquí, con todas sus series."
+              actions={<Button onClick={() => setStartOpen(true)}>Entrenar ahora</Button>}
+            />
           ) : selected ? (
             <>
               <h3 className="px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{formatDateKey(selected, "EEEE d 'de' MMMM")}</h3>
@@ -109,6 +116,7 @@ export default function HistoryPage() {
           )}
         </section>
       </div>
+      <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
     </ProgressShell>
   );
 }
