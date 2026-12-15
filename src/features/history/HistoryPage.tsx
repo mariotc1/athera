@@ -55,7 +55,7 @@ export default function HistoryPage() {
 
   return (
     <ProgressShell view="history">
-      <div className="grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
         <div className="space-y-4 lg:sticky lg:top-8">
           {/* El mes, una sola vez, con sus dos cifras */}
           <div className="-mt-2 flex items-center justify-between">
