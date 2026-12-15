@@ -980,10 +980,24 @@
     }
   },
   {
+    "id": "coach-early",
+    "title": "Atlas · Con pocos datos",
+    "flow": "Coach",
+    "description": "Con un solo entreno no presume de «todo en orden»: dice cuántos entrenos le faltan para opinar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "coach",
     "title": "Atlas · ¿Qué hago hoy?",
     "flow": "Coach",
-    "description": "Tres tarjetas-pregunta con su resumen (sesión de hoy, cuántas cosas van a más, cuántos ajustes). Debajo, lo que toca superar y cada músculo con su barra de recuperación.",
+    "description": "Tres pestañas compactas con su resumen (sesión de hoy, cuántas cosas van a más, cuántos ajustes). Debajo, lo que toca superar y cada músculo con su barra de recuperación.",
     "viewport": {
       "width": 786,
       "height": 1704
