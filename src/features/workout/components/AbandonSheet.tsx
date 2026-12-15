@@ -41,14 +41,15 @@ export function AbandonSheet({
             </>
           ) : (
             <>
+              {/* Juntas las dos decisiones (en paralelo se cortaría el texto); seguir, la salida neutra, abajo. */}
               <Button size="lg" block onClick={onSaveInstead}>
                 Guardar lo que llevo
               </Button>
-              <Button block variant="ghost" onClick={onClose}>
-                Seguir entrenando
-              </Button>
               <Button block variant="danger" onClick={onAbandon}>
                 Abandonar igualmente
+              </Button>
+              <Button block variant="ghost" onClick={onClose}>
+                Seguir entrenando
               </Button>
             </>
           )}
