@@ -25,4 +25,6 @@ export const APP_STATE_KEYS = {
   weeklyReviewSeen: 'weeklyReviewSeen',
   /** Ya se preguntó por los avisos del descanso (se pregunta una vez, en el primer descanso). */
   notifyAsked: 'notifyAsked',
+  /** Ya se completó alguna serie: deja de mostrarse la pista «toca ✓ para guardarla». */
+  tickHintSeen: 'tickHintSeen',
 } as const;

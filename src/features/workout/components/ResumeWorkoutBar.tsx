@@ -1,37 +1,45 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { Play } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useNow } from '@/hooks/useNow';
 import { formatClock, formatDateKey } from '@/lib/format';
 import { useInProgressWorkout } from '../hooks/useWorkout';
+import { useResumeBarVisible } from '../hooks/useResumeBarVisible';
 
-/** Acceso permanente al entreno en curso mientras se navega por la app. */
+/**
+ * Entreno en curso mientras navegas: una píldora fina sobre la barra inferior (cristal oscuro, un
+ * punto lima fijo, el nombre, el tiempo y «Volver»). Las pantallas le reservan su hueco, así
+ * que nunca tapa contenido.
+ */
 export function ResumeWorkoutBar() {
   const workout = useInProgressWorkout();
-  const { pathname } = useLocation();
+  const visible = useResumeBarVisible();
   const now = useNow(1000, !!workout && !workout.loggedAfter);
-  // En el inicio el bloque «Hoy» ya ofrece reanudar: no se duplica la acción.
-  const visible = !!workout && pathname !== '/';
   return (
     <AnimatePresence>
       {visible && workout ? (
         <motion.div
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 30, opacity: 0 }}
-          className="fixed inset-x-3 bottom-[calc(70px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md lg:right-8 lg:bottom-8 lg:left-auto lg:w-80"
+          exit={{ y: 24, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+          className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm lg:right-8 lg:bottom-8 lg:left-auto lg:w-80"
         >
-          <Link to="/entrenamiento" className="flex items-center gap-3 rounded-2xl bg-accent p-2.5 pl-3 text-accent-text shadow-raised ring-1 ring-white/10 active:scale-[0.99]">
-            <span className="relative flex size-10 items-center justify-center rounded-xl bg-black/10">
-              <Play className="size-4 fill-current" aria-hidden />
-              <span className="absolute -top-0.5 -right-0.5 size-2.5 animate-pulse rounded-full bg-current" />
+          <Link
+            to="/entrenamiento"
+            aria-label={`Volver al entreno en curso: ${workout.name}`}
+            className="flex h-12 items-center gap-2.5 rounded-full border border-accent/40 bg-bg-elevated/90 pr-2 pl-4 shadow-[0_8px_30px_-8px_var(--accent-glow)] backdrop-blur-xl active:scale-[0.99]"
+          >
+            <span className="size-2.5 shrink-0 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-caption">
+              <span className="font-semibold text-text">{workout.loggedAfter ? 'Registro pendiente' : 'En curso'}</span>
+              <span className="text-text-2"> · {workout.name}</span>
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[0.65rem] font-bold tracking-[0.1em] uppercase opacity-70">{workout.loggedAfter ? 'Registro pendiente' : 'En curso'}</span>
-              <span className="block truncate text-body font-bold">{workout.name}</span>
-            </span>
-            <span className="tabular pr-1.5 text-headline font-bold">
+            <span className="shrink-0 text-caption font-bold text-accent tabular">
               {workout.loggedAfter ? formatDateKey(workout.date, 'd MMM') : formatClock((now - Date.parse(workout.startedAt)) / 1000)}
+            </span>
+            <span className="flex h-8 shrink-0 items-center gap-0.5 rounded-full bg-accent pr-2 pl-3 text-caption font-bold text-accent-text">
+              Volver <ChevronRight className="size-3.5" aria-hidden />
             </span>
           </Link>
         </motion.div>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Copy, History, Info, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react';
+import { ArrowUpDown, BookOpen, CheckCircle2, ChevronDown, Copy, History, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { APP_STATE_KEYS, appStateRepository } from '@/db/repositories';
 import { TARGET_HINT, type NextTarget } from '@/domain/nextTargets';
 import { suggestSetValues } from '@/domain/setSuggestion';
 import { describeSet } from '@/domain/workoutMetrics';
@@ -13,7 +15,8 @@ import { unlockAudio } from '@/lib/sound';
 import { restTimerService } from '@/services/restTimerService';
 import { workoutService } from '@/services/workoutService';
 import { confirmAction, toast } from '@/stores/uiStore';
-import { Button, Field, IconButton, ListRow, NumberStepper, Sheet, TextArea } from '@/ui';
+import { Button, IconButton, InlineStepper, Sheet, TextInput } from '@/ui';
+import { MascotBubble } from '@/ui/Mascot';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { TechniqueSheet } from '@/features/library/components/ExerciseTechnique';
 import { useExercise } from '@/features/library/hooks/useExercises';
@@ -33,6 +36,7 @@ export function ExerciseBlock({
   onNext,
   autoRest = true,
   target,
+  onReorder,
 }: {
   we: WorkoutExercise;
   sets: ExerciseSet[];
@@ -46,7 +50,10 @@ export function ExerciseBlock({
   autoRest?: boolean;
   /** Objetivo de hoy según la doble progresión (el mismo que propone el coach). */
   target?: NextTarget;
+  /** Abre «Ordenar ejercicios» (arrastrar con el dedo). */
+  onReorder: () => void;
 }) {
+  const tickHintSeen = useLiveQuery(async () => (await appStateRepository.get<boolean>(APP_STATE_KEYS.tickHintSeen)) ?? false, []);
   const prev = usePreviousPerformance(we.exerciseId, we.workoutId);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,6 +73,7 @@ export function ExerciseBlock({
     await workoutService.setCompleted(set.id, completing);
     if (!completing) return;
     haptic('success');
+    if (!tickHintSeen) void appStateRepository.set(APP_STATE_KEYS.tickHintSeen, true);
     const remaining = sets.filter((s) => !s.completed && s.id !== set.id);
     if (autoRest && we.restSec > 0 && (remaining.length > 0 || index < count - 1)) {
       await restTimerService.start(we.workoutId, we.id, we.restSec);
@@ -104,7 +112,7 @@ export function ExerciseBlock({
             {done ? <CheckCircle2 className="absolute -right-1.5 -bottom-1.5 size-5 rounded-full bg-surface fill-success text-surface" aria-label="Completado" /> : null}
           </div>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-headline font-semibold text-text">{we.snapshot.nameEs}</span>
+            <span className="line-clamp-2 text-headline leading-snug font-semibold text-text">{we.snapshot.nameEs}</span>
             <span className="block truncate text-caption text-text-2">
               {isCardio ? (we.snapshot.cardioActivity ? t.cardio[we.snapshot.cardioActivity] : 'Cardio') : `${completedCount}/${sets.length} series`}
               {we.restSec && !isCardio ? ` · ${we.restSec} s descanso` : ''}
@@ -172,6 +180,11 @@ export function ExerciseBlock({
                     <span>RIR</span>
                     <span aria-hidden />
                   </div>
+                  {tickHintSeen === false && completedCount === 0 ? (
+                    <MascotBubble mood="happy" className="mx-1">
+                      Escribe peso y repeticiones y toca <span className="font-bold text-accent">✓</span> para guardar la serie. Desliza a la izquierda para borrarla.
+                    </MascotBubble>
+                  ) : null}
                   <div className="space-y-1">
                     {numbered.map(({ s, n }) => (
                       <SetRow
@@ -185,6 +198,7 @@ export function ExerciseBlock({
                         onChange={(changes) => void workoutService.updateSet(s.id, changes)}
                         onToggle={() => void toggle(s)}
                         onOpenDetail={() => setDetailId(s.id)}
+                        onDelete={() => void workoutService.deleteSet(s.id)}
                       />
                     ))}
                   </div>
@@ -209,25 +223,32 @@ export function ExerciseBlock({
       />
 
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title={we.snapshot.nameEs}>
-        <div className="space-y-5">
-          {!isCardio ? (
-            <Field label="Descanso entre series (s)">
-              <NumberStepper label="descanso" value={we.restSec} step={15} min={0} max={600} onChange={(v) => void workoutService.updateExercise(we.id, { restSec: v })} />
-            </Field>
-          ) : null}
-          <Field label="Notas del ejercicio" htmlFor={`notes-${we.id}`}>
-            <TextArea id={`notes-${we.id}`} rows={2} defaultValue={we.notes ?? ''} onBlur={(e) => void workoutService.updateExercise(we.id, { notes: e.target.value.trim() || undefined })} placeholder="Ej. ajuste de máquina en posición 4" />
-          </Field>
-          <div className="-mx-5 divide-y divide-border border-y border-border">
-            <ListRow icon={<ArrowUp className="size-4" />} title="Subir" onClick={() => void workoutService.moveExercise(we.workoutId, we.id, -1)} chevron={false} className={index === 0 ? 'pointer-events-none opacity-40' : ''} />
-            <ListRow icon={<ArrowDown className="size-4" />} title="Bajar" onClick={() => void workoutService.moveExercise(we.workoutId, we.id, 1)} chevron={false} className={index === count - 1 ? 'pointer-events-none opacity-40' : ''} />
-            {!isCardio && we.restSec > 0 ? (
-              <ListRow icon={<Timer className="size-4" />} title={`Iniciar descanso (${we.restSec} s)`} chevron={false} onClick={() => { setMenuOpen(false); void restTimerService.start(we.workoutId, we.id, we.restSec); }} />
-            ) : null}
-            {/* La técnica se ve aquí mismo: salir del entreno para leerla rompe el ritmo. */}
-            <ListRow icon={<Info className="size-4" />} title="Ver técnica" chevron={false} onClick={() => { setMenuOpen(false); setTechOpen(true); }} />
-            <ListRow icon={<Trash2 className="size-4 text-danger" />} title={<span className="text-danger">Quitar ejercicio</span>} chevron={false} onClick={() => void remove()} />
+        <div className="space-y-4">
+          {/* Tres acciones a un toque */}
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { icon: BookOpen, label: 'Técnica', onClick: () => { setMenuOpen(false); setTechOpen(true); }, tone: 'text-accent' },
+              { icon: ArrowUpDown, label: 'Ordenar', onClick: () => { setMenuOpen(false); onReorder(); }, tone: 'text-text', disabled: count < 2 },
+              { icon: Trash2, label: 'Quitar', onClick: () => void remove(), tone: 'text-danger' },
+            ].map((a) => (
+              <button key={a.label} type="button" disabled={a.disabled} onClick={a.onClick} className="flex flex-col items-center gap-1.5 rounded-[18px] border border-border bg-surface-2/60 py-3 text-caption font-semibold text-text active:bg-surface-3 disabled:opacity-40">
+                <a.icon className={cn('size-5', a.tone)} aria-hidden />
+                {a.label}
+              </button>
+            ))}
           </div>
+          {!isCardio ? (
+            <div className="flex items-center justify-between gap-3 rounded-[18px] border border-border bg-surface-2/60 py-3.5 pr-3 pl-4">
+              <span className="text-body font-semibold text-text">Descanso</span>
+              <InlineStepper label="descanso" unit="s" value={we.restSec} step={15} min={0} max={600} onChange={(v) => void workoutService.updateExercise(we.id, { restSec: v })} />
+            </div>
+          ) : null}
+          <TextInput
+            aria-label="Notas del ejercicio"
+            defaultValue={we.notes ?? ''}
+            onBlur={(e) => void workoutService.updateExercise(we.id, { notes: e.target.value.trim() || undefined })}
+            placeholder="Nota: p. ej. máquina en posición 4"
+          />
         </div>
       </Sheet>
       <TechniqueSheet exercise={techOpen ? (libraryExercise ?? null) : null} onClose={() => setTechOpen(false)} />

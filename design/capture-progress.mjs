@@ -24,9 +24,11 @@ const SCREENS = {
   'active-picker-technique': ['Entreno · Técnica sin salir', 'La (i) abre la técnica en una hoja: músculos en miniatura y pasos, consejos y errores en pestañas.'],
   'finish-sheet': ['Entreno · Terminar', 'Repaso de lo hecho, aviso de series pendientes y una sola pregunta útil: cómo acabas. Atlas dice qué hará con la respuesta.'],
   'active-empty': ['Entreno libre · Vacío', 'Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.'],
+  'active-menu': ['Entreno · Opciones del ejercicio', 'Tres acciones a un toque (técnica, ordenar arrastrando y quitar), el descanso con − / + y una nota de una línea.'],
+  'active-abandon': ['Entreno · Salir', 'La ✕ junto a Finalizar: Atlas explica qué pasa según lo que llevas; con series hechas propone guardarlas antes que perderlas.'],
   'active-rest': ['Entreno · Descanso', 'Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.'],
   'workout-summary': ['Entreno · Resumen', 'Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.'],
-  'active-sets': ['Entreno · Sugerencias', 'Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.'],
+  'active-sets': ['Entreno · Sugerencias', 'Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye. El ✓ late si escribes y no lo marcas; la primera vez, Atlas lo explica. Desliza una serie a la izquierda para borrarla.'],
 };
 const STALE = ['progress-detail', 'progress-exercises', 'progress-anatomy', 'progress-body-back'];
 
@@ -101,6 +103,14 @@ await btn('Completar serie').first().click();
 await page.waitForTimeout(2500);
 await shot('active-rest');
 await btn('Saltar descanso').click();
+await page.getByRole('button', { name: /^Opciones de / }).first().click();
+await shot('active-menu');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await page.getByRole('button', { name: 'Abandonar el entrenamiento' }).click();
+await shot('active-abandon');
+await btn('Seguir entrenando').click();
+await page.waitForTimeout(300);
 await btn('Finalizar').click();
 await page.getByRole('radio', { name: '2 Cansado' }).click();
 await shot('finish-sheet');
@@ -114,6 +124,6 @@ const manifestPath = path.join(design, 'screens.json');
 fs.writeFileSync(manifestPath, `${JSON.stringify(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).filter((s) => !STALE.includes(s.id)), null, 2)}\n`);
 for (const id of STALE) for (const dir of ['screens', 'screens-full', 'screens-figma']) fs.rmSync(path.join(design, dir, `${id}.jpg`), { force: true });
 
-const TRAIN = ['home-start-sheet', 'active-picker', 'active-picker-technique', 'active-empty', 'active-sets', 'active-rest', 'finish-sheet', 'workout-summary'];
+const TRAIN = ['home-start-sheet', 'active-picker', 'active-picker-technique', 'active-empty', 'active-sets', 'active-rest', 'active-menu', 'active-abandon', 'finish-sheet', 'workout-summary'];
 updateManifest('Progreso', shots.filter((id) => !TRAIN.includes(id)), SCREENS);
 updateManifest('Entrenar', TRAIN, SCREENS);

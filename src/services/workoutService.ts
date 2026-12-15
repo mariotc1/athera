@@ -229,6 +229,17 @@ export const workoutService = {
     });
   },
 
+  /** Guarda un orden nuevo de golpe (al arrastrar varios ejercicios en «Ordenar»). */
+  async reorderExercises(workoutId: string, orderedIds: readonly string[]): Promise<void> {
+    await db.transaction('rw', db.workoutExercises, async () => {
+      const list = await workoutRepository.listExercises(workoutId);
+      for (const e of list) {
+        const i = orderedIds.indexOf(e.id);
+        if (i >= 0 && e.order !== i) await workoutRepository.updateExercise(e.id, { order: i });
+      }
+    });
+  },
+
   updateExercise(workoutExerciseId: string, changes: Partial<Pick<WorkoutExercise, 'notes' | 'restSec' | 'cardio'>>): Promise<number> {
     return workoutRepository.updateExercise(workoutExerciseId, changes);
   },
