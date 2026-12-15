@@ -77,7 +77,7 @@ test('entre semana el inicio no muestra la revisión, pero Atlas la tiene siempr
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: /se acabó la semana/ })).toHaveCount(0);
   await page.goto('/coach');
-  await page.getByRole('link', { name: 'Tu resumen semanal' }).click();
+  await page.getByRole('link', { name: /Tu resumen semanal/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tu semana' })).toBeVisible();
 });
 

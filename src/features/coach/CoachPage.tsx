@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { CalendarCheck, ChevronRight, CircleCheck, Sun, Target, TrendingUp, Wrench } from 'lucide-react';
+import { CalendarCheck, ChevronRight, CircleCheck, Dumbbell, PersonStanding, SearchCheck, ShieldCheck, Sun, Target, TrendingUp, Wrench } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { improveAnswer, progressAnswer, topicOf, type AtlasTopic, type TopicAnswer } from '@/domain/atlasBrief';
 import { readyWhen, recoveringMuscles } from '@/domain/bodyStatus';
@@ -66,7 +66,15 @@ export default function CoachPage() {
     improve: improveAnswer(insights),
   };
   const answer: TopicAnswer = hasData ? answers[topic] : { mood: 'idle', title: 'Aún no te conozco', body: 'Registra tu primer entreno y te responderé a estas tres preguntas con tus datos.' };
-  const nextSession = todaySessions?.find((s) => s.status === 'planned') ?? upcoming[0];
+  const todaySession = todaySessions?.find((s) => s.status === 'planned');
+  const nextSession = todaySession ?? upcoming[0];
+  const upCount = byTopic('progress').filter((i) => i.severity === 'positive').length;
+  const improveCount = byTopic('improve').length;
+  const subs: Record<AtlasTopic, string> = {
+    today: todaySession ? todaySession.name : data.workouts.some((w) => w.status === 'completed' && w.date === today) ? 'Hecho' : 'Descanso',
+    progress: upCount ? `${upCount} a más` : byTopic('progress').length ? 'Estable' : 'Pronto',
+    improve: improveCount ? `${improveCount} ${improveCount === 1 ? 'ajuste' : 'ajustes'}` : 'Todo en orden',
+  };
 
   return (
     <div className="relative">
@@ -75,32 +83,30 @@ export default function CoachPage() {
         <PageHeader
           title={MASCOT_NAME}
           actions={
-            <div className="flex items-center gap-3">
+            // Bajadas a la altura de las letras del título (la línea de «Atlas» es más alta que su texto).
+            <div className="flex translate-y-1 items-center gap-3">
               {hasData ? (
                 <Link
                   to={fresh ? `/semana?semana=${reviewEntry!.weekStart}` : '/semana'}
-                  aria-label="Tu resumen semanal"
-                  className={cn('relative flex h-9 items-center gap-1.5 rounded-full px-3 text-caption font-semibold active:opacity-80', fresh ? 'bg-accent text-accent-text' : 'border border-border bg-surface/70 text-text')}
+                  className={cn('relative flex h-9 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold active:opacity-80', fresh ? 'bg-accent text-accent-text' : 'border border-border bg-surface-2 text-text')}
                 >
                   <CalendarCheck className={cn('size-4', !fresh && 'text-accent')} aria-hidden />
-                  Tu semana
-                  {fresh ? <span className="text-micro font-bold opacity-80">· {reviewEntry!.state === 'updated' ? 'nuevo dato' : 'nuevo'}</span> : null}
+                  Tu resumen semanal
+                  {fresh ? <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-text ring-2 ring-bg" aria-label="nuevo" /> : null}
                 </Link>
               ) : null}
-              <InfoTip title={`Cómo funciona ${MASCOT_NAME}`}>
-                <p>{MASCOT_NAME} aplica reglas explícitas sobre tus entrenamientos guardados: frecuencia, volumen, proximidad al fallo, energía registrada, récords y sesiones saltadas.</p>
-                <p>No usa servicios externos ni inteligencia artificial, y cada observación muestra los datos en los que se basa.</p>
-                <p>Las estimaciones de recuperación son orientativas: ATHÉRA no puede saber si un músculo está fisiológicamente recuperado.</p>
+              <InfoTip title={`Cómo piensa ${MASCOT_NAME}`} label={`Cómo piensa ${MASCOT_NAME}`}>
+                <HowAtlasThinks />
               </InfoTip>
             </div>
           }
         />
         <div className="space-y-4 px-5 lg:max-w-2xl lg:px-0">
           {hasData ? (
-            <div role="tablist" aria-label={`Pregúntale a ${MASCOT_NAME}`} className="grid grid-cols-3 gap-1 rounded-full border border-border bg-surface/70 p-1">
+            <div role="tablist" aria-label={`Pregúntale a ${MASCOT_NAME}`} className="grid grid-cols-3 gap-2">
               {TOPICS.map((tp) => {
                 const active = tp.key === topic;
-                const flag = tp.key === 'improve' && byTopic('improve').some((i) => i.severity === 'warning');
+                const alert = tp.key === 'improve' && improveCount > 0;
                 return (
                   <button
                     key={tp.key}
@@ -108,11 +114,12 @@ export default function CoachPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setTopic(tp.key)}
-                    className={cn('relative h-10 rounded-full px-1 text-caption font-semibold transition-colors', active ? 'text-accent-text' : 'text-text-2')}
+                    className={cn('relative flex min-h-[5.25rem] flex-col items-start rounded-[20px] p-3 text-left transition-colors active:scale-[0.98]', active ? 'text-accent-text' : 'border border-border bg-surface/70 text-text')}
                   >
-                    {active ? <motion.span layoutId="atlas-topic" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 520, damping: 40 }} /> : null}
-                    <span className="relative">{tp.label}</span>
-                    {flag ? <span className={cn('absolute top-1.5 right-2 size-1.5 rounded-full', active ? 'bg-accent-text' : 'bg-warning')} aria-label="Con avisos" /> : null}
+                    {active ? <motion.span layoutId="atlas-topic" className="absolute inset-0 rounded-[20px] bg-accent shadow-[0_8px_24px_-10px_var(--accent-glow)]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} /> : null}
+                    <tp.icon className={cn('relative size-5', !active && 'text-accent')} aria-hidden />
+                    <span className="relative mt-auto block pt-2 text-caption leading-tight font-bold">{tp.label}</span>
+                    <span className={cn('relative mt-0.5 block w-full truncate text-micro font-semibold', active ? 'opacity-70' : alert ? 'text-warning' : 'text-text-3')}>{subs[tp.key]}</span>
                   </button>
                 );
               })}
@@ -265,31 +272,69 @@ function TargetsCard({ session, today }: { session: ScheduledSession | undefined
   );
 }
 
-/** Tu cuerpo en una línea: qué se recupera y cuándo estará listo; el mapa completo vive en Progreso. */
+/** Cada músculo que se recupera: cuándo estará listo y una barra con lo que ya ha recuperado. */
 function BodyCard() {
   const status = useBodyStatus();
   if (!status) return null;
   const recovering = recoveringMuscles(status);
   const now = new Date();
   return (
-    <Link to="/progreso" className={cn(SURFACE, 'block px-4 py-3.5 active:bg-surface-2')}>
-      <span className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu cuerpo</span>
+    <Link to="/progreso" aria-label="Tu cuerpo: ver el mapa" className={cn(SURFACE, 'block active:bg-surface-2')}>
+      <span className="flex items-center gap-2 px-4 pt-3.5 pb-1">
+        <PersonStanding className="size-4 text-accent" aria-hidden />
+        <span className="min-w-0 flex-1 truncate text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">
+          Tu cuerpo{recovering.length ? ` · ${recovering.length} ${recovering.length === 1 ? 'se recupera' : 'se recuperan'}` : ''}
+        </span>
         <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />
       </span>
       {recovering.length ? (
-        <span className="mt-2 flex flex-wrap gap-1.5">
-          {recovering.slice(0, 4).map((r) => (
-            <span key={r.muscle} className="flex h-7 items-center rounded-full bg-warning-soft px-2.5 text-caption text-text">
-              {t.muscles[r.muscle]}
-              <span className="ml-1 text-text-2">· {readyWhen(r.readyAt!, now)}</span>
-            </span>
-          ))}
-          {recovering.length > 4 ? <span className="flex h-7 items-center px-1 text-caption text-text-3">+{recovering.length - 4}</span> : null}
+        <span className="block divide-y divide-border/70">
+          {recovering.slice(0, 3).map((r) => {
+            const done = r.windowHours ? Math.min(1, Math.max(0.04, (r.hoursSince ?? 0) / r.windowHours)) : 0;
+            return (
+              <span key={r.muscle} className="block px-4 py-2.5">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="truncate font-semibold text-text">{t.muscles[r.muscle]}</span>
+                  <span className="shrink-0 text-caption text-text-2">listo {readyWhen(r.readyAt!, now)}</span>
+                </span>
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                  <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.round(done * 100)}%` }} />
+                </span>
+              </span>
+            );
+          })}
         </span>
       ) : (
-        <span className="mt-1 block font-semibold text-text">Todo listo para entrenar</span>
+        <span className="block px-4 pb-3.5 font-semibold text-text">Todo listo para entrenar</span>
       )}
     </Link>
+  );
+}
+
+/** Qué hay detrás de Atlas, en cercano: de dónde salen sus respuestas y por qué fiarse de ellas. */
+function HowAtlasThinks() {
+  const points = [
+    { icon: Dumbbell, title: 'Habla con tus datos', body: 'Cada serie, peso y repetición que apuntas. Te compara contigo, nunca con una media.' },
+    { icon: Target, title: 'Con criterios de entrenador', body: 'Doble progresión para saber qué superar, descanso según el tamaño del músculo y lo duro que entrenaste, y equilibrio entre grupos semana a semana.' },
+    { icon: SearchCheck, title: 'Siempre con pruebas', body: 'Toca cualquier observación y verás los números exactos en los que se basa.' },
+    { icon: ShieldCheck, title: 'Se queda en tu móvil', body: 'Todo se calcula aquí. Tus entrenos no se envían a ningún sitio.' },
+  ];
+  return (
+    <>
+      <ul className="space-y-4">
+        {points.map((p) => (
+          <li key={p.title} className="flex gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <p.icon className="size-4.5" aria-hidden />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-semibold text-text">{p.title}</span>
+              <span className="block text-caption text-text-2">{p.body}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-caption text-text-3">Cuanto más entrenas, más afina. La recuperación es una estimación: si tu cuerpo te dice otra cosa, hazle caso.</p>
+    </>
   );
 }
