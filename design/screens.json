@@ -448,6 +448,20 @@
     }
   },
   {
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
@@ -521,7 +535,7 @@
     "id": "progress",
     "title": "Progreso · Ejercicios",
     "flow": "Progreso",
-    "description": "Una fila por ejercicio: la última vez, la mini gráfica de sus últimas sesiones y el cambio. Arriba, cuántos van a más y cuántos están estancados (tocar filtra) y una lupa para buscar. Lo antiguo, plegado.",
+    "description": "Arriba, lo que más ha subido con su curva; chips por grupo (Recientes por defecto) y una lupa. Cada fila: icono de tendencia (sube, igual o baja), nombre en dos líneas si hace falta, la última vez y el cambio en grande.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -550,20 +564,6 @@
     "title": "Historial · Detalle",
     "flow": "Progreso",
     "description": "Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "exercise-progress",
-    "title": "Progreso por ejercicio",
-    "flow": "Progreso",
-    "description": "Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -812,6 +812,20 @@
     }
   },
   {
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-start-sheet",
     "title": "Empezar · ¿Qué entrenas hoy?",
     "flow": "Entrenar",
@@ -914,20 +928,6 @@
     "title": "Entreno · Resumen",
     "flow": "Entrenar",
     "description": "Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "active-set-detail",
-    "title": "Detalles de la serie",
-    "flow": "Entrenar",
-    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
     "viewport": {
       "width": 786,
       "height": 1704

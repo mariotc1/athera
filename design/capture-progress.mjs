@@ -16,7 +16,7 @@ const SCREENS = {
   'progress-body-turning': ['Progreso · Girando', 'La figura a mitad de giro, siguiendo el dedo.'],
   'progress-body-female': ['Progreso · Figura femenina', 'La misma vista con la figura femenina, elegida en el inicio o en Ajustes.'],
   'progress-body-detail': ['Progreso · Detalle de músculo', 'Cuánto lleva recuperado y cuándo estará listo; qué sesión lo cargó, con qué ejercicios y si fue principal o secundario; y su volumen de 7 días frente al rango habitual.'],
-  progress: ['Progreso · Ejercicios', 'Una fila por ejercicio: la última vez, la mini gráfica de sus últimas sesiones y el cambio. Arriba, cuántos van a más y cuántos están estancados (tocar filtra) y una lupa para buscar. Lo antiguo, plegado.'],
+  progress: ['Progreso · Ejercicios', 'Arriba, lo que más ha subido con su curva; chips por grupo (Recientes por defecto) y una lupa. Cada fila: icono de tendencia (sube, igual o baja), nombre en dos líneas si hace falta, la última vez y el cambio en grande.'],
   'history-detail': ['Historial · Detalle', 'Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.'],
   history: ['Progreso · Historial', 'Sin ruido: el mes una vez, dos cifras (entrenos del mes y del año), el calendario con los días entrenados encendidos y, al tocar un día, su entreno. Abre en el último día entrenado.'],
   'home-start-sheet': ['Empezar · ¿Qué entrenas hoy?', 'Cada grupo dice si está listo o cuándo lo estará y abre el buscador ya filtrado; libre, cardio y registrar debajo.'],
