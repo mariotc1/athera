@@ -9,8 +9,9 @@ import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
   'coach-empty': ['Atlas · Sin datos', 'Las tres preguntas que responderá con tus datos y un botón al plan: nada de consejos inventados.'],
-  coach: ['Atlas · ¿Qué hago hoy?', 'Una respuesta en su bocadillo; debajo, lo que toca superar en la próxima sesión y qué músculo sigue cargado.'],
+  coach: ['Atlas · ¿Qué hago hoy?', 'Tres tarjetas-pregunta con su resumen (sesión de hoy, cuántas cosas van a más, cuántos ajustes). Debajo, lo que toca superar y cada músculo con su barra de recuperación.'],
   'coach-progress': ['Atlas · ¿Cómo voy?', 'Lo que va a más, con la semana como contexto. Cada observación se despliega para ver sus datos.'],
+  'coach-info': ['Atlas · Cómo piensa', 'De dónde salen sus respuestas y por qué fiarse: tus datos, criterios de entrenador, pruebas en cada consejo y nada sale del móvil.'],
   'coach-improve': ['Atlas · ¿Qué mejoro?', 'Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.'],
 };
 
@@ -25,6 +26,11 @@ await logYesterday(['Sentadilla con barra', 'Peso muerto rumano', 'Remo con barr
 
 await page.goto(`${BASE}/coach`);
 await shot('coach');
+await page.getByRole('button', { name: 'Cómo piensa Atlas' }).click();
+await page.waitForTimeout(500);
+await shot('coach-info');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
 const tabs = page.getByRole('tablist', { name: 'Pregúntale a Atlas' });
 await tabs.getByRole('tab', { name: '¿Cómo voy?' }).click();
 await page.getByRole('region', { name: 'Respuesta de Atlas' }).locator('h2').waitFor();

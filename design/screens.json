@@ -966,6 +966,76 @@
     }
   },
   {
+    "id": "coach-empty",
+    "title": "Atlas · Sin datos",
+    "flow": "Coach",
+    "description": "Las tres preguntas que responderá con tus datos y un botón al plan: nada de consejos inventados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Atlas · ¿Qué hago hoy?",
+    "flow": "Coach",
+    "description": "Tres tarjetas-pregunta con su resumen (sesión de hoy, cuántas cosas van a más, cuántos ajustes). Debajo, lo que toca superar y cada músculo con su barra de recuperación.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-info",
+    "title": "Atlas · Cómo piensa",
+    "flow": "Coach",
+    "description": "De dónde salen sus respuestas y por qué fiarse: tus datos, criterios de entrenador, pruebas en cada consejo y nada sale del móvil.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-progress",
+    "title": "Atlas · ¿Cómo voy?",
+    "flow": "Coach",
+    "description": "Lo que va a más, con la semana como contexto. Cada observación se despliega para ver sus datos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-improve",
+    "title": "Atlas · ¿Qué mejoro?",
+    "flow": "Coach",
+    "description": "Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "weekly-review",
     "title": "Tu semana con Atlas",
     "flow": "Coach",
@@ -998,62 +1068,6 @@
     "title": "Tu semana como plan",
     "flow": "Coach",
     "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-empty",
-    "title": "Atlas · Sin datos",
-    "flow": "Coach",
-    "description": "Las tres preguntas que responderá con tus datos y un botón al plan: nada de consejos inventados.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach",
-    "title": "Atlas · ¿Qué hago hoy?",
-    "flow": "Coach",
-    "description": "Una respuesta en su bocadillo; debajo, lo que toca superar en la próxima sesión y qué músculo sigue cargado.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-progress",
-    "title": "Atlas · ¿Cómo voy?",
-    "flow": "Coach",
-    "description": "Lo que va a más, con la semana como contexto. Cada observación se despliega para ver sus datos.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-improve",
-    "title": "Atlas · ¿Qué mejoro?",
-    "flow": "Coach",
-    "description": "Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.",
     "viewport": {
       "width": 786,
       "height": 1704
