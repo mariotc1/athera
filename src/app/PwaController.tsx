@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, WifiOff } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { toast } from '@/stores/uiStore';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useUpdateStore } from '@/stores/updateStore';
 import { Button } from '@/ui/Button';
@@ -8,7 +10,7 @@ import { Button } from '@/ui/Button';
 const UPDATE_CHECK_MS = 30 * 60 * 1000;
 
 /**
- * Aviso de nueva versión disponible e indicador de modo sin conexión.
+ * Aviso de nueva versión disponible y aviso breve al quedarse sin conexión.
  *
  * El navegador solo busca un service worker nuevo al cargar la página; una PWA instalada en iPhone
  * que vuelve del segundo plano no recarga, así que el aviso podía tardar horas. Por eso se busca
@@ -35,6 +37,12 @@ export function PwaController() {
     },
   });
   const online = useOnlineStatus();
+  // Al perder la conexión, un aviso breve que se va solo; el detalle está en el wifi tachado del inicio.
+  const [wasOnline, setWasOnline] = useState(online);
+  if (online !== wasOnline) {
+    setWasOnline(online);
+    if (!online) toast.info('Sin conexión: puedes seguir entrenando, todo se guarda en tu móvil.');
+  }
   // «Luego» solo cierra el aviso: la versión sigue disponible desde el botón del perfil.
   const [dismissed, setDismissed] = useState(false);
   const setApply = useUpdateStore((st) => st.setApply);
@@ -44,15 +52,6 @@ export function PwaController() {
 
   return (
     <>
-      {!online ? (
-        <div
-          role="status"
-          className="fixed top-[calc(env(safe-area-inset-top)+0.5rem)] left-1/2 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-caption font-semibold text-text-2 shadow-card"
-        >
-          <WifiOff className="size-3.5" aria-hidden />
-          Sin conexión · tus datos siguen disponibles
-        </div>
-      ) : null}
       {needRefresh && !dismissed ? (
         <div className="fixed inset-x-3 bottom-[calc(74px+env(safe-area-inset-bottom))] z-[65] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border bg-surface p-3 pl-4 shadow-raised lg:bottom-6">
           <RefreshCw className="size-5 shrink-0 text-accent" aria-hidden />
@@ -67,19 +66,4 @@ export function PwaController() {
       ) : null}
     </>
   );
-}
-
-function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
-    };
-  }, []);
-  return online;
 }

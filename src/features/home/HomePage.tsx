@@ -17,6 +17,7 @@ import { AddSessionSheet } from '@/features/planner/components/AddSessionSheet';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
+import { OfflineButton } from './components/OfflineButton';
 import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
 import { WeekAtAGlance } from './components/WeekAtAGlance';
 import { WeekDots } from './components/WeekDots';
@@ -114,6 +115,7 @@ export default function HomePage() {
               {firstName ? `Hola, ${firstName}` : greeting()}
             </h1>
           </div>
+          <OfflineButton />
         </header>
 
         <div className="space-y-5 px-5 lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0 lg:px-0">
