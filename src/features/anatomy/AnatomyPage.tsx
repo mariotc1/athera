@@ -65,8 +65,8 @@ export default function AnatomyPage() {
 
   return (
     <ProgressShell view="body">
-      <div className="grid gap-5 px-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-start lg:px-0">
-        <section aria-label="Tu cuerpo hoy" className="-mt-3" data-tour="body">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 px-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-start lg:px-0">
+        <section aria-label="Tu cuerpo hoy" className="-mt-3 overflow-x-clip" data-tour="body">
           {/* Leyenda que cuenta: cuántos músculos hay en cada nivel ahora mismo. */}
           <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-micro text-text-2">
             {LEGEND.map((l) => (

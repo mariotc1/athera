@@ -178,6 +178,14 @@
     font-feature-settings: 'cv11', 'ss01';
   }
 
+  /* Nada puede ensanchar la página: en iOS, un elemento que sobresale (p. ej. una figura girando
+     en 3D) hace que Safari cambie la escala de toda la app. `clip` no rompe los elementos fijos. */
+  html,
+  body,
+  #root {
+    overflow-x: clip;
+  }
+
   #root {
     min-height: 100dvh;
   }

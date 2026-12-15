@@ -48,3 +48,14 @@ describe('tablero de ejercicios', () => {
     expect(board[2]!.entries[0]!.delta).toBeNull();
   });
 });
+
+describe('tendencia de un ejercicio', () => {
+  const pts = (perfs: number[]) => perfs.map((v, i) => ({ workoutId: `w${i}`, date: `2026-11-${String(i + 1).padStart(2, '0')}`, topWeightKg: v, topWeightReps: 5, maxReps: 5, bestE1rm: v, volumeKg: 0, workingSets: 3 }));
+  it('a más, estancado, a menos o recién empezado', async () => {
+    const { trendStatus } = await import('@/domain/exerciseBoard');
+    expect(trendStatus(pts([80]))).toBe('new');
+    expect(trendStatus(pts([80, 82, 85]))).toBe('up');
+    expect(trendStatus(pts([80, 80, 80, 80]))).toBe('stalled');
+    expect(trendStatus(pts([90, 90, 80, 80]))).toBe('down');
+  });
+});

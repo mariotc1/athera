@@ -44,10 +44,9 @@ test('4-9. entrenar: registrar series, recargar y reanudar, completar, ver histo
 
   // 9. Comprobar el progreso calculado con datos reales.
   await page.goto('/progreso/ejercicios');
-  await expect(page.getByRole('region', { name: 'Pecho' })).toBeVisible();
   await page.getByRole('link', { name: /Press de banca con barra/ }).click();
-  await expect(page.getByText('Carga máxima')).toBeVisible();
-  await expect(page.getByText('60 kg').first()).toBeVisible();
+  await expect(page.getByText('mejor serie')).toBeVisible();
+  await expect(page.getByText('60 kg × 8').first()).toBeVisible();
 });
 
 test('entrenamiento libre con cardio', async ({ page }) => {

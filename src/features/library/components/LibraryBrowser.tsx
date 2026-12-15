@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronLeft, Footprints, Search, SearchX, StretchHorizontal, UserRound, X } from 'lucide-react';
+import { ChevronLeft, Footprints, Search, SearchX, StretchHorizontal, UserRound, X, Info } from 'lucide-react';
 import { filterExercises } from '@/domain/exerciseSearch';
 import { GROUP_MUSCLES, MUSCULAR_GROUPS } from '@/domain/muscles';
 import { EQUIPMENT, type Equipment, type Exercise, type TrainingGroup } from '@/domain/types';
@@ -29,6 +29,7 @@ export function LibraryBrowser({
   initialGroup = null,
   stickyTop = 'top-[env(safe-area-inset-top)]',
   stickyBg = 'bg-bg/92',
+  onInfo,
 }: {
   selectedIds?: readonly string[];
   onToggle?: (exercise: Exercise) => void;
@@ -37,6 +38,8 @@ export function LibraryBrowser({
   stickyTop?: string;
   /** Fondo de la cabecera fija: debe coincidir con la superficie que la contiene. */
   stickyBg?: string;
+  /** Muestra un botón (i) por ejercicio para ver su técnica sin salir. */
+  onInfo?: (exercise: Exercise) => void;
 }) {
   const exercises = useExercises();
   const favorites = useFavoriteIds();
@@ -83,15 +86,22 @@ export function LibraryBrowser({
   const list = (items: Exercise[], withMuscles: boolean) => (
     <ul className="divide-y divide-border/70 overflow-hidden rounded-[22px] border border-border bg-surface/70">
       {items.map((e) => (
-        <li key={e.id}>
-          <ExerciseRow
-            exercise={e}
-            favorite={favorites?.has(e.id)}
-            selected={selectedIds?.includes(e.id)}
-            onSelect={onToggle ? () => onToggle(e) : undefined}
-            to={linkTo?.(e)}
-            detail={detail(e, withMuscles)}
-          />
+        <li key={e.id} className="flex items-center">
+          <div className="min-w-0 flex-1">
+            <ExerciseRow
+              exercise={e}
+              favorite={favorites?.has(e.id)}
+              selected={selectedIds?.includes(e.id)}
+              onSelect={onToggle ? () => onToggle(e) : undefined}
+              to={linkTo?.(e)}
+              detail={detail(e, withMuscles)}
+            />
+          </div>
+          {onInfo ? (
+            <button type="button" aria-label={`Técnica de ${e.nameEs}`} onClick={() => onInfo(e)} className="mr-2 -ml-2 flex size-10 shrink-0 items-center justify-center rounded-full text-text-3 active:bg-surface-2 active:text-accent">
+              <Info className="size-[1.125rem]" />
+            </button>
+          ) : null}
         </li>
       ))}
     </ul>

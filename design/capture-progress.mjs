@@ -16,11 +16,12 @@ const SCREENS = {
   'progress-body-turning': ['Progreso · Girando', 'La figura a mitad de giro, siguiendo el dedo.'],
   'progress-body-female': ['Progreso · Figura femenina', 'La misma vista con la figura femenina, elegida en el inicio o en Ajustes.'],
   'progress-body-detail': ['Progreso · Detalle de músculo', 'Cuánto lleva recuperado y cuándo estará listo; qué sesión lo cargó, con qué ejercicios y si fue principal o secundario; y su volumen de 7 días frente al rango habitual.'],
-  progress: ['Progreso · Ejercicios', 'Tus ejercicios por grupo muscular con tu mejor peso real, la última vez y si subes o bajas.'],
+  progress: ['Progreso · Ejercicios', 'Una fila por ejercicio: la última vez, la mini gráfica de sus últimas sesiones y el cambio. Arriba, cuántos van a más y cuántos están estancados (tocar filtra) y una lupa para buscar. Lo antiguo, plegado.'],
   'history-detail': ['Historial · Detalle', 'Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.'],
   history: ['Progreso · Historial', 'Sin ruido: el mes una vez, dos cifras (entrenos del mes y del año), el calendario con los días entrenados encendidos y, al tocar un día, su entreno. Abre en el último día entrenado.'],
   'home-start-sheet': ['Empezar · ¿Qué entrenas hoy?', 'Cada grupo dice si está listo o cuándo lo estará y abre el buscador ya filtrado; libre, cardio y registrar debajo.'],
-  'active-picker': ['Entreno · Buscador filtrado', 'Al elegir un grupo, el buscador se abre solo con ese grupo activo.'],
+  'active-picker': ['Entreno · Buscador filtrado', 'Al elegir un grupo, el buscador se abre solo con ese grupo activo. Cada ejercicio lleva su (i) de técnica.'],
+  'active-picker-technique': ['Entreno · Técnica sin salir', 'La (i) abre la técnica en una hoja: músculos en miniatura y pasos, consejos y errores en pestañas.'],
   'finish-sheet': ['Entreno · Terminar', 'Repaso de lo hecho, aviso de series pendientes y una sola pregunta útil: cómo acabas. Atlas dice qué hará con la respuesta.'],
   'active-empty': ['Entreno libre · Vacío', 'Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.'],
   'active-rest': ['Entreno · Descanso', 'Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.'],
@@ -80,6 +81,10 @@ await shot('home-start-sheet');
 await page.getByRole('button', { name: /^Entrenar Pecho/ }).click();
 await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).waitFor();
 await shot('active-picker');
+await page.getByRole('button', { name: /^Técnica de Press de banca con barra/ }).click();
+await shot('active-picker-technique');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
 await page.keyboard.press('Escape');
 
 // Entreno libre vacío: Atlas y el estado del cuerpo.
@@ -109,6 +114,6 @@ const manifestPath = path.join(design, 'screens.json');
 fs.writeFileSync(manifestPath, `${JSON.stringify(JSON.parse(fs.readFileSync(manifestPath, 'utf8')).filter((s) => !STALE.includes(s.id)), null, 2)}\n`);
 for (const id of STALE) for (const dir of ['screens', 'screens-full', 'screens-figma']) fs.rmSync(path.join(design, dir, `${id}.jpg`), { force: true });
 
-const TRAIN = ['home-start-sheet', 'active-picker', 'active-empty', 'active-sets', 'active-rest', 'finish-sheet', 'workout-summary'];
+const TRAIN = ['home-start-sheet', 'active-picker', 'active-picker-technique', 'active-empty', 'active-sets', 'active-rest', 'finish-sheet', 'workout-summary'];
 updateManifest('Progreso', shots.filter((id) => !TRAIN.includes(id)), SCREENS);
 updateManifest('Entrenar', TRAIN, SCREENS);

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Copy, History, Info, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { TARGET_HINT, type NextTarget } from '@/domain/nextTargets';
 import { suggestSetValues } from '@/domain/setSuggestion';
 import { describeSet } from '@/domain/workoutMetrics';
@@ -16,6 +15,8 @@ import { workoutService } from '@/services/workoutService';
 import { confirmAction, toast } from '@/stores/uiStore';
 import { Button, Field, IconButton, ListRow, NumberStepper, Sheet, TextArea } from '@/ui';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
+import { TechniqueSheet } from '@/features/library/components/ExerciseTechnique';
+import { useExercise } from '@/features/library/hooks/useExercises';
 import { usePreviousPerformance } from '../hooks/useWorkout';
 import { SetRow } from './SetRow';
 import { SetDetailSheet } from './SetDetailSheet';
@@ -49,6 +50,8 @@ export function ExerciseBlock({
   const prev = usePreviousPerformance(we.exerciseId, we.workoutId);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [techOpen, setTechOpen] = useState(false);
+  const libraryExercise = useExercise(we.exerciseId);
   const isCardio = we.snapshot.type === 'cardio';
   const done = isCardio ? (we.cardio?.durationSec ?? 0) > 0 : sets.length > 0 && sets.every((s) => s.completed);
   const completedCount = sets.filter((s) => s.completed).length;
@@ -221,14 +224,13 @@ export function ExerciseBlock({
             {!isCardio && we.restSec > 0 ? (
               <ListRow icon={<Timer className="size-4" />} title={`Iniciar descanso (${we.restSec} s)`} chevron={false} onClick={() => { setMenuOpen(false); void restTimerService.start(we.workoutId, we.id, we.restSec); }} />
             ) : null}
-            <Link to={`/ejercicios/${we.exerciseId}`} className="flex min-h-14 items-center gap-3 px-4 active:bg-surface-2">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-surface-2 text-text-2"><Info className="size-4" /></span>
-              <span className="font-medium text-text">Ver técnica e historial</span>
-            </Link>
+            {/* La técnica se ve aquí mismo: salir del entreno para leerla rompe el ritmo. */}
+            <ListRow icon={<Info className="size-4" />} title="Ver técnica" chevron={false} onClick={() => { setMenuOpen(false); setTechOpen(true); }} />
             <ListRow icon={<Trash2 className="size-4 text-danger" />} title={<span className="text-danger">Quitar ejercicio</span>} chevron={false} onClick={() => void remove()} />
           </div>
         </div>
       </Sheet>
+      <TechniqueSheet exercise={techOpen ? (libraryExercise ?? null) : null} onClose={() => setTechOpen(false)} />
     </section>
   );
 }

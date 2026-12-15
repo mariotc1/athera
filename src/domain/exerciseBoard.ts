@@ -16,6 +16,28 @@ export interface BoardEntry {
   last: { weightKg: number | null; reps: number; date: DateKey };
   /** Diferencia de la última sesión frente a la anterior: kg si hay carga, si no repeticiones. */
   delta: number | null;
+  /** Rendimiento de las últimas sesiones (1RM estimado o repeticiones), para la mini gráfica. */
+  trend: number[];
+  /** Cómo va: a más, estancado (3+ sesiones sin mejorar), a menos o recién empezado. */
+  status: 'up' | 'stalled' | 'down' | 'new';
+  /** Cambio de la serie top en ese tramo: kg si hay carga, si no repeticiones. */
+  change: number | null;
+}
+
+/** Sesiones que mira la tendencia (y la mini gráfica). */
+export const TREND_SESSIONS = 6;
+
+const perf = (p: ExerciseSessionPoint) => p.bestE1rm ?? p.maxReps;
+
+/** A más si las dos últimas sesiones superan a las anteriores del tramo; estancado si no, con 3+ sesiones. */
+export function trendStatus(points: readonly ExerciseSessionPoint[]): BoardEntry['status'] {
+  if (points.length < 2) return 'new';
+  const window = points.slice(-TREND_SESSIONS);
+  const recent = Math.max(...window.slice(-2).map(perf));
+  const before = window.length > 2 ? Math.max(...window.slice(0, -2).map(perf)) : perf(window[0]!);
+  if (recent > before * 1.005) return 'up';
+  if (recent < before * 0.97) return 'down';
+  return points.length >= 3 ? 'stalled' : 'new';
 }
 
 export interface BoardSection {
@@ -51,7 +73,13 @@ export function exerciseBoard(data: AnalyticsInput): BoardSection[] {
     const delta = !before ? null : last.weightKg !== null && before.weightKg !== null ? last.weightKg - before.weightKg : last.weightKg === null && before.weightKg === null ? last.reps - before.reps : null;
     const muscle = we.snapshot.primaryMuscles[0];
     const group = muscle ? MUSCLE_GROUP[muscle] : 'full_body';
-    byGroup.set(group, [...(byGroup.get(group) ?? []), { exerciseId, name: we.snapshot.nameEs, group, sessions: points.length, best, last, delta }]);
+    const window = points.slice(-TREND_SESSIONS);
+    const first = loadOf(window[0]!);
+    const change = window.length < 2 ? null : last.weightKg !== null && first.weightKg !== null ? last.weightKg - first.weightKg : last.weightKg === null && first.weightKg === null ? last.reps - first.reps : null;
+    byGroup.set(group, [
+      ...(byGroup.get(group) ?? []),
+      { exerciseId, name: we.snapshot.nameEs, group, sessions: points.length, best, last, delta, trend: window.map(perf), status: trendStatus(points), change },
+    ]);
   }
 
   const order = [...MUSCULAR_GROUPS, 'full_body', 'mobility', 'cardio'] as TrainingGroup[];
