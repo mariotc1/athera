@@ -14,7 +14,7 @@ const SCREENS = {
   'plan-day': ['Plan · Otro día', 'Cualquier día de la semana en un toque, con su sesión y su acción.'],
   'plan-move-sheet': ['Mover sesión', 'Fechas alternativas con conflictos y avisos de recuperación.'],
   'plan-duplicate-sheet': ['Duplicar sesión', 'Elegir otro día para una copia de la sesión.'],
-  'exercise-progress': ['Progreso por ejercicio', 'Evolución de carga y repeticiones de un ejercicio concreto.'],
+  'exercise-progress': ['Progreso por ejercicio', 'Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.'],
   'active-set-detail': ['Detalles de la serie', 'Tipo de serie, RIR y notas sin salir del entreno.'],
   'profile-measurements': ['Tu cuerpo', 'Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.'],
   'profile-measurement-sheet': ['Apuntar medida', 'El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.'],

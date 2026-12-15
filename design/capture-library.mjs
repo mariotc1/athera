@@ -12,7 +12,7 @@ const SCREENS = {
   library: ['Ejercicios · Por músculo', 'Recientes con tu última marca y una cuadrícula de grupos con su silueta: sin filas de filtros.'],
   'library-group': ['Ejercicios · Grupo', 'Al tocar un grupo: miniatura anatómica en cada ejercicio, equipo y tu última serie; el equipamiento como segundo filtro.'],
   'library-search': ['Ejercicios · Búsqueda', 'La búsqueda recorre toda la biblioteca y muestra músculo, equipo y tu última marca.'],
-  'exercise-detail': ['Ejercicio · Ficha', 'Primero tu historial (última, mejor y próxima), luego los músculos; la técnica queda plegada.'],
+  'exercise-detail': ['Ejercicio · Ficha', 'La técnica primero y sin desplegar: pasos, consejos y errores en pestañas. Debajo, los músculos en una línea y tu historial (última, mejor y próxima).'],
   'library-form': ['Ejercicio · Nuevo', 'Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».'],
 };
 const STALE = ['library-filters'];
