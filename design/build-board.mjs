@@ -39,7 +39,7 @@ const flowNotes = {
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',
   'Progreso': 'Datos reales convertidos en evidencia y decisiones.',
-  'Coach': 'Atlas analiza tus datos: la revisión de la semana, lo que mejorar y qué toca la próxima vez.',
+  'Coach': 'Atlas responde a tres preguntas con tus datos: qué hago hoy, cómo voy y qué mejoro. Cada respuesta, en su bocadillo; los datos, al tocar.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
 };
 
