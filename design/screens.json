@@ -210,10 +210,10 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
     "flow": "Inicio",
-    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -224,10 +224,10 @@
     }
   },
   {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
     "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -448,6 +448,20 @@
     }
   },
   {
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
@@ -550,20 +564,6 @@
     "title": "Historial · Detalle",
     "flow": "Progreso",
     "description": "Cifras del entreno en una fila, sensaciones en chips y cada ejercicio con su mejor serie y sus series compactas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "exercise-progress",
-    "title": "Progreso por ejercicio",
-    "flow": "Progreso",
-    "description": "Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -812,6 +812,20 @@
     }
   },
   {
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-start-sheet",
     "title": "Empezar · ¿Qué entrenas hoy?",
     "flow": "Entrenar",
@@ -952,10 +966,80 @@
     }
   },
   {
-    "id": "active-set-detail",
-    "title": "Detalles de la serie",
-    "flow": "Entrenar",
-    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
+    "id": "coach-empty",
+    "title": "Atlas · Sin datos",
+    "flow": "Coach",
+    "description": "Las tres preguntas que responderá con tus datos y un botón al plan: nada de consejos inventados.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-early",
+    "title": "Atlas · Con pocos datos",
+    "flow": "Coach",
+    "description": "Con un solo entreno no presume de «todo en orden»: dice cuántos entrenos le faltan para opinar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach",
+    "title": "Atlas · ¿Qué hago hoy?",
+    "flow": "Coach",
+    "description": "Tres pestañas compactas con su resumen (sesión de hoy, cuántas cosas van a más, cuántos ajustes). Debajo, lo que toca superar y cada músculo con su barra de recuperación.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-info",
+    "title": "Atlas · Cómo piensa",
+    "flow": "Coach",
+    "description": "De dónde salen sus respuestas y por qué fiarse: tus datos, criterios de entrenador, pruebas en cada consejo y nada sale del móvil.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-progress",
+    "title": "Atlas · ¿Cómo voy?",
+    "flow": "Coach",
+    "description": "Lo que va a más, con la semana como contexto. Cada observación se despliega para ver sus datos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "coach-improve",
+    "title": "Atlas · ¿Qué mejoro?",
+    "flow": "Coach",
+    "description": "Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -998,48 +1082,6 @@
     "title": "Tu semana como plan",
     "flow": "Coach",
     "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-empty",
-    "title": "Coach · Sin datos",
-    "flow": "Coach",
-    "description": "Atlas explica qué analizará y lleva al plan: nada de consejos inventados.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach",
-    "title": "Coach",
-    "flow": "Coach",
-    "description": "Atlas resume en una frase cuántos avisos y buenas noticias hay; filtros por tema en lugar de secciones largas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "coach-recovery",
-    "title": "Coach · Tu cuerpo hoy",
-    "flow": "Coach",
-    "description": "Qué músculos se recuperan y cuándo estarán listos; un toque lleva al mapa de Progreso.",
     "viewport": {
       "width": 786,
       "height": 1704

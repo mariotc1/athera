@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atlasBrief, coachHeadline, lastBestSet, type AtlasBriefInput } from '../atlasBrief';
+import { atlasBrief, improveAnswer, lastBestSet, progressAnswer, topicOf, type AtlasBriefInput } from '../atlasBrief';
 import { bodyStatus } from '../bodyStatus';
 import type { Insight } from '../coach/types';
 import type { ScheduledSession } from '../types';
@@ -89,11 +89,30 @@ describe('atlasBrief', () => {
   });
 });
 
-describe('coachHeadline', () => {
-  it('resume avisos y buenas noticias', () => {
-    expect(coachHeadline([insight('warning', 'a'), insight('warning', 'b'), insight('positive', 'c')], true)).toMatchObject({ mood: 'thinking', title: '2 cosas que revisar y 1 buena noticia' });
-    expect(coachHeadline([insight('positive', 'c')], true)).toMatchObject({ mood: 'cheer', title: '1 buena noticia' });
-    expect(coachHeadline([], true).title).toBe('Todo en orden');
-    expect(coachHeadline([], false).title).toBe('Aún no tengo datos');
+describe('preguntas de Atlas', () => {
+  const of = (severity: Insight['severity'], category: Insight['category'], id: string = category): Insight => ({ ...insight(severity, id), id, category });
+
+  it('reparte cada observación en su pregunta', () => {
+    expect(topicOf(of('warning', 'recovery', 'recovery-ses'))).toBe('today');
+    expect(topicOf(of('warning', 'recovery', 'fatigue'))).toBe('improve');
+    expect(topicOf(of('positive', 'consistency'))).toBe('progress');
+    expect(topicOf(of('info', 'progression', 'stall-x'))).toBe('progress');
+    expect(topicOf(of('info', 'balance'))).toBe('improve');
+  });
+
+  it('«¿Cómo voy?» cuenta lo que sube y da contexto de la semana', () => {
+    const week = { days: 2, target: 3 };
+    expect(progressAnswer([of('positive', 'progression'), of('positive', 'consistency')], week)).toMatchObject({ mood: 'cheer', title: '2 cosas van a más', body: 'Esta semana llevas 2 de 3 días.' });
+    expect(progressAnswer([of('info', 'progression', 'stall-x')], week).title).toBe('Estás estable: toca un empujón');
+    expect(progressAnswer([of('info', 'balance')], week).title).toBe('Aún no puedo compararte');
+  });
+
+  it('«¿Qué mejoro?» cuenta solo lo que ajustar', () => {
+    expect(improveAnswer([of('info', 'balance'), of('positive', 'progression')], 1).title).toBe('Una cosa que ajustar');
+    expect(improveAnswer([of('positive', 'progression')], 6)).toMatchObject({ mood: 'cheer', title: 'Nada que corregir' });
+  });
+
+  it('con pocos entrenos no dice que todo está en orden', () => {
+    expect(improveAnswer([], 2).title).toBe('Aún es pronto');
   });
 });

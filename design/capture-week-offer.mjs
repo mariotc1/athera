@@ -9,7 +9,7 @@
 import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
-  'home-week-review': ['Inicio · Tu resumen semanal', 'Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y Coach lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.'],
+  'home-week-review': ['Inicio · Tu resumen semanal', 'Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.'],
   'weekly-review': ['Tu semana con Atlas', 'Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.'],
   'weekly-review-offer': ['Tu semana · ¿Repetimos?', 'Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.'],
   'week-offer-sheet': ['Tu semana como plan', 'Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.'],

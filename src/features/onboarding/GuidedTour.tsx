@@ -32,7 +32,7 @@ const ALL_STEPS: TourStep[] = [
   { target: 'atlas', title: 'Aquí te hablo yo', body: 'Cuánto subir hoy, qué músculo sigue cargado o qué mejorar. Siempre con tus datos.', mood: 'thinking', icon: BrainCircuit },
   { target: 'nav-plan', title: 'Plan', body: 'Tu semana de entrenos. Te la creo en un minuto o la montas tú a tu manera.', mood: 'idle', icon: CalendarDays },
   { route: '/progreso', target: 'body', title: 'Progreso: tu cuerpo', body: 'Gira la figura con el dedo y toca un músculo: cuánto lo cargaste y cuándo estará listo.', mood: 'idle', icon: ChartNoAxesColumnIncreasing },
-  { route: '/progreso', target: 'nav-coach', title: 'Coach', body: 'Cada domingo, tu resumen de la semana: lo que salió bien y qué mejorar.', mood: 'thinking', icon: BrainCircuit },
+  { route: '/progreso', target: 'nav-coach', title: 'Atlas', body: 'Pregúntame qué hacer hoy, cómo vas o qué mejorar. Y cada domingo, tu resumen de la semana.', mood: 'thinking', icon: BrainCircuit },
   { route: '/perfil', target: 'profile-stats', title: 'Tu perfil', body: 'Tu racha, tus entrenos y tus 40 medallas por ganar. Toca tu avatar para personalizarlo.', mood: 'idle', icon: Medal },
   { route: '/', title: '¡A entrenar!', body: 'Del resto me encargo yo. Cuando quieras, empieza tu primera sesión.', mood: 'cheer', icon: Flame },
 ];
