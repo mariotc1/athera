@@ -123,17 +123,35 @@ export function atlasBrief(input: AtlasBriefInput): AtlasBrief {
   return { mood: 'idle', text: 'Todo en orden. Sigue sumando sesiones y te contaré cómo progresas.', to: '/coach' };
 }
 
-/** Resumen de la pantalla del coach: cuántos avisos y buenas noticias hay, en una frase. */
-export function coachHeadline(insights: readonly Insight[], hasData: boolean): { mood: AtlasBrief['mood']; title: string; body: string } {
-  if (!hasData) {
-    return { mood: 'idle', title: 'Aún no tengo datos', body: 'Registra tus entrenos y analizaré frecuencia, recuperación y progresión, siempre con pruebas.' };
-  }
-  const warnings = insights.filter((i) => i.severity === 'warning').length;
-  const positives = insights.filter((i) => i.severity === 'positive').length;
-  if (warnings) {
-    const good = positives ? ` y ${positives} ${positives === 1 ? 'buena noticia' : 'buenas noticias'}` : '';
-    return { mood: 'thinking', title: `${warnings} ${warnings === 1 ? 'cosa que revisar' : 'cosas que revisar'}${good}`, body: 'Empieza por los avisos: son los que más pueden ayudarte esta semana.' };
-  }
-  if (positives) return { mood: 'cheer', title: `${positives} ${positives === 1 ? 'buena noticia' : 'buenas noticias'}`, body: 'Vas por buen camino. Te dejo el detalle y los datos que lo respaldan.' };
-  return { mood: 'happy', title: 'Todo en orden', body: 'Tu frecuencia, volumen y progresión no muestran nada que ajustar ahora mismo.' };
+/** Las tres preguntas que responde Atlas en su pestaña. */
+export type AtlasTopic = 'today' | 'progress' | 'improve';
+
+/** A qué pregunta pertenece cada observación: hoy (lo que afecta a la sesión de hoy), cómo voy o qué mejorar. */
+export function topicOf(insight: Insight): AtlasTopic {
+  if (insight.category === 'recovery' && insight.id.startsWith('recovery-')) return 'today';
+  if (insight.severity === 'positive' || insight.category === 'progression') return 'progress';
+  return 'improve';
+}
+
+export interface TopicAnswer {
+  mood: AtlasBrief['mood'];
+  title: string;
+  body: string;
+}
+
+/** «¿Cómo voy?»: lo que va a más, o si todo está estable, con los días de la semana como contexto. */
+export function progressAnswer(insights: readonly Insight[], week: { days: number; target: number }): TopicAnswer {
+  const mine = insights.filter((i) => topicOf(i) === 'progress');
+  const ups = mine.filter((i) => i.severity === 'positive').length;
+  const days = `Esta semana llevas ${week.days} de ${week.target} ${week.target === 1 ? 'día' : 'días'}.`;
+  if (ups) return { mood: 'cheer', title: ups === 1 ? 'Una cosa va a más' : `${ups} cosas van a más`, body: days };
+  if (mine.length) return { mood: 'thinking', title: 'Estás estable: toca un empujón', body: days };
+  return { mood: 'idle', title: 'Aún no puedo compararte', body: 'Repite un ejercicio en las próximas dos semanas y te diré si subes peso o repeticiones.' };
+}
+
+/** «¿Qué mejoro?»: cuántas cosas ajustar (avisos primero), o que todo está en orden. */
+export function improveAnswer(insights: readonly Insight[]): TopicAnswer {
+  const n = insights.filter((i) => topicOf(i) === 'improve').length;
+  if (!n) return { mood: 'cheer', title: 'Nada que corregir', body: 'Frecuencia, volumen y equilibrio en orden. Sigue así.' };
+  return { mood: 'thinking', title: n === 1 ? 'Una cosa que ajustar' : `${n} cosas que ajustar`, body: 'Toca cada una y te enseño los datos.' };
 }

@@ -28,7 +28,7 @@ test('el domingo, «Tu semana con Atlas» resume la semana y propone guardarla c
   await logPast(page, 2, 'Press de banca con barra');
 
   await page.goto('/');
-  // Atlas lo anuncia en el inicio y con un punto en Coach.
+  // Atlas lo anuncia en el inicio y con un punto en Atlas.
   await expect(page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: /resumen semanal nuevo/ })).toBeVisible();
   await page.getByRole('link', { name: /se acabó la semana/ }).click();
   await expect(page).toHaveURL(/\/semana/);
@@ -68,7 +68,7 @@ test('visto, el resumen deja de anunciarse; con un entreno nuevo vuelve actualiz
   await expect(page.getByRole('link', { name: /Has sumado un entreno más/ })).toBeVisible();
 });
 
-test('entre semana el inicio no muestra la revisión, pero Coach la tiene siempre', async ({ page }) => {
+test('entre semana el inicio no muestra la revisión, pero Atlas la tiene siempre', async ({ page }) => {
   // Miércoles 9 de diciembre de 2026.
   await page.clock.install({ time: new Date('2026-12-09T12:00:00') });
   await onboard(page, 'skip');

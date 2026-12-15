@@ -7,7 +7,7 @@ test('navegación principal y tema oscuro', async ({ page }) => {
     ['Inicio', /Hola|Buen/],
     ['Plan', 'Plan'],
     ['Progreso', 'Progreso'],
-    ['Coach', 'Coach'],
+    ['Atlas', 'Atlas'],
     ['Perfil', 'Lucía'],
   ] as const) {
     await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: label }).click();
