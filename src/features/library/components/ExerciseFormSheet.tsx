@@ -56,6 +56,15 @@ function Label({ children }: { children: string }) {
   return <h3 className="mb-2 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{children}</h3>;
 }
 
+/** Una fila de chips que se desliza en horizontal: cada decisión ocupa una sola línea. */
+function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5" role="radiogroup" aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
 /**
  * Crear o editar un ejercicio propio en cuatro decisiones: nombre, músculo, equipo y cómo se
  * registra. Secundarios y descanso quedan en «Más detalles». Al editar se conservan los campos que
@@ -75,7 +84,17 @@ export function ExerciseFormSheet({
 }) {
   // Se monta de nuevo en cada apertura (key) para partir siempre del estado correcto.
   return (
-    <Sheet open={open} onClose={onClose} title={exercise ? 'Editar ejercicio' : 'Nuevo ejercicio'} full>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={exercise ? 'Editar ejercicio' : 'Nuevo ejercicio'}
+      footer={
+        // El botón vive en el pie: siempre a la vista, sin tener que bajar.
+        <Button type="submit" form="exercise-form" block size="lg">
+          {exercise ? 'Guardar cambios' : 'Crear ejercicio'}
+        </Button>
+      }
+    >
       {open ? <ExerciseForm key={exercise?.id ?? 'new'} exercise={exercise} onClose={onClose} onSaved={onSaved} /> : null}
     </Sheet>
   );
@@ -135,7 +154,14 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
   };
 
   return (
-    <div className="space-y-6 pb-2">
+    <form
+      id="exercise-form"
+      className="space-y-5 pb-1"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!saving) void save();
+      }}
+    >
       <section>
         <Label>Nombre</Label>
         <TextInput aria-label="Nombre" placeholder="Ej. Remo en T" autoComplete="off" value={d.name} invalid={!!errors.nameEs} onChange={(e) => setD({ ...d, name: e.target.value })} maxLength={80} />
@@ -144,37 +170,37 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
 
       <section>
         <Label>¿Qué trabaja?</Label>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Grupo muscular">
+        <ChipRow label="Grupo muscular">
           {GROUPS.map((g) => (
-            <Chip key={g} selected={d.group === g} onClick={() => chooseGroup(g)}>
+            <Chip key={g} selected={d.group === g} onClick={() => chooseGroup(g)} className="shrink-0">
               {t.groups[g]}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
         {errors.group || errors.primaryMuscles ? <p className="mt-1.5 text-caption text-danger">{errors.group ?? errors.primaryMuscles}</p> : null}
         {groupMuscles.length > 1 ? (
-          <div className="mt-3 rounded-[18px] bg-surface-2/70 p-3">
+          <div className="mt-3">
             <p className="mb-2 text-caption text-text-2">Músculo principal</p>
-            <div className="flex flex-wrap gap-2">
+            <ChipRow label="Músculo principal">
               {groupMuscles.map((m) => (
-                <Chip key={m} selected={d.primary.includes(m)} onClick={() => setD({ ...d, primary: toggle(d.primary, m) })} showCheck>
+                <Chip key={m} selected={d.primary.includes(m)} onClick={() => setD({ ...d, primary: toggle(d.primary, m) })} showCheck className="shrink-0">
                   {t.muscles[m]}
                 </Chip>
               ))}
-            </div>
+            </ChipRow>
           </div>
         ) : null}
       </section>
 
       <section>
         <Label>Equipo</Label>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Equipamiento">
+        <ChipRow label="Equipamiento">
           {EQUIPMENT.map((eq) => (
-            <Chip key={eq} selected={d.equipment === eq} onClick={() => chooseEquipment(eq)}>
+            <Chip key={eq} selected={d.equipment === eq} onClick={() => chooseEquipment(eq)} className="shrink-0">
               {t.equipment[eq]}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
         {errors.equipment ? <p className="mt-1.5 text-caption text-danger">{errors.equipment}</p> : null}
       </section>
 
@@ -185,20 +211,20 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
 
       <section>
         <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="flex min-h-10 items-center gap-1 text-caption font-semibold text-text-2">
-          Más detalles <ChevronDown className={cn('size-3.5 transition-transform', more && 'rotate-180')} aria-hidden />
+          Más detalles (opcional) <ChevronDown className={cn('size-3.5 transition-transform', more && 'rotate-180')} aria-hidden />
         </button>
         {more ? (
           <div className="mt-3 space-y-5">
             <div>
               <Label>Músculos secundarios</Label>
               <p className="-mt-1 mb-2 text-caption text-text-3">Cuentan una parte en tu volumen y tu recuperación.</p>
-              <div className="flex flex-wrap gap-2">
+              <ChipRow label="Músculos secundarios">
                 {MUSCLE_IDS.filter((m) => !d.primary.includes(m)).map((m) => (
-                  <Chip key={m} selected={d.secondary.includes(m)} onClick={() => setD({ ...d, secondary: toggle(d.secondary, m) })}>
+                  <Chip key={m} selected={d.secondary.includes(m)} onClick={() => setD({ ...d, secondary: toggle(d.secondary, m) })} className="shrink-0">
                     {t.muscles[m]}
                   </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
             <div>
               <Label>Descanso entre series</Label>
@@ -208,9 +234,6 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
         ) : null}
       </section>
 
-      <Button block size="lg" loading={saving} onClick={() => void save()}>
-        {exercise ? 'Guardar cambios' : 'Crear ejercicio'}
-      </Button>
-    </div>
+    </form>
   );
 }

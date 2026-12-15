@@ -574,6 +574,76 @@
     }
   },
   {
+    "id": "profile-measurement-sheet",
+    "title": "Apuntar medida",
+    "flow": "Perfil",
+    "description": "El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-measurements",
+    "title": "Tu cuerpo",
+    "flow": "Perfil",
+    "description": "Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-data",
+    "title": "Datos",
+    "flow": "Perfil",
+    "description": "Copia de seguridad, restauración y almacenamiento local.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-install-guide",
+    "title": "Descarga ATHÉRA",
+    "flow": "Perfil",
+    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "medal-charge",
     "title": "Nueva medalla · Se viene…",
     "flow": "Perfil",
@@ -742,76 +812,6 @@
     }
   },
   {
-    "id": "profile-measurement-sheet",
-    "title": "Apuntar medida",
-    "flow": "Perfil",
-    "description": "El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-measurements",
-    "title": "Tu cuerpo",
-    "flow": "Perfil",
-    "description": "Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-data",
-    "title": "Datos",
-    "flow": "Perfil",
-    "description": "Copia de seguridad, restauración y almacenamiento local.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-install-guide",
-    "title": "Descarga ATHÉRA",
-    "flow": "Perfil",
-    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-about",
-    "title": "Acerca de ATHÉRA",
-    "flow": "Perfil",
-    "description": "Versión, filosofía local-first y privacidad de los datos.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "active-set-detail",
     "title": "Detalles de la serie",
     "flow": "Entrenar",
@@ -885,7 +885,7 @@
     "id": "active-sets",
     "title": "Entreno · Sugerencias",
     "flow": "Entrenar",
-    "description": "Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye.",
+    "description": "Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye. El ✓ late si escribes y no lo marcas; la primera vez, Atlas lo explica. Desliza una serie a la izquierda para borrarla.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -900,6 +900,34 @@
     "title": "Entreno · Descanso",
     "flow": "Entrenar",
     "description": "Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-menu",
+    "title": "Entreno · Opciones del ejercicio",
+    "flow": "Entrenar",
+    "description": "Tres acciones a un toque (técnica, ordenar arrastrando y quitar), el descanso con − / + y una nota de una línea.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "active-abandon",
+    "title": "Entreno · Salir",
+    "flow": "Entrenar",
+    "description": "La ✕ junto a Finalizar: Atlas explica qué pasa según lo que llevas; con series hechas propone guardarlas antes que perderlas.",
     "viewport": {
       "width": 786,
       "height": 1704

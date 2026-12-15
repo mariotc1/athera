@@ -93,7 +93,8 @@ export function Sheet({ open, onClose, title, description, children, footer, ful
             className={cn(
               'relative flex w-full flex-col bg-bg-elevated shadow-raised outline-none',
               'rounded-t-[28px] lg:rounded-[28px]',
-              full ? 'h-[94dvh] lg:h-[86vh]' : 'max-h-[92dvh] lg:max-h-[86vh]',
+              // Nunca bajo la isla ni la barra de estado: la hoja empieza siempre por debajo de la zona segura.
+              full ? 'h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] lg:h-[86vh]' : 'max-h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] lg:max-h-[86vh]',
               size === 'lg' ? 'lg:max-w-2xl' : 'lg:max-w-lg',
               className,
             )}

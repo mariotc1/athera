@@ -10,10 +10,12 @@ export function unitToKg(value: number, unit: WeightUnit): number {
   return unit === 'kg' ? value : value * KG_PER_LB;
 }
 
-/** Redondeo de presentación: kg a 0,25; lb a 0,5. */
-export function roundForDisplay(value: number, unit: WeightUnit): number {
-  const step = unit === 'kg' ? 0.25 : 0.5;
-  return Math.round(value / step) * step;
+/**
+ * Redondeo de presentación a centésimas: respeta lo que apuntas (75,3 kg se queda en 75,3; en cada
+ * gimnasio hay discos distintos) y solo quita el ruido de convertir entre kg y lb.
+ */
+export function roundForDisplay(value: number, _unit: WeightUnit): number {
+  return Math.round(value * 100) / 100;
 }
 
 /** Redondea un peso en kg al múltiplo de 0,5 más cercano para evitar ruido de conversión. */

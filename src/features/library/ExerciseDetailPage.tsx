@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Archive, Pencil, Star, Trash2 } from 'lucide-react';
+import { Archive, ChevronLeft, Pencil, Star, Trash2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { t } from '@/i18n/es';
 import { exerciseService } from '@/services/exerciseService';
@@ -45,25 +45,22 @@ export default function ExerciseDetailPage() {
 
   return (
     <div>
-      <PageHeader
-        back
-        title=""
-        className="pb-0"
-        actions={
-          <>
-            {isCustom && !exercise.archived ? (
-              <>
-                <IconButton label="Editar" onClick={() => setEditing(true)}>
-                  <Pencil className="size-5" />
-                </IconButton>
-                <IconButton label="Eliminar" variant="danger" onClick={() => void remove()}>
-                  <Trash2 className="size-5" />
-                </IconButton>
-              </>
-            ) : null}
-          </>
-        }
-      />
+      {/* Barra mínima: volver y, si el ejercicio es tuyo, editar y borrar. Sin título vacío que ocupe sitio. */}
+      <div className="flex items-center justify-between px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-1 lg:px-0 lg:pt-8">
+        <IconButton label="Volver" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/ejercicios'))}>
+          <ChevronLeft className="size-6" />
+        </IconButton>
+        {isCustom && !exercise.archived ? (
+          <div className="flex items-center gap-1">
+            <IconButton label="Editar" onClick={() => setEditing(true)}>
+              <Pencil className="size-5" />
+            </IconButton>
+            <IconButton label="Eliminar" variant="danger" onClick={() => void remove()}>
+              <Trash2 className="size-5" />
+            </IconButton>
+          </div>
+        ) : null}
+      </div>
       <div className="space-y-4 px-5 pb-6 lg:max-w-2xl lg:px-0">
         <header>
           {/* Favorito pegado al nombre, a mano del pulgar: no arriba del todo. */}

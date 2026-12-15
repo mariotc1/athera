@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronLeft, Footprints, Search, SearchX, StretchHorizontal, UserRound, X, Info } from 'lucide-react';
+import { ChevronLeft, HeartPulse, Info, PersonStanding, Search, SearchX, UserRound, X } from 'lucide-react';
 import { filterExercises } from '@/domain/exerciseSearch';
 import { GROUP_MUSCLES, MUSCULAR_GROUPS } from '@/domain/muscles';
-import { EQUIPMENT, type Equipment, type Exercise, type TrainingGroup } from '@/domain/types';
+import { EQUIPMENT, MUSCLE_IDS, type Equipment, type Exercise, type MuscleId, type TrainingGroup } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { formatWeight } from '@/lib/format';
@@ -30,16 +30,19 @@ export function LibraryBrowser({
   stickyTop = 'top-[env(safe-area-inset-top)]',
   stickyBg = 'bg-bg/92',
   onInfo,
+  onCollectionChange,
 }: {
   selectedIds?: readonly string[];
   onToggle?: (exercise: Exercise) => void;
   linkTo?: (exercise: Exercise) => string;
-  initialGroup?: TrainingGroup | null;
+  initialGroup?: TrainingGroup | 'custom' | null;
   stickyTop?: string;
   /** Fondo de la cabecera fija: debe coincidir con la superficie que la contiene. */
   stickyBg?: string;
   /** Muestra un botón (i) por ejercicio para ver su técnica sin salir. */
   onInfo?: (exercise: Exercise) => void;
+  /** Avisa del grupo abierto, para poder recuperarlo al volver (ver `pickerStore`). */
+  onCollectionChange?: (collection: TrainingGroup | 'custom' | null) => void;
 }) {
   const exercises = useExercises();
   const favorites = useFavoriteIds();
@@ -66,6 +69,7 @@ export function LibraryBrowser({
 
   const pick = (c: Collection | null) => {
     setCollection(c);
+    onCollectionChange?.(c);
     setEquipment(null);
   };
 
@@ -86,7 +90,7 @@ export function LibraryBrowser({
   const list = (items: Exercise[], withMuscles: boolean) => (
     <ul className="divide-y divide-border/70 overflow-hidden rounded-[22px] border border-border bg-surface/70">
       {items.map((e) => (
-        <li key={e.id} className="flex items-center">
+        <li key={e.id} className={cn('flex items-center transition-colors', selectedIds?.includes(e.id) && 'bg-accent/[0.06]')}>
           <div className="min-w-0 flex-1">
             <ExerciseRow
               exercise={e}
@@ -95,6 +99,7 @@ export function LibraryBrowser({
               onSelect={onToggle ? () => onToggle(e) : undefined}
               to={linkTo?.(e)}
               detail={detail(e, withMuscles)}
+              tint={!onInfo}
             />
           </div>
           {onInfo ? (
@@ -187,7 +192,7 @@ export function LibraryBrowser({
             <h3 className="mb-2 px-1 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Por músculo</h3>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {GROUPS.map((g) => (
-                <GroupTile key={g} label={t.groups[g]} count={counts.get(g) ?? 0} onClick={() => pick(g)} visual={g === 'cardio' ? <Footprints className="size-7 text-accent" /> : g === 'mobility' ? <StretchHorizontal className="size-7 text-accent" /> : <MuscleThumb primary={GROUP_MUSCLES[g]} secondary={[]} />} />
+                <GroupTile key={g} label={t.groups[g]} count={counts.get(g) ?? 0} onClick={() => pick(g)} visual={g === 'cardio' ? <CardioThumb /> : g === 'mobility' ? <MobilityThumb /> : <MuscleThumb primary={GROUP_MUSCLES[g]} secondary={[]} />} />
               ))}
               {customCount ? <GroupTile label="Tus ejercicios" count={customCount} onClick={() => pick('custom')} visual={<UserRound className="size-7 text-accent" />} /> : null}
             </div>
@@ -195,6 +200,29 @@ export function LibraryBrowser({
         </div>
       )}
     </div>
+  );
+}
+
+/** Cardio y movilidad con el mismo lenguaje que los músculos: la figura y un icono pequeño. */
+const CARDIO_MUSCLES: MuscleId[] = ['quads', 'hamstrings', 'glutes', 'calves'];
+function CardioThumb() {
+  return (
+    <span className="relative flex size-full items-center justify-center">
+      <MuscleThumb primary={CARDIO_MUSCLES} secondary={[]} />
+      <span className="absolute right-1 bottom-1 flex size-5 items-center justify-center rounded-full bg-accent text-accent-text">
+        <HeartPulse className="size-3" strokeWidth={2.6} aria-hidden />
+      </span>
+    </span>
+  );
+}
+function MobilityThumb() {
+  return (
+    <span className="relative flex size-full items-center justify-center">
+      <MuscleThumb primary={[]} secondary={MUSCLE_IDS} />
+      <span className="absolute right-1 bottom-1 flex size-5 items-center justify-center rounded-full bg-accent text-accent-text">
+        <PersonStanding className="size-3" strokeWidth={2.6} aria-hidden />
+      </span>
+    </span>
   );
 }
 

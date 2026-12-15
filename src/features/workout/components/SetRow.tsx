@@ -1,5 +1,6 @@
-import { Check } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useState } from 'react';
+import { Check, Trash2 } from 'lucide-react';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import type { SetValues } from '@/domain/setSuggestion';
 import type { ExerciseSet, ExerciseType, WeightUnit } from '@/domain/types';
 import { kgToUnit, roundForDisplay, unitToKg } from '@/domain/units';
@@ -8,6 +9,8 @@ import { cn } from '@/lib/cn';
 import { NumericCell } from './NumericCell';
 
 const RIR_OPTIONS = [0, 1, 2, 3, 4, 5];
+/** Ancho del botón de borrar que aparece al deslizar la serie. */
+const DELETE_W = 84;
 
 function setLabel(set: ExerciseSet, index: number): string {
   if (set.type === 'warmup') return 'C';
@@ -24,6 +27,7 @@ export function SetRow({
   onChange,
   onToggle,
   onOpenDetail,
+  onDelete,
 }: {
   set: ExerciseSet;
   /** Número de serie entre las de trabajo (1, 2, 3…). */
@@ -37,20 +41,55 @@ export function SetRow({
   onChange: (changes: Partial<ExerciseSet>) => void;
   onToggle: () => void;
   onOpenDetail: () => void;
+  /** Borrar la serie (deslizándola a la izquierda). */
+  onDelete: () => void;
 }) {
+  const reduce = useReducedMotion();
+  const x = useMotionValue(0);
+  const [swiped, setSwiped] = useState(false);
+  // El botón de borrar solo existe a la vista mientras se desliza: en reposo no asoma nada.
+  const deleteOpacity = useTransform(x, [-DELETE_W, -12, 0], [1, 0.4, 0]);
+  const settle = (open: boolean) => {
+    setSwiped(open);
+    void animate(x, open ? -DELETE_W : 0, { type: 'spring', stiffness: 500, damping: 40 });
+  };
   const display = (kg: number | null) => (kg === null ? null : roundForDisplay(kgToUnit(kg, unit), unit));
   const weight = display(set.weightKg);
   const toKg = (v: number | null) => (v === null ? null : unitToKg(v, unit));
   const ghost = (v: number | null) => (v === null ? undefined : String(v).replace('.', ','));
   const reps = set.reps ?? suggestion.reps;
   const canComplete = type === 'duration' ? !!(set.durationSec ?? suggestion.durationSec) : type === 'bodyweight_reps' ? !!reps : !!reps && (set.weightKg ?? suggestion.weightKg) !== null;
+  // Has escrito algo pero no la has marcado: el ✓ late para que no se te olvide guardarla.
+  const typed = set.weightKg !== null || set.reps !== null || set.durationSec !== null;
+  const nudge = !set.completed && canComplete && typed && !reduce;
 
   return (
+    <motion.div layout="position" className="relative overflow-hidden rounded-2xl">
+      {/* Detrás de la fila: borrar, que aparece al deslizarla a la izquierda */}
+      <motion.button
+        type="button"
+        onClick={() => {
+          settle(false);
+          onDelete();
+        }}
+        tabIndex={swiped ? 0 : -1}
+        aria-hidden={!swiped}
+        className="absolute inset-y-0 right-0 flex items-center justify-center gap-1.5 rounded-2xl bg-danger text-caption font-bold text-white"
+        style={{ width: DELETE_W, opacity: deleteOpacity }}
+      >
+        <Trash2 className="size-4" aria-hidden />
+        Borrar
+      </motion.button>
     <motion.div
-      layout="position"
+      drag="x"
+      dragDirectionLock
+      dragConstraints={{ left: -DELETE_W, right: 0 }}
+      dragElastic={0.08}
+      style={{ x, touchAction: 'pan-y' }}
+      onDragEnd={(_, info) => settle(info.offset.x < -DELETE_W / 2 || (swiped && info.offset.x < DELETE_W / 2))}
       className={cn(
-        'grid grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px] items-center gap-1.5 rounded-2xl px-1.5 py-1.5 transition-colors',
-        set.completed ? 'bg-success-soft/80 ring-1 ring-success/10' : 'hover:bg-surface-2/40',
+        'relative grid grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px] items-center gap-1.5 rounded-2xl px-1.5 py-1.5 transition-colors',
+        set.completed ? 'bg-success-soft' : 'bg-surface',
       )}
     >
       <button
@@ -100,23 +139,29 @@ export function SetRow({
         ))}
       </select>
 
-      <button
+      <motion.button
         type="button"
         onClick={onToggle}
+        // Has escrito y no lo has marcado: además de encenderse, parpadea suave para llamar la atención.
+        animate={nudge ? { opacity: [1, 0.45, 1] } : { opacity: 1 }}
+        transition={nudge ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
         aria-pressed={set.completed}
         aria-label={set.completed ? 'Marcar serie como pendiente' : 'Completar serie'}
         disabled={!set.completed && !canComplete}
         className={cn(
-          'flex size-11 items-center justify-center rounded-xl border transition-[background-color,transform,color,border-color] active:scale-90',
+          'relative flex size-11 items-center justify-center rounded-xl border transition-[background-color,transform,color,border-color] active:scale-90',
           set.completed
             ? 'border-success bg-success text-white shadow-[0_6px_16px_-8px_rgba(74,222,128,0.6)]'
-            : canComplete
+            : nudge
+              ? 'border-accent bg-accent text-accent-text'
+              : canComplete
               ? 'border-accent/30 bg-accent-soft text-accent hover:bg-accent hover:text-accent-text'
               : 'border-border/60 bg-surface-2 text-text-3 opacity-55',
         )}
       >
         <Check className="size-5" strokeWidth={2.6} />
-      </button>
+      </motion.button>
+    </motion.div>
     </motion.div>
   );
 }
