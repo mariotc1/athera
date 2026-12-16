@@ -45,13 +45,23 @@ export function lastBestSet(exerciseId: string, data: AnalyticsInput, before: Da
   return null;
 }
 
-export function atlasBrief(input: AtlasBriefInput): AtlasBrief {
+/** Cuántos mensajes como mucho va alternando Atlas en el inicio. */
+export const MAX_BRIEFS = 4;
+
+/**
+ * Todo lo que Atlas tiene que decirte hoy, de lo más útil a lo menos (como mucho `MAX_BRIEFS`):
+ * el inicio los va alternando para que el mensaje no sea siempre el mismo. El primero es el más
+ * importante y es el que se ve al entrar.
+ */
+export function atlasBriefs(input: AtlasBriefInput): AtlasBrief[] {
   const { today, data, todaySessions, nextSession, insights, exerciseName, formatKg, body, muscleName } = input;
   const pending = todaySessions.filter((s) => s.status === 'planned');
   const doneToday = data.workouts.filter((w) => w.status === 'completed' && w.date === today);
-  const warning = insights.find((i) => i.severity === 'warning');
-
   const now = input.now ?? new Date();
+  const out: AtlasBrief[] = [];
+  const add = (b: AtlasBrief) => {
+    if (!out.some((x) => x.text === b.text)) out.push(b);
+  };
 
   // 0. Hoy toca un músculo que aún no ha cumplido su descanso: mejor saberlo antes de empezar.
   if (body && muscleName && input.plannedLoad) {
@@ -59,38 +69,45 @@ export function atlasBrief(input: AtlasBriefInput): AtlasBrief {
       const tired = sessionConflicts(input.plannedLoad(session), body, trainingMoment(today, now));
       if (!tired.length) continue;
       const names = tired.slice(0, 2).map((s, i) => (i ? muscleName(s.muscle).toLowerCase() : muscleName(s.muscle)));
-      return {
+      add({
         mood: 'thinking',
         text: `${names.join(' y ')} ${names.length > 1 ? 'aún se recuperan' : 'aún se recupera'} (listo ${readyWhen(tired[0]!.readyAt!, now)}). Hoy, menos series o mueve ${session.name}.`,
         evidence: tired.slice(0, 3).map((s) => `${muscleName(s.muscle)}: entrenado hace ${s.hoursSince} h; suele necesitar unas ${s.windowHours} h.`),
         to: '/progreso',
-      };
+      });
+      break;
     }
   }
 
-  // 1. Hoy hay sesión: recuerda la referencia a superar en el primer ejercicio con historial.
+  // 1. Hoy hay sesión: la referencia a superar en el primer ejercicio con historial.
+  let reference = false;
   for (const session of pending) {
     for (const pe of session.exercises) {
       const last = lastBestSet(pe.exerciseId, data, today);
       const name = exerciseName(pe.exerciseId);
       if (!last || !name) continue;
-      return {
+      add({
         mood: 'happy',
         text: `Tu referencia en ${name}: ${formatKg(last.weightKg)} × ${last.reps}. Hoy, una repetición más.`,
         evidence: [`Mejor serie de trabajo del ${last.date}: ${formatKg(last.weightKg)} × ${last.reps}.`],
         to: `/plan/sesion/${session.id}`,
-      };
+      });
+      reference = true;
+      break;
     }
+    if (reference) break;
   }
 
-  // 2. Un aviso del coach importa más que cualquier mensaje genérico.
-  if (warning) return { mood: 'thinking', text: warning.title, evidence: [warning.message, ...warning.evidence], to: '/coach' };
+  // 2. Los avisos del coach importan más que cualquier mensaje genérico (como mucho dos).
+  for (const warning of insights.filter((i) => i.severity === 'warning').slice(0, 2)) {
+    add({ mood: 'thinking', text: warning.title, evidence: [warning.message, ...warning.evidence], to: '/coach' });
+  }
 
   // 3. Reconocer el trabajo de hoy.
   if (doneToday.length) {
     const ids = new Set(doneToday.map((w) => w.id));
     const sets = data.sets.filter((s) => ids.has(s.workoutId) && s.completed && isWorkingSet(s)).length;
-    return { mood: 'cheer', text: `${sets} ${sets === 1 ? 'serie' : 'series'} de trabajo hoy. Buen trabajo: ahora, a recuperar.`, to: '/historial' };
+    add({ mood: 'cheer', text: `${sets} ${sets === 1 ? 'serie' : 'series'} de trabajo hoy. Buen trabajo: ahora, a recuperar.`, to: '/historial' });
   }
 
   // 4. Día sin sesión tras entrenar fuerte: qué conviene hoy, en una frase.
@@ -101,26 +118,36 @@ export function atlasBrief(input: AtlasBriefInput): AtlasBrief {
       const lower = [...groups].every((g) => LOWER_BODY_GROUPS.includes(g));
       const upper = [...groups].every((g) => UPPER_BODY_GROUPS.includes(g));
       const tip = lower ? 'Si entrenas hoy, mejor tren superior.' : upper ? 'Si entrenas hoy, mejor pierna.' : 'Hoy, descanso o algo suave.';
-      return {
+      add({
         mood: 'idle',
         text: `${muscleName(recent[0]!.muscle)} aún se recupera (listo ${readyWhen(recent[0]!.readyAt!, now)}). ${tip}`,
         evidence: recent.slice(0, 3).map((s) => `${muscleName(s.muscle)}: entrenado hace ${s.hoursSince} h; suele necesitar unas ${s.windowHours} h.`),
         to: '/progreso',
-      };
+      });
     }
   }
 
-  if (pending[0]) return { mood: 'happy', text: `Primera vez con ${pending[0].name}: apunta cada serie y la próxima tendrás tu referencia.`, to: `/plan/sesion/${pending[0].id}` };
+  if (pending[0] && !reference) add({ mood: 'happy', text: `Primera vez con ${pending[0].name}: apunta cada serie y la próxima tendrás tu referencia.`, to: `/plan/sesion/${pending[0].id}` });
 
-  const positive = insights.find((i) => i.severity === 'positive') ?? insights[0];
-  if (positive) return { mood: positive.severity === 'positive' ? 'cheer' : 'idle', text: positive.title, evidence: [positive.message, ...positive.evidence], to: '/coach' };
-
-  if (nextSession) return { mood: 'idle', text: `Día de recuperación. Lo siguiente: ${nextSession.name}.`, to: `/plan/sesion/${nextSession.id}` };
-
-  if (!data.workouts.some((w) => w.status === 'completed')) {
-    return { mood: 'idle', text: 'Registra tu primer entreno y te daré referencias con tus propios datos.', to: '/coach' };
+  // 5. Buenas noticias (progresión, récords, constancia).
+  for (const positive of insights.filter((i) => i.severity === 'positive').slice(0, 2)) {
+    add({ mood: 'cheer', text: positive.title, evidence: [positive.message, ...positive.evidence], to: '/coach' });
   }
-  return { mood: 'idle', text: 'Todo en orden. Sigue sumando sesiones y te contaré cómo progresas.', to: '/coach' };
+
+  if (nextSession && !pending.length) add({ mood: 'idle', text: `Día de recuperación. Lo siguiente: ${nextSession.name}.`, to: `/plan/sesion/${nextSession.id}` });
+
+  if (!out.length) {
+    const info = insights[0];
+    if (info) add({ mood: 'idle', text: info.title, evidence: [info.message, ...info.evidence], to: '/coach' });
+    else if (!data.workouts.some((w) => w.status === 'completed')) add({ mood: 'idle', text: 'Registra tu primer entreno y te daré referencias con tus propios datos.', to: '/coach' });
+    else add({ mood: 'idle', text: 'Todo en orden. Sigue sumando sesiones y te contaré cómo progresas.', to: '/coach' });
+  }
+  return out.slice(0, MAX_BRIEFS);
+}
+
+/** El mensaje más importante de Atlas hoy (el primero de `atlasBriefs`). */
+export function atlasBrief(input: AtlasBriefInput): AtlasBrief {
+  return atlasBriefs(input)[0]!;
 }
 
 /** Las tres preguntas que responde Atlas en su pestaña. */

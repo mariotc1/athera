@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atlasBrief, improveAnswer, lastBestSet, progressAnswer, topicOf, type AtlasBriefInput } from '../atlasBrief';
+import { atlasBrief, atlasBriefs, MAX_BRIEFS, improveAnswer, lastBestSet, progressAnswer, topicOf, type AtlasBriefInput } from '../atlasBrief';
 import { bodyStatus } from '../bodyStatus';
 import type { Insight } from '../coach/types';
 import type { ScheduledSession } from '../types';
@@ -114,5 +114,20 @@ describe('preguntas de Atlas', () => {
 
   it('con pocos entrenos no dice que todo está en orden', () => {
     expect(improveAnswer([], 2).title).toBe('Aún es pronto');
+  });
+});
+
+describe('atlasBriefs', () => {
+  it('reúne varios mensajes por orden de importancia, sin repetir y con un máximo', () => {
+    const insights = [insight('warning', 'Aviso uno'), insight('warning', 'Aviso dos'), insight('warning', 'Aviso tres'), insight('positive', 'Buena noticia'), insight('positive', 'Buena noticia')];
+    const list = atlasBriefs(input({ data: history(), todaySessions: [session()], insights }));
+    expect(list[0]!.text).toMatch(/Tu referencia en Press de banca/);
+    expect(list.map((b) => b.text)).toEqual(['Tu referencia en Press de banca: 65 kg × 6. Hoy, una repetición más.', 'Aviso uno', 'Aviso dos', 'Buena noticia']);
+    expect(list.length).toBeLessThanOrEqual(MAX_BRIEFS);
+    expect(atlasBrief(input({ data: history(), todaySessions: [session()], insights }))).toEqual(list[0]);
+  });
+
+  it('sin nada que decir, un solo mensaje honesto', () => {
+    expect(atlasBriefs(input({}))).toHaveLength(1);
   });
 });

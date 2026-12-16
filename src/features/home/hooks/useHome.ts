@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { atlasBrief, type AtlasBrief } from '@/domain/atlasBrief';
+import { atlasBriefs, type AtlasBrief } from '@/domain/atlasBrief';
 import { plannedSetsByMuscle } from '@/domain/planning';
 import { todayKey } from '@/domain/dates';
 import type { ScheduledSession, UserPreferences } from '@/domain/types';
@@ -24,14 +24,15 @@ export function useWeekRings(prefs: UserPreferences | undefined, weekStart: stri
   }, [data, prefs, weekStart, sessions]);
 }
 
-export function useAtlasBrief(prefs: UserPreferences | undefined, todaySessions: ScheduledSession[] | undefined, nextSession: ScheduledSession | undefined): AtlasBrief | undefined {
+/** Lo que Atlas tiene que decirte hoy, de lo más útil a lo menos (el inicio los va alternando). */
+export function useAtlasBriefs(prefs: UserPreferences | undefined, todaySessions: ScheduledSession[] | undefined, nextSession: ScheduledSession | undefined): AtlasBrief[] | undefined {
   const data = useTrainingData();
   const insights = useCoachInsights();
   const exerciseMap = useExerciseMap();
   const body = useBodyStatus();
   return useMemo(() => {
     if (!data || !prefs || !todaySessions || !insights || !exerciseMap) return undefined;
-    return atlasBrief({
+    return atlasBriefs({
       today: todayKey(),
       data,
       todaySessions,
@@ -44,4 +45,9 @@ export function useAtlasBrief(prefs: UserPreferences | undefined, todaySessions:
       plannedLoad: (session) => plannedSetsByMuscle(session.exercises, session.groups, exerciseMap, prefs.secondaryMuscleWeight),
     });
   }, [data, prefs, todaySessions, nextSession, insights, exerciseMap, body]);
+}
+
+/** El mensaje más importante de Atlas hoy. */
+export function useAtlasBrief(prefs: UserPreferences | undefined, todaySessions: ScheduledSession[] | undefined, nextSession: ScheduledSession | undefined): AtlasBrief | undefined {
+  return useAtlasBriefs(prefs, todaySessions, nextSession)?.[0];
 }
