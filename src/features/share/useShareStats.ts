@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { inRange } from '@/domain/analytics';
 import { shareStats, type ShareStats } from '@/domain/shareStats';
+import { recoveryEstimates } from '@/domain/coach/recoveryEstimates';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 
@@ -19,7 +20,14 @@ export function useShareStats(scope: { workoutId: string } | { from: string; to:
       const w = data.workouts.find((x) => x.id === scope.workoutId);
       if (!w) return undefined;
       const sliced = { workouts: [w], exercises: data.exercises.filter((e) => e.workoutId === w.id), sets: data.sets.filter((s) => s.workoutId === w.id) };
-      return shareStats({ data: sliced, records: data.records, unlocked: data.unlocked, from: w.date, to: w.date, effort });
+      // El cuerpo justo al terminar, con el mismo cálculo que Progreso (incluida la carga que ya traía).
+      const end = new Date(Date.parse(w.endedAt ?? w.startedAt) + 60_000);
+      const bodyAfter = new Map(
+        recoveryEstimates(data, effort, prefs.recoveryMultiplier, w.date, end)
+          .filter((e) => e.lastSession.workoutId === w.id)
+          .map((e) => [e.muscle, e.level]),
+      );
+      return shareStats({ data: sliced, records: data.records, unlocked: data.unlocked, from: w.date, to: w.date, effort, bodyAfter });
     }
     return shareStats({ data: inRange(data, scope), records: data.records, unlocked: data.unlocked, from: scope.from, to: scope.to, effort });
     // `key` resume el alcance: el objeto cambia en cada render.

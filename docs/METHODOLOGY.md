@@ -71,23 +71,35 @@ base (36 h pequeño · 48 h mediano · 60 h grande)
 
 Se comunica como estimación (ver «Estado del cuerpo»), nunca como músculo «recuperado».
 
-### Fatiga por músculo (`coach/recoveryEstimates.ts`)
+### Carga y recuperación por músculo (`coach/recoveryEstimates.ts`)
 
-Lo que usan el mapa del cuerpo, Atlas, el coach y el plan. En vez de una ventana fija por sesión,
-cada serie de trabajo deja una **carga** que se va disipando:
+Lo que usan el mapa del cuerpo, Atlas, el coach, el plan y las tarjetas para compartir. Cada sesión
+deja una **dosis** en cada músculo y abre una **ventana de recuperación**:
 
 ```
-carga de una serie = papel del músculo (principal 1 · secundario 0,5 configurable)
-                   × esfuerzo (al fallo 1,2 · RIR ≤ 1 1,15 · RIR 2-3 1 · RIR 4 0,75 · RIR ≥ 5 0,5 · sin RIR 0,9 · drop ×0,7)
-fatiga ahora = Σ carga de cada sesión × 2^(−horas desde que acabó / vida media)
-vida media = 13 h pequeño · 17 h mediano · 21 h grande × energía (1,2 si 1/5 · 1,1 si 2/5) × multiplicador
+dosis de una serie = papel del músculo (principal 1 · secundario 0,5 configurable) × esfuerzo
+esfuerzo con RIR  = al fallo 1,2 · RIR ≤ 1 1,15 · RIR 2-3 1 · RIR 4 0,75 · RIR ≥ 5 0,5 (drop ×0,7)
+esfuerzo sin RIR  = la serie frente a tu mejor marca de ese ejercicio en 120 días
+                    (1RM estimado de Epley con peso; repeticiones sin peso):
+                    ≥ 95 % 1,15 · ≥ 85 % 1 · ≥ 72 % 0,8 · menos 0,55
+ventana (h)       = 36 pequeño · 48 mediano · 60 grande
+                    × (0,7 + 0,085 × dosis, entre 0,8 y 1,4) × energía (1,2 si 1/5 · 1,1 si 2/5)
+                    × multiplicador de los ajustes (× 0,6 si la dosis es pequeña)
 ```
 
-- Niveles (en «series duras equivalentes»): **muy cargado** ≥ 6 · **cargado** ≥ 3,5 · **casi listo**
-  ≥ 2 · **listo** < 2. «Listo» es cuando la fatiga baja de 2; de ahí salen las horas que faltan.
-- Así cinco dominadas sueltas (≈1) no pintan la espalda, y una sesión de espalda de cinco ejercicios
-  (≈13) la deja muy cargada unas 10 h y lista en unos 2 días. Un secundario recibe la mitad y se
-  recupera antes, pero no se ignora; varias sesiones seguidas se suman.
+- Niveles según la dosis y la parte de la ventana que ha pasado:
+  - dosis ≥ 3,5 (sesión dura): **muy cargado** el primer 40 %, **cargado** hasta el 75 %, **casi listo** hasta el final;
+  - dosis 2,2–3,5: **cargado** hasta el 55 %, después **casi listo**;
+  - dosis 1,5–2,2: **casi listo** durante una ventana más corta;
+  - menos de 1,5 (una serie suelta): no tiñe el músculo.
+- Si vuelves a cargar un músculo antes de terminar su ventana, lo que le quedaba se suma a la nueva
+  dosis (y la ventana crece).
+- Ejemplos: una sesión de espalda de cinco ejercicios queda muy cargada todo el día, cargada el
+  segundo y casi lista el tercero (≈ 75 h). Seis series de curl femoral apretando las últimas: muy
+  cargado al terminar y listo en ≈ 70 h. Tres series de extensión de cuádriceps con una cerca de tu
+  máximo: cargado. 15 dominadas sueltas, aunque sean tu récord: nada.
+- Medir el esfuerzo con tu propia mejor marca evita dos errores: que una serie ligera de
+  aproximación cuente como una serie dura y que el peso de otra persona sirva de referencia.
 - La ficha de cada músculo dice qué sesión lo cargó, con qué ejercicios y si fue principal o
   secundario, y su volumen de los últimos 7 días frente a un rango orientativo (6–14 series en
   músculos pequeños, 10–20 en medianos y grandes).
@@ -238,10 +250,10 @@ y a frases sin jerga:
 
 | Estado | Regla | Color |
 | --- | --- | --- |
-| Muy cargado | fatiga ≥ 6 | rojo (`--danger`) |
-| Cargado | fatiga 3,5–6 | ámbar (`--warning`) |
-| Casi listo | fatiga 2–3,5 | ámbar verdoso |
-| Listo | fatiga < 2 (lo trabajaste estos días) | volt (`--accent`) |
+| Muy cargado | sesión dura, primer 40 % de su ventana | rojo (`--danger`) |
+| Cargado | sesión dura hasta el 75 % (o media hasta el 55 %) | ámbar (`--warning`) |
+| Casi listo | el último tramo de la ventana | ámbar verdoso |
+| Listo | ventana cumplida (lo trabajaste estos días) | volt (`--accent`) |
 | Descansado | sin carga en 6 días | neutro |
 
 Cada músculo se explica así: «Lo cargaste hace 28 h; con esa carga necesita unas 45 h. Estará listo

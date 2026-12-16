@@ -1,6 +1,7 @@
 import { muscleStats, type AnalyticsInput, type EffortSettings } from './analytics';
 import { validUnlocked, type AchievementIcon, type Tier } from './achievements';
 import { MUSCLE_GROUP } from './muscles';
+import type { FatigueLevel } from './coach/recoveryEstimates';
 import { workoutTotals } from './workoutMetrics';
 import type { DateKey, MuscleId, PersonalRecord, TrainingGroup, UnlockedAchievement } from './types';
 
@@ -36,6 +37,11 @@ export interface ShareStats {
   topGroups: TrainingGroup[];
   records: PersonalRecord[];
   medals: { title: string; tier: Tier; icon: AchievementIcon }[];
+  /**
+   * Cómo quedó cada músculo al terminar (solo en la tarjeta de un entreno): el mismo cálculo que el
+   * mapa de Progreso, así lo que compartes es lo que ves en la app.
+   */
+  bodyAfter?: Map<MuscleId, FatigueLevel>;
 }
 
 export interface ShareStatsInput {
@@ -47,9 +53,10 @@ export interface ShareStatsInput {
   from: DateKey;
   to: DateKey;
   effort: EffortSettings;
+  bodyAfter?: Map<MuscleId, FatigueLevel>;
 }
 
-export function shareStats({ data, records, unlocked, from, to, effort }: ShareStatsInput): ShareStats {
+export function shareStats({ data, records, unlocked, from, to, effort, bodyAfter }: ShareStatsInput): ShareStats {
   const done = data.workouts.filter((w) => w.status === 'completed');
   const ids = new Set(done.map((w) => w.id));
   const exercises = data.exercises.filter((e) => ids.has(e.workoutId));
@@ -78,5 +85,6 @@ export function shareStats({ data, records, unlocked, from, to, effort }: ShareS
     medals: validUnlocked(unlocked)
       .filter((m) => inPeriod(m.unlockedAt))
       .map((m) => ({ title: m.family.title, tier: m.tier, icon: m.family.icon })),
+    bodyAfter,
   };
 }
