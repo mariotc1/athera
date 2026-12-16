@@ -26,7 +26,7 @@ const SCREENS = {
   'active-empty': ['Entreno libre · Vacío', 'Atlas pregunta qué toca y enseña qué grupos están listos y cuáles descansan antes de elegir.'],
   'active-menu': ['Entreno · Opciones del ejercicio', 'Tres acciones a un toque (técnica, ordenar arrastrando y quitar), el descanso con − / + y una nota de una línea.'],
   'active-abandon': ['Entreno · Salir', 'La ✕ junto a Finalizar: Atlas explica qué pasa según lo que llevas; con series hechas propone guardarlas antes que perderlas.'],
-  'active-rest': ['Entreno · Descanso', 'Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.'],
+  'active-rest': ['Entreno · Descanso', 'Cuenta atrás en anillo, ±15 s y pausa. Encima, lo que viene: el siguiente ejercicio en movimiento, la serie que toca y su peso.'],
   'workout-summary': ['Entreno · Resumen', 'Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.'],
   'active-sets': ['Entreno · Sugerencias', 'Las series empiezan vacías con lo de la última vez en gris: tocar ✓ lo aplica, escribir lo sustituye. El ✓ late si escribes y no lo marcas; la primera vez, Atlas lo explica. Desliza una serie a la izquierda para borrarla.'],
 };

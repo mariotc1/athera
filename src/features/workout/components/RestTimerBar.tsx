@@ -1,11 +1,29 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { BellRing, Pause, Play, RotateCcw, X } from 'lucide-react';
-import { formatClock } from '@/lib/format';
+import type { NextUp } from '@/domain/nextUp';
+import { illustrationFrames } from '@/domain/illustration';
+import type { WeightUnit } from '@/domain/types';
+import { formatClock, formatWeight } from '@/lib/format';
+import { useExercise } from '@/features/library/hooks/useExercises';
+import { ExerciseIllustration } from '@/features/library/components/ExerciseIllustration';
+import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { restTimerService } from '@/services/restTimerService';
 import { useRestTimer } from '../hooks/useRestTimer';
 
-/** Barra flotante del temporizador de descanso. */
-export function RestTimerBar() {
+/**
+ * Barra flotante del temporizador de descanso. Encima, lo que viene: el siguiente ejercicio en
+ * movimiento, la serie que toca y su peso, para llegar a la máquina sabiendo qué hacer.
+ */
+export function RestTimerBar({
+  next,
+  target,
+  unit,
+}: {
+  next?: NextUp | null;
+  /** Objetivo de hoy de un ejercicio (doble progresión), si la serie aún no tiene valores. */
+  target?: (exerciseId: string) => { weightKg: number | null; reps: number } | null;
+  unit: WeightUnit;
+}) {
   const { state, remainingSec, running, finished, progress } = useRestTimer();
   const visible = !!state;
   const paused = !!state && state.pausedRemainingMs !== null;
@@ -22,6 +40,7 @@ export function RestTimerBar() {
           role="timer"
           aria-live={finished ? 'assertive' : 'off'}
         >
+          {next ? <NextUpRow next={next} goal={target?.(next.workoutExercise.exerciseId) ?? null} unit={unit} /> : null}
           <div className="relative flex items-center gap-2 p-2.5 pl-3">
             {finished ? (
               <>
@@ -76,6 +95,34 @@ export function RestTimerBar() {
         </motion.div>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+function NextUpRow({ next, goal, unit }: { next: NextUp; goal: { weightKg: number | null; reps: number } | null; unit: WeightUnit }) {
+  const we = next.workoutExercise;
+  const exercise = useExercise(we.exerciseId);
+  // Lo que ya está escrito en la serie manda; si no, el objetivo de hoy.
+  const weightKg = next.weightKg ?? goal?.weightKg ?? null;
+  const reps = next.reps ?? goal?.reps ?? null;
+  const target = weightKg !== null && reps !== null ? `${formatWeight(weightKg, unit)} × ${reps}` : reps !== null ? `${reps} reps` : null;
+  return (
+    <div className="flex items-center gap-3 border-b border-border px-3 py-2.5">
+      {exercise && illustrationFrames(exercise.imageRef) ? (
+        <span className="size-16 shrink-0 rounded-2xl bg-surface-2 p-1.5 text-text">
+          <ExerciseIllustration imageRef={exercise.imageRef} />
+        </span>
+      ) : (
+        <ExerciseVisual exercise={exercise ?? we.snapshot} size="lg" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="text-[0.68rem] font-bold tracking-[0.1em] text-accent uppercase">{next.newExercise ? 'Siguiente ejercicio' : 'A continuación'}</p>
+        <p className="truncate font-semibold text-text">{exercise?.nameEs ?? we.snapshot.nameEs}</p>
+        <p className="truncate text-caption text-text-2 tabular">
+          Serie {next.setNumber} de {next.setCount}
+          {target ? <span className="font-semibold text-text"> · {target}</span> : null}
+        </p>
+      </div>
+    </div>
   );
 }
 

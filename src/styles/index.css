@@ -57,8 +57,9 @@
   --heat-2: #afcf72;
   --heat-3: #7ea83a;
   --heat-4: #4f7a18;
-  --body-base: #e4e6df;
-  --body-stroke: #cfd3c8;
+  /* La figura del cuerpo, en trazo (como las ilustraciones de técnica): sin relleno y contorno fino. */
+  --body-base: transparent;
+  --body-stroke: color-mix(in srgb, var(--text) 42%, transparent);
   --ring-days: #5f8a1b;
   --ring-sets: #0b8fb0;
   --ring-minutes: #6d4fe0;
@@ -97,8 +98,8 @@
   --heat-2: #4a6a28;
   --heat-3: #86b83e;
   --heat-4: #c6f06a;
-  --body-base: #1e2420;
-  --body-stroke: #2f3832;
+  --body-base: transparent;
+  --body-stroke: color-mix(in srgb, var(--text) 48%, transparent);
   --ring-days: #c6f06a;
   --ring-sets: #4fd8f0;
   --ring-minutes: #a48bff;

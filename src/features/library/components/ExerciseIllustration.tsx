@@ -2,7 +2,6 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { illustrationFrames } from '@/domain/illustration';
 import type { Exercise, MuscleId } from '@/domain/types';
 import { BodyMap } from '@/features/anatomy/BodyMap';
-import { LINE_BODY } from '../lineBody';
 import { cn } from '@/lib/cn';
 import { useExercisePhoto } from '../hooks/useExercisePhoto';
 
@@ -80,7 +79,7 @@ export function ExerciseHero({ exercise, compact }: { exercise: Pick<Exercise, '
           <ExerciseIllustration imageRef={exercise.imageRef} onUnavailable={() => setFailed(true)} />
         </span>
       ) : (
-        <span className="relative flex h-full items-center gap-2 py-2 text-text" style={LINE_BODY} aria-hidden>
+        <span className="relative flex h-full items-center gap-2 py-2" aria-hidden>
           {(['front', 'back'] as const).map((v) => (
             <BodyMap key={v} view={v} fill={fill} interactive={false} viewBox="10 0 180 425" className="h-full w-auto" label="" />
           ))}

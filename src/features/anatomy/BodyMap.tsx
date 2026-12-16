@@ -52,16 +52,6 @@ export function BodyMap({
   return (
     <svg viewBox={viewBox} className={className} role={interactive ? 'group' : 'img'} aria-label={label ?? (view === 'front' ? 'Vista anterior' : 'Vista posterior')}>
       <defs>
-        <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--body-base)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--body-base)', stopOpacity: 0.55 }} />
-        </linearGradient>
-        {/* Luz desde arriba a la izquierda y sombra en los bordes: da volumen sin texturas. */}
-        <radialGradient id={`light-${uid}`} cx="0.38" cy="0.3" r="0.75">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
-          <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.32" />
-        </radialGradient>
         <filter id={`glow-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="3.5" result="blur" />
           <feMerge>
@@ -70,7 +60,8 @@ export function BodyMap({
           </feMerge>
         </filter>
       </defs>
-      <g fill={`url(#skin-${uid})`} stroke="var(--body-stroke)" strokeWidth="1" pointerEvents="none">
+      {/* La silueta en trazo: solo contorno, como las ilustraciones de técnica. */}
+      <g fill="var(--body-base)" stroke="var(--body-stroke)" strokeWidth="1" pointerEvents="none">
         <path d={paths.silhouette} />
         <path d={paths.silhouette} transform={MIRROR} />
       </g>
@@ -101,10 +92,6 @@ export function BodyMap({
           </g>
         );
       })}
-      <g fill={`url(#light-${uid})`} pointerEvents="none" aria-hidden>
-        <path d={paths.silhouette} />
-        <path d={paths.silhouette} transform={MIRROR} />
-      </g>
     </svg>
   );
 }

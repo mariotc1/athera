@@ -899,7 +899,7 @@
     "id": "active-rest",
     "title": "Entreno · Descanso",
     "flow": "Entrenar",
-    "description": "Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.",
+    "description": "Cuenta atrás en anillo, ±15 s y pausa. Encima, lo que viene: el siguiente ejercicio en movimiento, la serie que toca y su peso.",
     "viewport": {
       "width": 786,
       "height": 1704

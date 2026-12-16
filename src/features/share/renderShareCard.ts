@@ -24,9 +24,8 @@ const C = {
   text2: '#9BA59D',
   text3: '#5C655F',
   volt: '#C6F06A',
-  body: '#161B18',
-  bodyStroke: '#29312C',
-  muscleOff: '#212824',
+  /** Trazo de la figura: el texto de la tarjeta a media opacidad. */
+  line2: 'rgba(244,247,242,0.42)',
 };
 /** Carga de cada músculo: los mismos colores que el mapa del cuerpo de la app. */
 export const LOAD_COLOR: Record<ShareLoad, string> = { light: '#C6F06A', moderate: '#F2BE4A', high: '#F07171' };
@@ -227,10 +226,9 @@ function bodies(ctx: CanvasRenderingContext2D, figure: BodyFigure, loads: Map<Mu
         ctx.translate(200, 0);
         ctx.scale(-1, 1);
       }
-      ctx.fillStyle = C.body;
-      ctx.strokeStyle = C.bodyStroke;
-      ctx.lineWidth = 1;
-      ctx.fill(silhouette);
+      // En trazo, como en la app: solo el contorno y los músculos trabajados encendidos.
+      ctx.strokeStyle = C.line2;
+      ctx.lineWidth = 1.1;
       ctx.stroke(silhouette);
       for (const { muscle, d } of list) {
         const p = new Path2D(d);
@@ -242,12 +240,12 @@ function bodies(ctx: CanvasRenderingContext2D, figure: BodyFigure, loads: Map<Mu
           ctx.fillStyle = LOAD_COLOR[load];
           ctx.fill(p);
           ctx.restore();
+          ctx.strokeStyle = C.bg;
+          ctx.lineWidth = 0.9;
         } else {
-          ctx.fillStyle = C.muscleOff;
-          ctx.fill(p);
+          ctx.strokeStyle = C.line2;
+          ctx.lineWidth = 0.8;
         }
-        ctx.strokeStyle = C.bg;
-        ctx.lineWidth = 0.9;
         ctx.stroke(p);
       }
       ctx.restore();
