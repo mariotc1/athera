@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const screens = JSON.parse(fs.readFileSync(path.join(root, 'design/screens.json'), 'utf8'));
-const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Coach', 'Compartir', 'Perfil'];
+const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Coach', 'Compartir', 'Perfil', 'Tema claro'];
 const byFlow = new Map();
 for (const s of screens) {
   if (!byFlow.has(s.flow)) byFlow.set(s.flow, []);
@@ -39,6 +39,7 @@ const flowNotes = {
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',
   'Progreso': 'Datos reales convertidos en evidencia y decisiones.',
+  'Tema claro': 'El tema claro sin deslumbrar: gris cálido suave, tarjetas separadas por luz, lima de marca en los rellenos y verde profundo para leer.',
   'Compartir': 'Tarjetas en formato historia generadas en el móvil: logo, qué es de un vistazo (entreno de hoy, resumen semanal o del mes), músculos por carga, tres cifras centradas y medallas. Se comparten con el enlace a la app. Imágenes a tamaño real en design/share-cards/.',
   'Coach': 'Atlas responde a tres preguntas con tus datos: qué hago hoy, cómo voy y qué mejoro. Cada respuesta, en su bocadillo; los datos, al tocar.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
