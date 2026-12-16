@@ -28,31 +28,36 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f7f4;
-  --bg-elevated: #fcfcfa;
-  --surface: #ffffff;
-  --surface-2: #f1f1ee;
-  --surface-3: #e7e7e2;
-  --text: #121410;
-  --text-2: #5c6158;
-  --text-3: #6f756c;
-  --border: #e4e5e0;
-  --border-strong: #d2d5cc;
-  --accent: #5f8a1b;
-  --accent-hover: #4f7614;
-  --accent-soft: #eef5df;
-  --accent-text: #ffffff;
-  --accent-glow: rgb(95 138 27 / 0.18);
-  --success: #1a9a66;
-  --success-soft: #e6f6ef;
-  --warning: #c8870a;
-  --warning-soft: #fbf3dd;
-  --danger: #dc3d43;
-  --danger-soft: #fdeaea;
-  --info-soft: #eef3ea;
+  /* Claro sin deslumbrar: gris cálido suave de fondo (nunca blanco puro) y tarjetas un punto más
+     claras que se separan por luz y una sombra fina. El lima de la marca va en los rellenos con
+     texto oscuro, como en el tema oscuro; el verde profundo, solo en textos e iconos. */
+  --bg: #eceee8;
+  --bg-elevated: #f4f5f1;
+  --surface: #f9faf7;
+  --surface-2: #e4e7e0;
+  --surface-3: #d9ddd4;
+  --text: #11140f;
+  --text-2: #4b5247;
+  --text-3: #646b60;
+  --border: #d8dcd2;
+  --border-strong: #c3c8bc;
+  --accent: #4a7d0e;
+  --accent-hover: #b6e353;
+  --accent-soft: #dcecbd;
+  --accent-text: #11140f;
+  /* Relleno de marca (botones, pestañas activas, chips elegidos). */
+  --accent-fill: #c6f06a;
+  --accent-glow: rgb(140 190 40 / 0.38);
+  --success: #17875a;
+  --success-soft: #d9efe3;
+  --warning: #b07408;
+  --warning-soft: #f3e6c4;
+  --danger: #cc353b;
+  --danger-soft: #f5dcdc;
+  --info-soft: #e1e8dc;
   --overlay: rgb(10 12 8 / 0.4);
-  --shadow-color: 90 10% 10%;
-  --heat-0: #eceee8;
+  --shadow-color: 90 12% 22%;
+  --heat-0: #dfe2da;
   --heat-1: #d7e7b2;
   --heat-2: #afcf72;
   --heat-3: #7ea83a;
@@ -62,10 +67,14 @@
   --body-base: color-mix(in srgb, var(--text) 6%, transparent);
   --body-stroke: color-mix(in srgb, var(--text) 38%, transparent);
   --body-gap: var(--bg);
-  --ring-days: #5f8a1b;
+  --ring-days: #4a7d0e;
   --ring-sets: #0b8fb0;
   --ring-minutes: #6d4fe0;
-  --hero-glow: rgb(95 138 27 / 0.22);
+  --hero-glow: rgb(198 240 106 / 0.42);
+  --medal-locked-light: #fbfbf9;
+  --medal-locked-mid: #d6dad0;
+  --medal-locked-dark: #b4b9ad;
+  --medal-locked-ink: #8a9085;
 }
 
 [data-theme='dark'] {
@@ -85,6 +94,7 @@
   --accent-hover: #d6f58a;
   --accent-soft: #1a2414;
   --accent-text: #12160d;
+  --accent-fill: #c6f06a;
   --accent-glow: rgb(198 240 106 / 0.16);
   --success: #4ade80;
   --success-soft: #12261b;
@@ -107,6 +117,10 @@
   --ring-sets: #4fd8f0;
   --ring-minutes: #a48bff;
   --hero-glow: rgb(198 240 106 / 0.34);
+  --medal-locked-light: #4a504c;
+  --medal-locked-mid: #2c302d;
+  --medal-locked-dark: #1a1c1b;
+  --medal-locked-ink: #5f665f;
 }
 
 @theme inline {
@@ -307,3 +321,8 @@
    el hueco toma el color de esa superficie para que no se vea como una raya oscura. */
 .bg-surface-2 { --body-gap: var(--surface-2); }
 .bg-surface { --body-gap: var(--surface); }
+
+/* Los rellenos de acento (botones, pestañas y chips activos, barras) usan el color de marca; los
+   textos e iconos de acento, el de lectura. En oscuro son el mismo lima; en claro, el lima va de
+   relleno con texto oscuro y el verde profundo se queda para leer. */
+.bg-accent { background-color: var(--accent-fill); }

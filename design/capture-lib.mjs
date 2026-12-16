@@ -1,6 +1,7 @@
 /**
  * Utilidades compartidas por los scripts de captura: navegador iPhone 14 Pro
- * (393×852 @2x, es-ES, modo oscuro), pasos habituales y actualización de screens.json.
+ * (393×852 @2x, es-ES, modo oscuro; claro con ATHERA_SCHEME=light), pasos habituales y
+ * actualización de screens.json.
  * Requiere la app servida en ATHERA_URL (por defecto http://localhost:4174).
  */
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ import { chromium } from '@playwright/test';
 export const BASE = process.env.ATHERA_URL ?? 'http://localhost:4174';
 const design = path.join(process.cwd(), 'design');
 
-export async function openPhone({ userAgent } = {}) {
+export async function openPhone({ userAgent, colorScheme = process.env.ATHERA_SCHEME ?? 'dark' } = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: 393, height: 852 },
@@ -19,7 +20,7 @@ export async function openPhone({ userAgent } = {}) {
     hasTouch: true,
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
-    colorScheme: 'dark',
+    colorScheme,
     ...(userAgent ? { userAgent } : {}),
   });
   const page = await context.newPage();

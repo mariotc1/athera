@@ -210,34 +210,6 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
-    "flow": "Inicio",
-    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
-    "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
     "flow": "Inicio",
@@ -294,10 +266,38 @@
     }
   },
   {
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
+    "flow": "Inicio",
+    "description": "Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-light",
     "title": "Inicio · Tema claro",
     "flow": "Inicio",
     "description": "La misma jerarquía en tema claro, con el halo de marca más suave.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
+    "flow": "Inicio",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -574,76 +574,6 @@
     }
   },
   {
-    "id": "profile-measurement-sheet",
-    "title": "Apuntar medida",
-    "flow": "Perfil",
-    "description": "El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-measurements",
-    "title": "Tu cuerpo",
-    "flow": "Perfil",
-    "description": "Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-data",
-    "title": "Datos",
-    "flow": "Perfil",
-    "description": "Copia de seguridad, restauración y almacenamiento local.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-install-guide",
-    "title": "Descarga ATHÉRA",
-    "flow": "Perfil",
-    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-about",
-    "title": "Acerca de ATHÉRA",
-    "flow": "Perfil",
-    "description": "Versión, filosofía local-first y privacidad de los datos.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "medal-charge",
     "title": "Nueva medalla · Se viene…",
     "flow": "Perfil",
@@ -802,6 +732,76 @@
     "title": "Racha · Celebración",
     "flow": "Perfil",
     "description": "Con el entreno que cumple tu objetivo de la semana: prende la llama, el número de semanas sube y la cadena suma un eslabón.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-measurement-sheet",
+    "title": "Apuntar medida",
+    "flow": "Perfil",
+    "description": "El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-measurements",
+    "title": "Tu cuerpo",
+    "flow": "Perfil",
+    "description": "Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-data",
+    "title": "Datos",
+    "flow": "Perfil",
+    "description": "Copia de seguridad, restauración y almacenamiento local.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-install-guide",
+    "title": "Descarga ATHÉRA",
+    "flow": "Perfil",
+    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1516,6 +1516,104 @@
     "title": "Compartir · Mes",
     "flow": "Compartir",
     "description": "Desde el final del historial: el calendario del mes encendido, horas en el gym, series y medallas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-welcome",
+    "title": "Claro · Bienvenida",
+    "flow": "Tema claro",
+    "description": "Gris cálido suave en lugar de blanco: no deslumbra. El lima de marca en el botón, con texto oscuro.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-home",
+    "title": "Claro · Inicio",
+    "flow": "Tema claro",
+    "description": "Tarjetas un punto más claras que el fondo, separadas por luz y una sombra fina; medallas bloqueadas en gris perla.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-plan",
+    "title": "Claro · Plan",
+    "flow": "Tema claro",
+    "description": "Botones, día activo y sesiones en lima; textos y enlaces de acento en verde profundo para que se lean.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-progress",
+    "title": "Claro · Progreso",
+    "flow": "Tema claro",
+    "description": "La figura en trazo con los colores de carga, sobre el gris cálido.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-atlas",
+    "title": "Claro · Atlas",
+    "flow": "Tema claro",
+    "description": "Pestaña activa en lima, objetivos en verde profundo y barras de recuperación.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-exercise",
+    "title": "Claro · Ficha de ejercicio",
+    "flow": "Tema claro",
+    "description": "La ilustración en trazo oscuro sobre el halo lima.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "light-workout",
+    "title": "Claro · Entreno",
+    "flow": "Tema claro",
+    "description": "Campos en gris suave y «Finalizar» en lima.",
     "viewport": {
       "width": 786,
       "height": 1704

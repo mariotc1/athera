@@ -106,7 +106,7 @@ export const recoveryRule: CoachRule = (ctx) => {
         message: `Lo entrenaste hace ${latest.hoursSince} h y suele necesitar unas ${latest.windowHours} h. Valora hacer menos series o moverla a otro día.`,
         evidence: [
           ...conflicts.slice(0, 4).map((c) => `${t.muscles[c.muscle]}: listo ${readyWhen(c.readyAt!, ctx.now)}.`),
-          'Ventana orientativa según el tamaño del músculo, las series (los secundarios cuentan una fracción), el RIR y tu energía. Es una estimación.',
+          'Ventana orientativa según el tamaño del músculo, las series (los secundarios cuentan una fracción), lo duras que fueron (tu RIR o lo cerca de tu mejor marca) y tu energía. Es una estimación.',
         ],
         action: { label: 'Ver tu cuerpo', to: '/progreso' },
         priority: 80,

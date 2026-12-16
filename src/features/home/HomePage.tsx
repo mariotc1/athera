@@ -21,7 +21,7 @@ import { OfflineButton } from './components/OfflineButton';
 import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
 import { WeekAtAGlance } from './components/WeekAtAGlance';
 import { WeekDots } from './components/WeekDots';
-import { useAtlasBrief, useWeekRings } from './hooks/useHome';
+import { useAtlasBriefs, useWeekRings } from './hooks/useHome';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -50,7 +50,7 @@ export default function HomePage() {
     [sessions, nextWeek, today],
   );
   const rings = useWeekRings(prefs, weekStart, sessions);
-  const brief = useAtlasBrief(prefs, todaySessions, upcoming[0]);
+  const briefs = useAtlasBriefs(prefs, todaySessions, upcoming[0]);
 
   if (!prefs || !sessions || !todaySessions || !active || inProgress === undefined) return <PageSkeleton />;
 
@@ -78,9 +78,9 @@ export default function HomePage() {
           </div>
         );
       case 'coach':
-        return brief ? (
+        return briefs?.length ? (
           <div data-tour="atlas">
-            <AtlasCard brief={brief} />
+            <AtlasCard briefs={briefs} />
           </div>
         ) : null;
       case 'week':

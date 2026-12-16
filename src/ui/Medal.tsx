@@ -34,15 +34,15 @@ export function Medal({
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible">
         <defs>
           <linearGradient id={`rim${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={metal.light} />
-            <stop offset="0.45" stopColor={metal.mid} />
-            <stop offset="0.75" stopColor={metal.dark} />
-            <stop offset="1" stopColor={metal.mid} />
+            <stop offset="0" style={{ stopColor: metal.light }} />
+            <stop offset="0.45" style={{ stopColor: metal.mid }} />
+            <stop offset="0.75" style={{ stopColor: metal.dark }} />
+            <stop offset="1" style={{ stopColor: metal.mid }} />
           </linearGradient>
           <radialGradient id={`face${id}`} cx="0.35" cy="0.3" r="0.85">
-            <stop offset="0" stopColor={metal.light} stopOpacity={locked ? 0.25 : 0.9} />
-            <stop offset="0.5" stopColor={metal.mid} />
-            <stop offset="1" stopColor={metal.dark} />
+            <stop offset="0" style={{ stopColor: metal.light }} stopOpacity={locked ? 0.25 : 0.9} />
+            <stop offset="0.5" style={{ stopColor: metal.mid }} />
+            <stop offset="1" style={{ stopColor: metal.dark }} />
           </radialGradient>
           <linearGradient id={`shine${id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
@@ -52,11 +52,11 @@ export function Medal({
         {!locked ? <circle cx="50" cy="50" r="47" fill={metal.glow} opacity="0.28" style={{ filter: 'blur(6px)' }} /> : null}
         {/* Canto acuñado */}
         <circle cx="50" cy="50" r="46" fill={`url(#rim${id})`} />
-        <circle cx="50" cy="50" r="43.5" fill="none" stroke={metal.dark} strokeOpacity="0.55" strokeWidth="3" strokeDasharray="1.6 1.4" />
+        <circle cx="50" cy="50" r="43.5" fill="none" style={{ stroke: metal.dark }} strokeOpacity="0.55" strokeWidth="3" strokeDasharray="1.6 1.4" />
         {/* Anillo y cara */}
-        <circle cx="50" cy="50" r="39" fill={metal.dark} />
+        <circle cx="50" cy="50" r="39" style={{ fill: metal.dark }} />
         <circle cx="50" cy="50" r="37" fill={`url(#face${id})`} />
-        <circle cx="50" cy="50" r="31" fill="none" stroke={metal.light} strokeOpacity={locked ? 0.12 : 0.45} strokeWidth="0.8" />
+        <circle cx="50" cy="50" r="31" fill="none" style={{ stroke: metal.light }} strokeOpacity={locked ? 0.12 : 0.45} strokeWidth="0.8" />
         {/* Brillo */}
         {!locked ? <path d="M14 40 A37 37 0 0 1 60 13 L50 50 Z" fill={`url(#shine${id})`} /> : null}
         {progress !== undefined && locked && progress > 0 ? (

@@ -19,5 +19,6 @@ export const TIER_METAL: Record<Tier | 'locked', { light: string; mid: string; d
   gold: { light: '#fff6c2', mid: '#f2c230', dark: '#9a6400', ink: '#5b3a00', glow: '#ffd23f' },
   platinum: { light: '#ffffff', mid: '#bfe3f0', dark: '#4f8197', ink: '#1f4656', glow: '#a8e6ff' },
   titanium: { light: '#e7ffb8', mid: '#5f6672', dark: '#15181d', ink: '#c6f06a', glow: '#c6f06a' },
-  locked: { light: '#4a504c', mid: '#2c302d', dark: '#1a1c1b', ink: '#5f665f', glow: 'transparent' },
+  // Bloqueada: grafito en oscuro y gris perla en claro (variables del tema, ver index.css).
+  locked: { light: 'var(--medal-locked-light)', mid: 'var(--medal-locked-mid)', dark: 'var(--medal-locked-dark)', ink: 'var(--medal-locked-ink)', glow: 'transparent' },
 };

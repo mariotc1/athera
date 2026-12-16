@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f7f4",
-  "theme_color": "#f7f7f4",
+  "background_color": "#eceee8",
+  "theme_color": "#eceee8",
   "categories": [
     "health",
     "fitness",
