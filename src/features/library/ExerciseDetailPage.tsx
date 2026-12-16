@@ -8,8 +8,8 @@ import { Badge, Button, EmptyState, IconButton, PageHeader, PageSkeleton } from 
 import { useExercise, useFavoriteIds } from './hooks/useExercises';
 import { ExerciseFormSheet } from './components/ExerciseFormSheet';
 import { ExerciseHistoryPanel } from './components/ExerciseHistoryPanel';
-import { ExerciseTechnique, MuscleStrip } from './components/ExerciseTechnique';
-import { TechniqueFigure } from './components/ExerciseIllustration';
+import { ExerciseTechnique, MuscleChips } from './components/ExerciseTechnique';
+import { ExerciseHero } from './components/ExerciseIllustration';
 
 export default function ExerciseDetailPage() {
   const { id } = useParams();
@@ -62,7 +62,10 @@ export default function ExerciseDetailPage() {
           </div>
         ) : null}
       </div>
-      <div className="space-y-4 px-5 pb-6 lg:max-w-2xl lg:px-0">
+      <div className="space-y-5 px-5 pb-6 lg:max-w-2xl lg:px-0">
+        {/* El movimiento, protagonista y sin marco */}
+        <ExerciseHero exercise={exercise} />
+
         <header>
           {/* Favorito pegado al nombre, a mano del pulgar: no arriba del todo. */}
           <div className="-ml-2.5 flex items-center gap-1">
@@ -86,18 +89,13 @@ export default function ExerciseDetailPage() {
               {exercise.archived ? <Badge tone="warning" icon={<Archive className="size-3" />}>Archivado</Badge> : null}
             </div>
           ) : null}
+          <div className="mt-3">
+            <MuscleChips exercise={exercise} />
+          </div>
         </header>
 
-        {/* Cómo se ve el movimiento y, justo debajo, cómo se hace */}
-        <TechniqueFigure exercise={exercise} />
-
-        {/* La técnica, lo primero y sin desplegar */}
         <section aria-label="Cómo se hace" className="rounded-[24px] border border-border bg-surface/70 p-4">
           <ExerciseTechnique exercise={exercise} />
-        </section>
-
-        <section aria-label="Músculos implicados" className="rounded-[24px] border border-border bg-surface/70 px-4 py-3">
-          <MuscleStrip exercise={exercise} />
         </section>
 
         <ExerciseHistoryPanel exerciseId={exercise.id} />

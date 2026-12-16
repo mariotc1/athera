@@ -80,9 +80,9 @@ El icono de instalación, el favicon y el logotipo de la interfaz salen del mism
 
 ## Ilustraciones de técnica
 
-- 97 ilustraciones de dos posturas (inicio y final) para unos 100 ejercicios de la biblioteca, adaptadas de [Everkinetic](https://github.com/everkinetic/data) (Greg Priday) bajo **CC BY-SA 4.0**. Las versiones adaptadas (trazo sin fondo, coloreado según el tema) están en `public/ill/` con su `LICENSE.txt` y se comparten con la misma licencia. El crédito aparece bajo cada ilustración y en **Ajustes → Acerca de**.
-- Se regeneran con `node scripts/import-illustrations.mjs` (fijado a un commit concreto). La correspondencia ejercicio → ilustración está en `src/db/seed/illustrations.ts`; solo se asigna cuando el dibujo muestra el mismo movimiento.
-- No se precargan al instalar: cada una se guarda la primera vez que se ve y después funciona sin conexión. Si no carga, se usa la miniatura anatómica.
+- 127 de los 165 ejercicios de la biblioteca tienen ilustración (dos posturas, inicio y final, o una en cardio), adaptadas de [Everkinetic](https://github.com/everkinetic/data) (Greg Priday) bajo **CC BY-SA 4.0**. Las versiones adaptadas (trazo sin fondo, coloreado según el tema) están en `public/ill/` con su `LICENSE.txt` y se comparten con la misma licencia. El crédito está en **Ajustes → Acerca de**.
+- Se regeneran con `node scripts/import-illustrations.mjs` (SVG) y `python3 scripts/import-raster-illustrations.py` (dibujos que solo existen en PNG; requiere Pillow), ambos fijados a un commit concreto. La correspondencia ejercicio → ilustración está en `src/db/seed/illustrations.ts`: el mismo movimiento o una variante que se ve igual.
+- Los ejercicios sin dibujo muestran su figura anatómica en el mismo estilo de línea. No se precargan al instalar: cada ilustración se guarda la primera vez que se ve y después funciona sin conexión; si no carga, se usa la figura.
 - Los ejercicios propios pueden llevar una foto del usuario (reducida a ~900 px, guardada solo en el dispositivo e incluida en las copias) o la ilustración de un movimiento parecido.
 
 ## Datos y privacidad

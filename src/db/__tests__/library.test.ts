@@ -8,7 +8,7 @@ import { ILLUSTRATIONS } from '@/db/seed/illustrations';
 import { illustrationFrames } from '@/domain/illustration';
 
 /** Archivos de ilustración que se publican con la app. */
-const SHIPPED = new Set(Object.keys(import.meta.glob('/public/ill/*.svg')));
+const SHIPPED = new Set(Object.keys(import.meta.glob('/public/ill/*.{svg,png}')));
 
 describe('biblioteca integrada', () => {
   it('tiene identificadores únicos y nombres no vacíos', () => {

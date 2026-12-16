@@ -1,7 +1,8 @@
 /**
  * Ilustración de técnica de cada ejercicio integrado: id del ejercicio → referencia de imagen
- * (`ek:NNNN`, dos posturas de Everkinetic, CC BY-SA 4.0). Solo se asigna cuando el dibujo
- * muestra el mismo movimiento; si no hay uno fiel, el ejercicio se queda sin ilustración.
+ * (ver `illustrationFrames`; Everkinetic, CC BY-SA 4.0). Se asigna cuando el dibujo muestra el
+ * mismo movimiento o una variante que se ve igual (otro agarre, una o dos manos, polea o
+ * máquina con la misma trayectoria); si no hay ninguno fiel, se usa la figura anatómica.
  */
 export const ILLUSTRATIONS: Record<string, string> = {
   // Pecho
@@ -109,4 +110,36 @@ export const ILLUSTRATIONS: Record<string, string> = {
   'dumbbell-side-bend': 'ek:0294',
   'reverse-crunch': 'ek:0287',
   'flutter-kicks': 'ek:0116',
+  // Variantes que se ven igual y dibujos que solo existen en PNG.
+  'pec-deck': 'ekr:0047',
+  'incline-press-machine': 'ekr:0084',
+  'chin-up': 'ekr:0089',
+  'shoulder-press-dumbbell': 'ekr:0012',
+  'shoulder-press-machine': 'ekr:0003',
+  'arnold-press': 'ekr:0006',
+  'plank': 'ekr1:0108',
+  'lat-pulldown': 'ek:0096',
+  'barbell-row': 'ek:0026',
+  'dumbbell-row': 'ek:0024',
+  'machine-row': 'ek:0025',
+  'single-arm-cable-row': 'ek:0025',
+  'single-arm-row-machine': 'ek:0025',
+  'rear-delt-fly-dumbbell': 'ek:0032',
+  'reverse-fly-cable': 'ek:0035',
+  'overhead-triceps-extension-cable': 'ek:0177',
+  'single-arm-triceps-pushdown': 'ek:0166',
+  'cable-crunch': 'ek:0288',
+  'ab-wheel': 'ek:0286',
+  'single-leg-curl': 'ek:0120',
+  'single-leg-extension': 'ek:0142',
+  'pendulum-squat': 'ek:0123',
+  'glute-kickback-machine': 'ek:0112',
+  // Cardio
+  'running': 'ekr1:running',
+  'treadmill-run': 'ekr1:treadmill',
+  'walking': 'ekr1:walking',
+  'elliptical': 'ekr1:elliptical',
+  'rowing-machine': 'ekr1:rowing',
+  'cycling': 'ekr1:stationary-bike',
+  'swimming': 'ekr1:swimming',
 };

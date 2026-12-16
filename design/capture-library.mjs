@@ -12,7 +12,7 @@ const SCREENS = {
   library: ['Ejercicios · Por músculo', 'Recientes con tu última marca y una cuadrícula de grupos con su silueta: sin filas de filtros.'],
   'library-group': ['Ejercicios · Grupo', 'Al tocar un grupo: miniatura anatómica en cada ejercicio, equipo y tu última serie; el equipamiento como segundo filtro.'],
   'library-search': ['Ejercicios · Búsqueda', 'La búsqueda recorre toda la biblioteca y muestra músculo, equipo y tu última marca.'],
-  'exercise-detail': ['Ejercicio · Ficha', 'La ilustración del movimiento (inicio y final alternándose, con el color del tema) y debajo la técnica en pestañas, los músculos y tu historial.'],
+  'exercise-detail': ['Ejercicio · Ficha', 'El movimiento como protagonista (ilustración en bucle sobre un halo, o la figura en línea si no hay dibujo), el nombre, los músculos en chips, la técnica en pestañas y tu historial.'],
   'library-form': ['Ejercicio · Nuevo', 'Nombre, qué trabaja, equipo, cómo se apunta e imagen: una foto tuya (solo en tu móvil) o la ilustración de un movimiento parecido.'],
   'library-illustrations': ['Ejercicio · Elegir ilustración', 'Buscador y rejilla con las ilustraciones de la biblioteca para un ejercicio propio.'],
 };

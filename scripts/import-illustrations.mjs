@@ -51,8 +51,9 @@ fs.writeFileSync(
   path.join(out, 'LICENSE.txt'),
   `Ilustraciones de técnica adaptadas de Everkinetic (https://github.com/everkinetic/data, commit ${COMMIT}),
 creadas por Greg Priday / everkinetic.com y publicadas bajo Creative Commons Attribution-ShareAlike 4.0
-(https://creativecommons.org/licenses/by-sa/4.0/). Cambios: se elimina el fondo para colorear el trazo
-según el tema de ATHÉRA. Estas versiones adaptadas se distribuyen con la misma licencia CC BY-SA 4.0.
+(https://creativecommons.org/licenses/by-sa/4.0/). Los .svg salen de dist/svg y los .png de src/images-ai.
+Cambios: se elimina el fondo para colorear el trazo según el tema de ATHÉRA (los .png, además,
+recortados y reducidos). Estas versiones adaptadas se distribuyen con la misma licencia CC BY-SA 4.0.
 `,
 );
 console.log(`${done} ilustraciones (×2) en public/ill`);

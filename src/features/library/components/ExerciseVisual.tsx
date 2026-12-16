@@ -6,6 +6,7 @@ import { BodyMap } from '@/features/anatomy/BodyMap';
 import { BACK_MUSCLES, FRONT_MUSCLES } from '@/features/anatomy/assets/bodyMap';
 import { illustrationFrames } from '@/domain/illustration';
 import { ExerciseIllustration } from './ExerciseIllustration';
+import { LINE_BODY } from '../lineBody';
 import { useExercisePhoto } from '../hooks/useExercisePhoto';
 
 const LOWER = new Set<MuscleId>(['quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves']);
@@ -58,6 +59,7 @@ function renderIcon(e: Pick<Exercise, 'equipment' | 'category' | 'type'>, classN
 type VisualExercise = Pick<Exercise | ExerciseSnapshot, 'equipment' | 'category' | 'type'> & Partial<Pick<Exercise, 'id' | 'source' | 'imageRef' | 'primaryMuscles' | 'secondaryMuscles'>>;
 type Size = 'sm' | 'md' | 'lg';
 
+
 const BOX: Record<Size, string> = { sm: 'size-9 rounded-xl', md: 'size-11 rounded-[14px]', lg: 'size-16 rounded-[20px]' };
 
 /**
@@ -91,7 +93,8 @@ function Fallback({ exercise, size, className }: { exercise: VisualExercise; siz
   const muscles = exercise.type !== 'cardio' && exercise.category !== 'mobility' && exercise.primaryMuscles?.length ? exercise.primaryMuscles : null;
   if (muscles) {
     return (
-      <span className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-surface-2 ring-1 ring-border/60', BOX[size], className)} aria-hidden>
+      // En trazo, como las ilustraciones: el contorno con el color del texto y los músculos encendidos.
+      <span className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-surface-2 text-text ring-1 ring-border/60', BOX[size], className)} style={LINE_BODY} aria-hidden>
         <MuscleThumb primary={muscles} secondary={exercise.secondaryMuscles ?? []} />
       </span>
     );

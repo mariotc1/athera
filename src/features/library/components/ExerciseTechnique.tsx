@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { AlertTriangle, ChevronRight, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { Exercise, MuscleId } from '@/domain/types';
+import type { Exercise } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { Segmented, Sheet } from '@/ui';
-import { BodyMap } from '@/features/anatomy/BodyMap';
-import { TechniqueFigure } from './ExerciseIllustration';
+import { ExerciseHero } from './ExerciseIllustration';
 
 type Tab = 'steps' | 'tips' | 'mistakes';
 const TABS: { value: Tab; label: string; key: 'instructions' | 'tips' | 'commonMistakes' }[] = [
@@ -47,23 +46,23 @@ export function ExerciseTechnique({ exercise, className }: { exercise: Exercise;
   );
 }
 
-/** Los músculos en una línea: dos miniaturas (delante y detrás) y quién trabaja. */
-export function MuscleStrip({ exercise }: { exercise: Exercise }) {
+/** Los músculos en una línea de chips: los principales encendidos, los secundarios en contorno. */
+export function MuscleChips({ exercise }: { exercise: Pick<Exercise, 'primaryMuscles' | 'secondaryMuscles'> }) {
   if (!exercise.primaryMuscles.length) return null;
-  const fill = (m: MuscleId) =>
-    exercise.primaryMuscles.includes(m) ? 'var(--accent)' : exercise.secondaryMuscles.includes(m) ? 'var(--heat-2)' : 'var(--body-base)';
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex shrink-0 gap-1">
-        {(['front', 'back'] as const).map((v) => (
-          <BodyMap key={v} view={v} fill={fill} interactive={false} viewBox="10 0 180 425" className="h-24 w-auto" label="" />
-        ))}
-      </div>
-      <p className="min-w-0 text-caption text-text-2">
-        <span className="block font-semibold text-text">{exercise.primaryMuscles.map((m) => t.muscles[m]).join(', ')}</span>
-        {exercise.secondaryMuscles.length ? <span className="mt-0.5 block">También {exercise.secondaryMuscles.map((m) => t.muscles[m].toLowerCase()).join(', ')}</span> : null}
-      </p>
-    </div>
+    <ul className="flex flex-wrap gap-1.5" aria-label="Músculos">
+      {exercise.primaryMuscles.map((m) => (
+        <li key={m} className="flex h-7 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-caption font-semibold text-accent">
+          <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+          {t.muscles[m]}
+        </li>
+      ))}
+      {exercise.secondaryMuscles.map((m) => (
+        <li key={m} className="flex h-7 items-center rounded-full border border-border px-3 text-caption text-text-2">
+          {t.muscles[m]}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -73,8 +72,8 @@ export function TechniqueSheet({ exercise, onClose }: { exercise: Exercise | nul
     <Sheet open={!!exercise} onClose={onClose} title={exercise?.nameEs}>
       {exercise ? (
         <div className="space-y-4">
-          <TechniqueFigure exercise={exercise} />
-          <MuscleStrip exercise={exercise} />
+          <ExerciseHero exercise={exercise} compact />
+          <MuscleChips exercise={exercise} />
           <ExerciseTechnique exercise={exercise} />
           <Link to={`/ejercicios/${exercise.id}`} className="flex min-h-10 items-center justify-center gap-1 text-caption font-semibold text-accent">
             Ficha completa <ChevronRight className="size-3.5" aria-hidden />
