@@ -57,9 +57,11 @@
   --heat-2: #afcf72;
   --heat-3: #7ea83a;
   --heat-4: #4f7a18;
-  /* La figura del cuerpo, en trazo (como las ilustraciones de técnica): sin relleno y contorno fino. */
-  --body-base: transparent;
-  --body-stroke: color-mix(in srgb, var(--text) 42%, transparent);
+  /* La figura del cuerpo, en trazo como las ilustraciones: contorno fino y cada músculo con un
+     relleno muy suave, separado del siguiente por un hueco del color del fondo. */
+  --body-base: color-mix(in srgb, var(--text) 6%, transparent);
+  --body-stroke: color-mix(in srgb, var(--text) 38%, transparent);
+  --body-gap: var(--bg);
   --ring-days: #5f8a1b;
   --ring-sets: #0b8fb0;
   --ring-minutes: #6d4fe0;
@@ -98,8 +100,9 @@
   --heat-2: #4a6a28;
   --heat-3: #86b83e;
   --heat-4: #c6f06a;
-  --body-base: transparent;
-  --body-stroke: color-mix(in srgb, var(--text) 48%, transparent);
+  --body-base: color-mix(in srgb, var(--text) 7%, transparent);
+  --body-stroke: color-mix(in srgb, var(--text) 42%, transparent);
+  --body-gap: var(--bg);
   --ring-days: #c6f06a;
   --ring-sets: #4fd8f0;
   --ring-minutes: #a48bff;
@@ -299,3 +302,8 @@
   .ill-start { display: none; }
   .ill-end { animation: none; opacity: 1; }
 }
+
+/* La figura del cuerpo separa sus músculos con huecos del color del fondo: sobre una superficie,
+   el hueco toma el color de esa superficie para que no se vea como una raya oscura. */
+.bg-surface-2 { --body-gap: var(--surface-2); }
+.bg-surface { --body-gap: var(--surface); }
