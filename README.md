@@ -63,6 +63,10 @@ No requiere backend, base de datos ni variables de entorno.
 
 Desde la CLI: `npx vercel --prod`.
 
+### Analíticas de visitas
+
+La app incluye [Vercel Web Analytics](https://vercel.com/docs/analytics) (`@vercel/analytics`, componente `<Analytics />` en `src/main.tsx`). Para ver datos, activa *Analytics* en el proyecto de Vercel y despliega. Solo cuenta visitas y páginas vistas, sin cookies; nunca envía datos de entrenamiento. Sin conexión no envía nada.
+
 ### Variables de entorno
 
 Ninguna. La aplicación no usa claves ni servicios externos.
@@ -76,7 +80,7 @@ El icono de instalación, el favicon y el logotipo de la interfaz salen del mism
 
 ## Datos y privacidad
 
-- Todo se guarda localmente en IndexedDB; nada se envía a ningún servidor.
+- Todo se guarda localmente en IndexedDB; tus datos de entrenamiento nunca se envían a ningún servidor (las analíticas de Vercel solo cuentan visitas anónimas).
 - No hay sincronización entre dispositivos. Borrar los datos del navegador elimina tus datos: exporta copias desde **Perfil → Datos y copias**.
 - La app solicita almacenamiento persistente al navegador para reducir el riesgo de purgado.
 
