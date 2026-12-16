@@ -4,6 +4,11 @@ import { seedLibrary } from '@/db/seed/seedLibrary';
 import { exerciseRepository } from '@/db/repositories';
 import { EQUIPMENT, EXERCISE_CATEGORIES } from '@/domain/types';
 import { resetDb } from '@/test/db';
+import { ILLUSTRATIONS } from '@/db/seed/illustrations';
+import { illustrationFrames } from '@/domain/illustration';
+
+/** Archivos de ilustración que se publican con la app. */
+const SHIPPED = new Set(Object.keys(import.meta.glob('/public/ill/*.svg')));
 
 describe('biblioteca integrada', () => {
   it('tiene identificadores únicos y nombres no vacíos', () => {
@@ -26,6 +31,17 @@ describe('biblioteca integrada', () => {
       expect(overlap, e.id).toEqual([]);
       if (e.type !== 'cardio') expect(e.primaryMuscles.length, e.id).toBeGreaterThan(0);
     }
+  });
+
+  it('cada ilustración apunta a un ejercicio de la biblioteca y a sus dos posturas en public/ill', () => {
+    const ids = new Set(LIBRARY_EXERCISES.map((e) => e.id));
+    for (const [id, ref] of Object.entries(ILLUSTRATIONS)) {
+      expect(ids.has(id), id).toBe(true);
+      const frames = illustrationFrames(ref);
+      expect(frames, id).not.toBeNull();
+      for (const f of frames!) expect(SHIPPED.has(`/public${f}`), f).toBe(true);
+    }
+    expect(LIBRARY_EXERCISES.filter((e) => e.imageRef).length).toBe(Object.keys(ILLUSTRATIONS).length);
   });
 
   it('los ejercicios de cardio declaran su actividad', () => {

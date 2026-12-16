@@ -78,6 +78,13 @@ Ninguna. La aplicación no usa claves ni servicios externos.
 
 El icono de instalación, el favicon y el logotipo de la interfaz salen del mismo original (`scripts/assets/athera-logo.jpeg`). Los PNG de la PWA se regeneran con `node scripts/generate-icons.mjs`.
 
+## Ilustraciones de técnica
+
+- 97 ilustraciones de dos posturas (inicio y final) para unos 100 ejercicios de la biblioteca, adaptadas de [Everkinetic](https://github.com/everkinetic/data) (Greg Priday) bajo **CC BY-SA 4.0**. Las versiones adaptadas (trazo sin fondo, coloreado según el tema) están en `public/ill/` con su `LICENSE.txt` y se comparten con la misma licencia. El crédito aparece bajo cada ilustración y en **Ajustes → Acerca de**.
+- Se regeneran con `node scripts/import-illustrations.mjs` (fijado a un commit concreto). La correspondencia ejercicio → ilustración está en `src/db/seed/illustrations.ts`; solo se asigna cuando el dibujo muestra el mismo movimiento.
+- No se precargan al instalar: cada una se guarda la primera vez que se ve y después funciona sin conexión. Si no carga, se usa la miniatura anatómica.
+- Los ejercicios propios pueden llevar una foto del usuario (reducida a ~900 px, guardada solo en el dispositivo e incluida en las copias) o la ilustración de un movimiento parecido.
+
 ## Datos y privacidad
 
 - Todo se guarda localmente en IndexedDB; tus datos de entrenamiento nunca se envían a ningún servidor (las analíticas de Vercel solo cuentan visitas anónimas).

@@ -6,6 +6,7 @@ import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { Segmented, Sheet } from '@/ui';
 import { BodyMap } from '@/features/anatomy/BodyMap';
+import { TechniqueFigure } from './ExerciseIllustration';
 
 type Tab = 'steps' | 'tips' | 'mistakes';
 const TABS: { value: Tab; label: string; key: 'instructions' | 'tips' | 'commonMistakes' }[] = [
@@ -72,6 +73,7 @@ export function TechniqueSheet({ exercise, onClose }: { exercise: Exercise | nul
     <Sheet open={!!exercise} onClose={onClose} title={exercise?.nameEs}>
       {exercise ? (
         <div className="space-y-4">
+          <TechniqueFigure exercise={exercise} />
           <MuscleStrip exercise={exercise} />
           <ExerciseTechnique exercise={exercise} />
           <Link to={`/ejercicios/${exercise.id}`} className="flex min-h-10 items-center justify-center gap-1 text-caption font-semibold text-accent">

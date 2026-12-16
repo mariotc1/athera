@@ -1,4 +1,5 @@
 export { exerciseRepository } from './exerciseRepository';
+export { exercisePhotoRepository } from './exercisePhotoRepository';
 export { planRepository } from './planRepository';
 export { scheduleRepository } from './scheduleRepository';
 export { workoutRepository } from './workoutRepository';

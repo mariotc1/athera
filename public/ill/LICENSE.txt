@@ -1,0 +1,4 @@
+Ilustraciones de técnica adaptadas de Everkinetic (https://github.com/everkinetic/data, commit 6f3ce86eb79b17e7bbaf588b7960149725bc8fc7),
+creadas por Greg Priday / everkinetic.com y publicadas bajo Creative Commons Attribution-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Cambios: se elimina el fondo para colorear el trazo
+según el tema de ATHÉRA. Estas versiones adaptadas se distribuyen con la misma licencia CC BY-SA 4.0.

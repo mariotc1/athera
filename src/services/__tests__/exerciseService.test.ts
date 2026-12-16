@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { exerciseService } from '@/services/exerciseService';
-import { exerciseRepository, workoutRepository } from '@/db/repositories';
+import { exercisePhotoRepository, exerciseRepository, workoutRepository } from '@/db/repositories';
 import { seedLibrary } from '@/db/seed/seedLibrary';
 import { resetDb } from '@/test/db';
 import type { CustomExerciseInput } from '@/domain/schemas';
@@ -53,5 +53,17 @@ describe('ejercicios personalizados', () => {
     expect((await exerciseRepository.get(used.id))?.archived).toBe(true);
     expect((await exerciseRepository.listActive()).some((e) => e.id === used.id)).toBe(false);
     expect((await workoutRepository.getExercise('we1'))?.snapshot.nameEs).toBe('Remo en T');
+  });
+
+  it('guarda la ilustración elegida y la foto propia; al borrar el ejercicio, la foto se va con él', async () => {
+    const e = await exerciseService.createCustom({ ...input, imageRef: 'ek:0029' });
+    expect(e.imageRef).toBe('ek:0029');
+    await exerciseService.setPhoto(e.id, 'data:image/jpeg;base64,AAAA');
+    expect(await exercisePhotoRepository.get(e.id)).toBeDefined();
+    const edited = await exerciseService.updateCustom(e.id, input);
+    expect(edited.imageRef).toBeUndefined();
+    await expect(exerciseService.setPhoto('bench-press-barbell', 'data:image/jpeg;base64,AAAA')).rejects.toThrow();
+    expect(await exerciseService.removeCustom(e.id)).toBe('deleted');
+    expect(await exercisePhotoRepository.get(e.id)).toBeUndefined();
   });
 });

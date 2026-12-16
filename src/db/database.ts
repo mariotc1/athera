@@ -4,6 +4,7 @@ import type {
   BodyMeasurement,
   Exercise,
   ExerciseFavorite,
+  ExercisePhoto,
   ExerciseSet,
   PersonalRecord,
   ScheduledSession,
@@ -20,11 +21,12 @@ import type {
 export const DB_NAME = 'athera';
 
 /** Versión actual del esquema. Cada incremento necesita su bloque `version()` y un test de migración. */
-export const DB_SCHEMA_VERSION = 1;
+export const DB_SCHEMA_VERSION = 2;
 
 export class AtheraDatabase extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
   exerciseFavorites!: EntityTable<ExerciseFavorite, 'exerciseId'>;
+  exercisePhotos!: EntityTable<ExercisePhoto, 'exerciseId'>;
   plans!: EntityTable<TrainingPlan, 'id'>;
   sessionTemplates!: EntityTable<SessionTemplate, 'id'>;
   weeklySchedules!: EntityTable<WeeklySchedule, 'weekStart'>;
@@ -59,6 +61,8 @@ export class AtheraDatabase extends Dexie {
       preferences: 'id',
       appState: 'key',
     });
+    // v2: fotos propias de los ejercicios personalizados (tabla nueva; nada que transformar).
+    this.version(2).stores({ exercisePhotos: 'exerciseId' });
   }
 }
 
@@ -68,6 +72,7 @@ export const db = new AtheraDatabase();
 export const BACKUP_TABLES = [
   'exercises',
   'exerciseFavorites',
+  'exercisePhotos',
   'plans',
   'sessionTemplates',
   'weeklySchedules',

@@ -95,9 +95,9 @@
       <div class="kicker">Train with purpose</div>
       <h1>ATHÉRA</h1>
       <h2>Rediseño UI/UX · Pantallas y flujos</h2>
-      <p>Modo oscuro profundo, acento volt y una jerarquía pensada para decidir en segundos. 108 pantallas reales capturadas con emulación de iPhone 14 Pro.</p>
+      <p>Modo oscuro profundo, acento volt y una jerarquía pensada para decidir en segundos. 109 pantallas reales capturadas con emulación de iPhone 14 Pro.</p>
       <div class="meta-row">
-        <span class="pill accent">108 pantallas</span>
+        <span class="pill accent">109 pantallas</span>
         <span class="pill">12 flujos</span>
         <span class="pill">Diciembre 2026</span>
         <span class="pill">React · PWA · local-first</span>
@@ -282,27 +282,27 @@
         <h2>Inicio</h2>
         <p>El día de hoy en un vistazo: qué toca, cómo va la semana y qué dice Atlas.</p>
       </div>
-      <div class="steps">Inicio · Hecho por hoy<span class="arrow">→</span>Inicio · Tu resumen semanal<span class="arrow">→</span>Inicio · Sin plan<span class="arrow">→</span>Registrar entreno pasado<span class="arrow">→</span>Registro a posteriori<span class="arrow">→</span>Inicio<span class="arrow">→</span>Inicio · Tema claro</div>
+      <div class="steps">Inicio · Tu resumen semanal<span class="arrow">→</span>Inicio · Hecho por hoy<span class="arrow">→</span>Inicio · Sin plan<span class="arrow">→</span>Registrar entreno pasado<span class="arrow">→</span>Registro a posteriori<span class="arrow">→</span>Inicio<span class="arrow">→</span>Inicio · Tema claro</div>
       <div class="grid">
         
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/home-done.jpg" alt="Inicio · Hecho por hoy" />
-            </div>
-            <figcaption>
-              <span class="num">01</span>
-              <span class="name">Inicio · Hecho por hoy</span>
-              <span class="desc">Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.</span>
-            </figcaption>
-          </figure>
           <figure class="phone-card">
             <div class="phone">
               <img src="screens/home-week-review.jpg" alt="Inicio · Tu resumen semanal" />
             </div>
             <figcaption>
-              <span class="num">02</span>
+              <span class="num">01</span>
               <span class="name">Inicio · Tu resumen semanal</span>
               <span class="desc">Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/home-done.jpg" alt="Inicio · Hecho por hoy" />
+            </div>
+            <figcaption>
+              <span class="num">02</span>
+              <span class="name">Inicio · Hecho por hoy</span>
+              <span class="desc">Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.</span>
             </figcaption>
           </figure>
           <figure class="phone-card">
@@ -848,7 +848,7 @@
         <h2>Biblioteca</h2>
         <p>Encontrar el ejercicio correcto y entender su técnica.</p>
       </div>
-      <div class="steps">Ejercicios · Por músculo<span class="arrow">→</span>Ejercicios · Grupo<span class="arrow">→</span>Ejercicios · Búsqueda<span class="arrow">→</span>Ejercicio · Ficha<span class="arrow">→</span>Ejercicio · Nuevo</div>
+      <div class="steps">Ejercicios · Por músculo<span class="arrow">→</span>Ejercicios · Grupo<span class="arrow">→</span>Ejercicios · Búsqueda<span class="arrow">→</span>Ejercicio · Ficha<span class="arrow">→</span>Ejercicio · Elegir ilustración<span class="arrow">→</span>Ejercicio · Nuevo</div>
       <div class="grid">
         
           <figure class="phone-card">
@@ -888,7 +888,17 @@
             <figcaption>
               <span class="num">04</span>
               <span class="name">Ejercicio · Ficha</span>
-              <span class="desc">La técnica primero y sin desplegar: pasos, consejos y errores en pestañas. Debajo, los músculos en una línea y tu historial (última, mejor y próxima).</span>
+              <span class="desc">La ilustración del movimiento (inicio y final alternándose, con el color del tema) y debajo la técnica en pestañas, los músculos y tu historial.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/library-illustrations.jpg" alt="Ejercicio · Elegir ilustración" />
+            </div>
+            <figcaption>
+              <span class="num">05</span>
+              <span class="name">Ejercicio · Elegir ilustración</span>
+              <span class="desc">Buscador y rejilla con las ilustraciones de la biblioteca para un ejercicio propio.</span>
             </figcaption>
           </figure>
           <figure class="phone-card">
@@ -896,9 +906,9 @@
               <img src="screens/library-form.jpg" alt="Ejercicio · Nuevo" />
             </div>
             <figcaption>
-              <span class="num">05</span>
+              <span class="num">06</span>
               <span class="name">Ejercicio · Nuevo</span>
-              <span class="desc">Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».</span>
+              <span class="desc">Nombre, qué trabaja, equipo, cómo se apunta e imagen: una foto tuya (solo en tu móvil) o la ilustración de un movimiento parecido.</span>
             </figcaption>
           </figure>
       </div>
@@ -1010,45 +1020,15 @@
         <h2>Coach</h2>
         <p>Atlas responde a tres preguntas con tus datos: qué hago hoy, cómo voy y qué mejoro. Cada respuesta, en su bocadillo; los datos, al tocar.</p>
       </div>
-      <div class="steps">Tu semana con Atlas<span class="arrow">→</span>Tu semana · ¿Repetimos?<span class="arrow">→</span>Tu semana como plan<span class="arrow">→</span>Atlas · Sin datos<span class="arrow">→</span>Atlas · Con pocos datos<span class="arrow">→</span>Atlas · ¿Qué hago hoy?<span class="arrow">→</span>Atlas · Cómo piensa<span class="arrow">→</span>Atlas · ¿Cómo voy?<span class="arrow">→</span>Atlas · ¿Qué mejoro?</div>
+      <div class="steps">Atlas · Sin datos<span class="arrow">→</span>Atlas · Con pocos datos<span class="arrow">→</span>Atlas · ¿Qué hago hoy?<span class="arrow">→</span>Atlas · Cómo piensa<span class="arrow">→</span>Atlas · ¿Cómo voy?<span class="arrow">→</span>Atlas · ¿Qué mejoro?<span class="arrow">→</span>Tu semana con Atlas<span class="arrow">→</span>Tu semana · ¿Repetimos?<span class="arrow">→</span>Tu semana como plan</div>
       <div class="grid">
         
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/weekly-review.jpg" alt="Tu semana con Atlas" />
-            </div>
-            <figcaption>
-              <span class="num">01</span>
-              <span class="name">Tu semana con Atlas</span>
-              <span class="desc">Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/weekly-review-offer.jpg" alt="Tu semana · ¿Repetimos?" />
-            </div>
-            <figcaption>
-              <span class="num">02</span>
-              <span class="name">Tu semana · ¿Repetimos?</span>
-              <span class="desc">Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/week-offer-sheet.jpg" alt="Tu semana como plan" />
-            </div>
-            <figcaption>
-              <span class="num">03</span>
-              <span class="name">Tu semana como plan</span>
-              <span class="desc">Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.</span>
-            </figcaption>
-          </figure>
           <figure class="phone-card">
             <div class="phone">
               <img src="screens/coach-empty.jpg" alt="Atlas · Sin datos" />
             </div>
             <figcaption>
-              <span class="num">04</span>
+              <span class="num">01</span>
               <span class="name">Atlas · Sin datos</span>
               <span class="desc">Las tres preguntas que responderá con tus datos y un botón al plan: nada de consejos inventados.</span>
             </figcaption>
@@ -1058,7 +1038,7 @@
               <img src="screens/coach-early.jpg" alt="Atlas · Con pocos datos" />
             </div>
             <figcaption>
-              <span class="num">05</span>
+              <span class="num">02</span>
               <span class="name">Atlas · Con pocos datos</span>
               <span class="desc">Con un solo entreno no presume de «todo en orden»: dice cuántos entrenos le faltan para opinar.</span>
             </figcaption>
@@ -1068,7 +1048,7 @@
               <img src="screens/coach.jpg" alt="Atlas · ¿Qué hago hoy?" />
             </div>
             <figcaption>
-              <span class="num">06</span>
+              <span class="num">03</span>
               <span class="name">Atlas · ¿Qué hago hoy?</span>
               <span class="desc">Tres pestañas compactas con su resumen (sesión de hoy, cuántas cosas van a más, cuántos ajustes). Debajo, lo que toca superar y cada músculo con su barra de recuperación.</span>
             </figcaption>
@@ -1078,7 +1058,7 @@
               <img src="screens/coach-info.jpg" alt="Atlas · Cómo piensa" />
             </div>
             <figcaption>
-              <span class="num">07</span>
+              <span class="num">04</span>
               <span class="name">Atlas · Cómo piensa</span>
               <span class="desc">De dónde salen sus respuestas y por qué fiarse: tus datos, criterios de entrenador, pruebas en cada consejo y nada sale del móvil.</span>
             </figcaption>
@@ -1088,7 +1068,7 @@
               <img src="screens/coach-progress.jpg" alt="Atlas · ¿Cómo voy?" />
             </div>
             <figcaption>
-              <span class="num">08</span>
+              <span class="num">05</span>
               <span class="name">Atlas · ¿Cómo voy?</span>
               <span class="desc">Lo que va a más, con la semana como contexto. Cada observación se despliega para ver sus datos.</span>
             </figcaption>
@@ -1098,9 +1078,39 @@
               <img src="screens/coach-improve.jpg" alt="Atlas · ¿Qué mejoro?" />
             </div>
             <figcaption>
-              <span class="num">09</span>
+              <span class="num">06</span>
               <span class="name">Atlas · ¿Qué mejoro?</span>
               <span class="desc">Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/weekly-review.jpg" alt="Tu semana con Atlas" />
+            </div>
+            <figcaption>
+              <span class="num">07</span>
+              <span class="name">Tu semana con Atlas</span>
+              <span class="desc">Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/weekly-review-offer.jpg" alt="Tu semana · ¿Repetimos?" />
+            </div>
+            <figcaption>
+              <span class="num">08</span>
+              <span class="name">Tu semana · ¿Repetimos?</span>
+              <span class="desc">Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/week-offer-sheet.jpg" alt="Tu semana como plan" />
+            </div>
+            <figcaption>
+              <span class="num">09</span>
+              <span class="name">Tu semana como plan</span>
+              <span class="desc">Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.</span>
             </figcaption>
           </figure>
       </div>
@@ -1152,65 +1162,15 @@
         <h2>Perfil</h2>
         <p>Identidad, objetivos, medidas y control total de los datos.</p>
       </div>
-      <div class="steps">Apuntar medida<span class="arrow">→</span>Tu cuerpo<span class="arrow">→</span>Datos<span class="arrow">→</span>Descarga ATHÉRA<span class="arrow">→</span>Acerca de ATHÉRA<span class="arrow">→</span>Nueva medalla · Se viene…<span class="arrow">→</span>Nueva medalla · Revelación<span class="arrow">→</span>Inicio · Tu semana y tus logros<span class="arrow">→</span>Tus objetivos<span class="arrow">→</span>Nuevo objetivo<span class="arrow">→</span>Logros<span class="arrow">→</span>Logro · Niveles<span class="arrow">→</span>Perfil<span class="arrow">→</span>Tu avatar<span class="arrow">→</span>Ajustes<span class="arrow">→</span>Ajustes · Entrenamiento<span class="arrow">→</span>Racha · Celebración</div>
+      <div class="steps">Nueva medalla · Se viene…<span class="arrow">→</span>Nueva medalla · Revelación<span class="arrow">→</span>Inicio · Tu semana y tus logros<span class="arrow">→</span>Tus objetivos<span class="arrow">→</span>Nuevo objetivo<span class="arrow">→</span>Logros<span class="arrow">→</span>Logro · Niveles<span class="arrow">→</span>Perfil<span class="arrow">→</span>Tu avatar<span class="arrow">→</span>Ajustes<span class="arrow">→</span>Ajustes · Entrenamiento<span class="arrow">→</span>Racha · Celebración<span class="arrow">→</span>Apuntar medida<span class="arrow">→</span>Tu cuerpo<span class="arrow">→</span>Datos<span class="arrow">→</span>Descarga ATHÉRA<span class="arrow">→</span>Acerca de ATHÉRA</div>
       <div class="grid">
         
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/profile-measurement-sheet.jpg" alt="Apuntar medida" />
-            </div>
-            <figcaption>
-              <span class="num">01</span>
-              <span class="name">Apuntar medida</span>
-              <span class="desc">El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/profile-measurements.jpg" alt="Tu cuerpo" />
-            </div>
-            <figcaption>
-              <span class="num">02</span>
-              <span class="name">Tu cuerpo</span>
-              <span class="desc">Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/profile-data.jpg" alt="Datos" />
-            </div>
-            <figcaption>
-              <span class="num">03</span>
-              <span class="name">Datos</span>
-              <span class="desc">Copia de seguridad, restauración y almacenamiento local.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/profile-install-guide.jpg" alt="Descarga ATHÉRA" />
-            </div>
-            <figcaption>
-              <span class="num">04</span>
-              <span class="name">Descarga ATHÉRA</span>
-              <span class="desc">Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.</span>
-            </figcaption>
-          </figure>
-          <figure class="phone-card">
-            <div class="phone">
-              <img src="screens/profile-about.jpg" alt="Acerca de ATHÉRA" />
-            </div>
-            <figcaption>
-              <span class="num">05</span>
-              <span class="name">Acerca de ATHÉRA</span>
-              <span class="desc">Versión, filosofía local-first y privacidad de los datos.</span>
-            </figcaption>
-          </figure>
           <figure class="phone-card">
             <div class="phone">
               <img src="screens/medal-charge.jpg" alt="Nueva medalla · Se viene…" />
             </div>
             <figcaption>
-              <span class="num">06</span>
+              <span class="num">01</span>
               <span class="name">Nueva medalla · Se viene…</span>
               <span class="desc">Al terminar: la pantalla se oscurece, crece el halo del nivel y la medalla gira en silueta.</span>
             </figcaption>
@@ -1220,7 +1180,7 @@
               <img src="screens/medal-reveal.jpg" alt="Nueva medalla · Revelación" />
             </div>
             <figcaption>
-              <span class="num">07</span>
+              <span class="num">02</span>
               <span class="name">Nueva medalla · Revelación</span>
               <span class="desc">Giro, onda, partículas y vibración; el nivel, la familia y lo conseguido.</span>
             </figcaption>
@@ -1230,7 +1190,7 @@
               <img src="screens/home-goals.jpg" alt="Inicio · Tu semana y tus logros" />
             </div>
             <figcaption>
-              <span class="num">08</span>
+              <span class="num">03</span>
               <span class="name">Inicio · Tu semana y tus logros</span>
               <span class="desc">Los anillos y la medalla que persigues, lado a lado y del mismo tamaño, con una sola cifra; el detalle, a un toque.</span>
             </figcaption>
@@ -1240,7 +1200,7 @@
               <img src="screens/goals.jpg" alt="Tus objetivos" />
             </div>
             <figcaption>
-              <span class="num">09</span>
+              <span class="num">04</span>
               <span class="name">Tus objetivos</span>
               <span class="desc">Los anillos en grande, los fijos (días y minutos) y hasta cuatro objetivos propios.</span>
             </figcaption>
@@ -1250,7 +1210,7 @@
               <img src="screens/goals-add.jpg" alt="Nuevo objetivo" />
             </div>
             <figcaption>
-              <span class="num">10</span>
+              <span class="num">05</span>
               <span class="name">Nuevo objetivo</span>
               <span class="desc">Fuerza, cardio o un músculo concreto, y cuántas veces a la semana.</span>
             </figcaption>
@@ -1260,7 +1220,7 @@
               <img src="screens/achievements.jpg" alt="Logros" />
             </div>
             <figcaption>
-              <span class="num">11</span>
+              <span class="num">06</span>
               <span class="name">Logros</span>
               <span class="desc">Ocho medallas que suben de bronce a titanio; cuánto falta para el siguiente nivel.</span>
             </figcaption>
@@ -1270,7 +1230,7 @@
               <img src="screens/achievement-tiers.jpg" alt="Logro · Niveles" />
             </div>
             <figcaption>
-              <span class="num">12</span>
+              <span class="num">07</span>
               <span class="name">Logro · Niveles</span>
               <span class="desc">Los cinco niveles de una medalla, lo que pide cada uno y cuándo lo conseguiste.</span>
             </figcaption>
@@ -1280,7 +1240,7 @@
               <img src="screens/profile.jpg" alt="Perfil" />
             </div>
             <figcaption>
-              <span class="num">13</span>
+              <span class="num">08</span>
               <span class="name">Perfil</span>
               <span class="desc">Tú en una línea: avatar, nombre y, a la derecha, descargar (solo en la web), sol / luna y ajustes; racha, entrenos y medallas en tres píldoras. Luego tu cuerpo, tus objetivos y tus medallas.</span>
             </figcaption>
@@ -1290,7 +1250,7 @@
               <img src="screens/profile-avatar.jpg" alt="Tu avatar" />
             </div>
             <figcaption>
-              <span class="num">14</span>
+              <span class="num">09</span>
               <span class="name">Tu avatar</span>
               <span class="desc">Tu inicial, Atlas, un icono o una foto tuya, sobre el color que elijas. Se guarda al tocar.</span>
             </figcaption>
@@ -1300,7 +1260,7 @@
               <img src="screens/settings.jpg" alt="Ajustes" />
             </div>
             <figcaption>
-              <span class="num">15</span>
+              <span class="num">10</span>
               <span class="name">Ajustes</span>
               <span class="desc">Sin abrumar: arriba tu nombre, experiencia y objetivos; la apariencia con miniaturas y el icono claro u oscuro; el resto en filas que dicen lo que tienes puesto.</span>
             </figcaption>
@@ -1310,7 +1270,7 @@
               <img src="screens/settings-training.jpg" alt="Ajustes · Entrenamiento" />
             </div>
             <figcaption>
-              <span class="num">16</span>
+              <span class="num">11</span>
               <span class="name">Ajustes · Entrenamiento</span>
               <span class="desc">Unidades, días, descanso, altura, sonido y avisos, en su propia hoja.</span>
             </figcaption>
@@ -1320,9 +1280,59 @@
               <img src="screens/streak-celebration.jpg" alt="Racha · Celebración" />
             </div>
             <figcaption>
-              <span class="num">17</span>
+              <span class="num">12</span>
               <span class="name">Racha · Celebración</span>
               <span class="desc">Con el entreno que cumple tu objetivo de la semana: prende la llama, el número de semanas sube y la cadena suma un eslabón.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/profile-measurement-sheet.jpg" alt="Apuntar medida" />
+            </div>
+            <figcaption>
+              <span class="num">13</span>
+              <span class="name">Apuntar medida</span>
+              <span class="desc">El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/profile-measurements.jpg" alt="Tu cuerpo" />
+            </div>
+            <figcaption>
+              <span class="num">14</span>
+              <span class="name">Tu cuerpo</span>
+              <span class="desc">Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/profile-data.jpg" alt="Datos" />
+            </div>
+            <figcaption>
+              <span class="num">15</span>
+              <span class="name">Datos</span>
+              <span class="desc">Copia de seguridad, restauración y almacenamiento local.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/profile-install-guide.jpg" alt="Descarga ATHÉRA" />
+            </div>
+            <figcaption>
+              <span class="num">16</span>
+              <span class="name">Descarga ATHÉRA</span>
+              <span class="desc">Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.</span>
+            </figcaption>
+          </figure>
+          <figure class="phone-card">
+            <div class="phone">
+              <img src="screens/profile-about.jpg" alt="Acerca de ATHÉRA" />
+            </div>
+            <figcaption>
+              <span class="num">17</span>
+              <span class="name">Acerca de ATHÉRA</span>
+              <span class="desc">Versión, filosofía local-first y privacidad de los datos.</span>
             </figcaption>
           </figure>
       </div>

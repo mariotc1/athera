@@ -16,6 +16,7 @@ describe('esquema de base de datos', () => {
         'appState',
         'bodyMeasurements',
         'exerciseFavorites',
+        'exercisePhotos',
         'exerciseSets',
         'exercises',
         'goals',
@@ -42,6 +43,26 @@ describe('esquema de base de datos', () => {
     await second.open();
     expect(await second.goals.get('g1')).toMatchObject({ target: 3 });
     second.close();
+    await Dexie.delete(name);
+  });
+});
+
+describe('migraciones', () => {
+  it('v1 → v2: añade las fotos de ejercicios sin tocar los datos existentes', async () => {
+    const name = `athera-v1-${Math.random()}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({ exercises: 'id, source, category, *primaryMuscles, *equipment, archived, nameEs', goals: 'id, active' });
+    await v1.open();
+    await v1.table('goals').put({ id: 'g1', type: 'active_days', target: 4, active: true, createdAt: '2026-01-01T00:00:00.000Z' });
+    v1.close();
+
+    const current = new AtheraDatabase(name);
+    await current.open();
+    expect(current.verno).toBe(2);
+    expect(await current.goals.get('g1')).toMatchObject({ target: 4 });
+    await current.exercisePhotos.put({ exerciseId: 'custom-1', dataUrl: 'data:image/jpeg;base64,AAAA', updatedAt: '2026-01-01T00:00:00.000Z' });
+    expect(await current.exercisePhotos.count()).toBe(1);
+    current.close();
     await Dexie.delete(name);
   });
 });

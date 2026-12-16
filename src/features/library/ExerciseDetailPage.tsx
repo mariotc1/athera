@@ -9,6 +9,7 @@ import { useExercise, useFavoriteIds } from './hooks/useExercises';
 import { ExerciseFormSheet } from './components/ExerciseFormSheet';
 import { ExerciseHistoryPanel } from './components/ExerciseHistoryPanel';
 import { ExerciseTechnique, MuscleStrip } from './components/ExerciseTechnique';
+import { TechniqueFigure } from './components/ExerciseIllustration';
 
 export default function ExerciseDetailPage() {
   const { id } = useParams();
@@ -86,6 +87,9 @@ export default function ExerciseDetailPage() {
             </div>
           ) : null}
         </header>
+
+        {/* Cómo se ve el movimiento y, justo debajo, cómo se hace */}
+        <TechniqueFigure exercise={exercise} />
 
         {/* La técnica, lo primero y sin desplegar */}
         <section aria-label="Cómo se hace" className="rounded-[24px] border border-border bg-surface/70 p-4">

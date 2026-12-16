@@ -272,3 +272,29 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Ilustraciones de técnica: el trazo se pinta con el color del texto (máscara) y las dos
+   posturas se alternan con un fundido, como un gesto en bucle. */
+.ill-frame {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--ill) center / contain no-repeat;
+  mask: var(--ill) center / contain no-repeat;
+}
+@keyframes ill-start {
+  0%, 40% { opacity: 1; }
+  50%, 90% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes ill-end {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ill-start { animation: ill-start 2.8s ease-in-out infinite; }
+.ill-end { animation: ill-end 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ill-start { display: none; }
+  .ill-end { animation: none; opacity: 1; }
+}

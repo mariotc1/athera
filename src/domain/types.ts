@@ -124,7 +124,10 @@ export interface Exercise {
   instructions: string[];
   tips: string[];
   commonMistakes: string[];
-  /** Referencia opcional a una imagen con licencia válida. Si falla, se usa la miniatura anatómica. */
+  /**
+   * Ilustración de técnica (`ek:NNNN`, ver `illustrationFrames`). Si falta o no carga, se usa la
+   * miniatura anatómica. Las fotos propias de un ejercicio viven aparte (`ExercisePhoto`).
+   */
   imageRef?: string;
   defaultRestSec: number;
   /** Los ejercicios personalizados con historial se archivan en lugar de borrarse. */
@@ -142,6 +145,14 @@ export interface ExerciseSnapshot {
   equipment: Equipment[];
   type: ExerciseType;
   cardioActivity?: CardioActivity;
+}
+
+/** Foto propia de un ejercicio personalizado: reducida y guardada solo en este dispositivo. */
+export interface ExercisePhoto {
+  exerciseId: string;
+  /** Imagen JPEG como data URL (unos 900 px de lado como mucho). */
+  dataUrl: string;
+  updatedAt: IsoInstant;
 }
 
 export interface ExerciseFavorite {

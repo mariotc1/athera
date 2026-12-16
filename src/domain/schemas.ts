@@ -22,6 +22,8 @@ export const customExerciseSchema = z
     instructions: lines.default([]),
     tips: lines.default([]),
     commonMistakes: lines.default([]),
+    /** Ilustración elegida del catálogo (`ek:NNNN`); la foto propia se guarda aparte. */
+    imageRef: z.string().regex(/^ek:\d{4}$/).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.type !== 'cardio' && v.category !== 'mobility' && v.primaryMuscles.length === 0) {
