@@ -114,8 +114,6 @@ test('el entreno y el mes se comparten como imagen generada en el móvil', async
   const preview = page.getByRole('img', { name: /Vista previa/ });
   await expect(preview).toBeVisible();
   expect(await preview.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, 1920]);
-  await page.getByRole('switch', { name: /Ocultar pesos/ }).click();
-  await expect(page.getByRole('switch', { name: /Ocultar pesos/ })).toHaveAttribute('aria-checked', 'true');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /Compartir$|Descargar imagen/ }).click();
   expect((await download).suggestedFilename()).toMatch(/^athera-\d{4}-\d{2}-\d{2}\.png$/);

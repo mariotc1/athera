@@ -231,7 +231,7 @@ export default function WorkoutSummaryPage() {
         title="Compartir tu entreno"
         fileName={`athera-${workout.date}.png`}
         text={`Hoy he entrenado ${workout.name} con ATHÉRA. Pruébala:`}
-        build={(hideWeights) => (shareData ? workoutCard(workout, shareData, { unit, figure: prefs?.bodyFigure ?? 'male', hideWeights }) : null)}
+        build={() => (shareData ? workoutCard(workout, shareData, { figure: prefs?.bodyFigure ?? 'male' }) : null)}
       />
     </div>
   );

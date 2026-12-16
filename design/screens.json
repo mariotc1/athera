@@ -1473,7 +1473,7 @@
     "id": "share-workout",
     "title": "Compartir · Entreno",
     "flow": "Compartir",
-    "description": "Vista previa de la historia (1080 × 1920): músculos trabajados, tiempo, series y volumen. Se comparte con la hoja nativa (Instagram, WhatsApp…).",
+    "description": "Vista previa de la historia (1080 × 1920): qué es de un vistazo, músculos por carga, repeticiones, tiempo y series. Se comparte con la hoja nativa y el enlace a la app.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1487,7 +1487,7 @@
     "id": "share-week",
     "title": "Compartir · Semana",
     "flow": "Compartir",
-    "description": "Desde el resumen semanal: días entrenados, músculos de la semana, horas en el gym y medallas o récords.",
+    "description": "Desde el final del resumen semanal: días entrenados frente a tu objetivo, músculos de la semana, horas en el gym y medallas o récords.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1501,7 +1501,7 @@
     "id": "share-month",
     "title": "Compartir · Mes",
     "flow": "Compartir",
-    "description": "Desde el historial: el calendario del mes encendido, horas, días activos, volumen y racha.",
+    "description": "Desde el final del historial: el calendario del mes encendido, horas en el gym, series y medallas.",
     "viewport": {
       "width": 786,
       "height": 1704

@@ -317,11 +317,16 @@ async function achievements(ctx: CanvasRenderingContext2D, medals: CardMedal[], 
     shown.forEach((m, i) => {
       const img = images[i];
       if (!img) return;
-      ctx.save();
-      ctx.shadowColor = TIER_METAL[m.tier].glow;
-      ctx.shadowBlur = 30;
-      ctx.drawImage(img, CX - total / 2 + i * (size + gap), top, size, size);
-      ctx.restore();
+      const x = CX - total / 2 + i * (size + gap);
+      // Halo redondo del color del metal (la sombra del canvas sigue el cuadrado de la imagen).
+      const halo = ctx.createRadialGradient(x + size / 2, top + size / 2, size * 0.42, x + size / 2, top + size / 2, size * 0.72);
+      halo.addColorStop(0, `${TIER_METAL[m.tier].glow}59`);
+      halo.addColorStop(1, `${TIER_METAL[m.tier].glow}00`);
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x + size / 2, top + size / 2, size * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(img, x, top, size, size);
     });
     ctx.font = font(600, 30);
     ctx.fillStyle = C.text2;

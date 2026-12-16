@@ -83,11 +83,6 @@ export default function WorkoutDetailPage() {
           subtitle={groups.length ? groups.map((g) => t.groups[g]).join(' · ') : undefined}
           actions={
             <>
-              {workout.status === 'completed' ? (
-                <IconButton label="Compartir entreno" onClick={() => setShareOpen(true)}>
-                  <Share className="size-5" />
-                </IconButton>
-              ) : null}
               <IconButton
                 label="Editar nombre y notas"
                 onClick={() => {
@@ -209,6 +204,12 @@ export default function WorkoutDetailPage() {
               })}
             </div>
           </section>
+          {/* Compartir, al final: primero se repasa el entreno. */}
+          {workout.status === 'completed' ? (
+            <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)} className="mb-6">
+              Compartir este entreno
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -245,7 +246,7 @@ export default function WorkoutDetailPage() {
         title="Compartir tu entreno"
         fileName={`athera-${workout.date}.png`}
         text={`He entrenado ${workout.name} con ATHÉRA. Pruébala:`}
-        build={(hideWeights) => (shareData ? workoutCard(workout, shareData, { unit, figure: prefs?.bodyFigure ?? 'male', hideWeights }) : null)}
+        build={() => (shareData ? workoutCard(workout, shareData, { figure: prefs?.bodyFigure ?? 'male' }) : null)}
       />
     </div>
   );

@@ -7,7 +7,7 @@ import { shouldOfferWeekAsPlan, weekAsPlan } from '@/domain/weekAsPlan';
 import { reviewedWeek, weekLabelOf, weeklyReview, type WeeklyReview } from '@/domain/weeklyReview';
 import { cn } from '@/lib/cn';
 import { formatDateKey, formatDurationShort } from '@/lib/format';
-import { Button, HeroGlow, IconButton, PageHeader, PageSkeleton } from '@/ui';
+import { Button, HeroGlow, PageHeader, PageSkeleton } from '@/ui';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { weekCard } from '@/features/share/cards';
 import { useShareStats } from '@/features/share/useShareStats';
@@ -73,15 +73,7 @@ export default function WeeklyReviewPage() {
     <div className="relative">
       <HeroGlow height={340} />
       <div className="relative pb-6">
-        <PageHeader back eyebrow={`${formatDateKey(weekStart, "d 'de' MMM")} – ${formatDateKey(addDaysKey(weekStart, 6), "d 'de' MMM")}`} title={weekLabelOf(weekStart, today)}
-          actions={
-            review.days ? (
-              <IconButton label="Compartir mi semana" onClick={() => setShareOpen(true)}>
-                <Share className="size-5" />
-              </IconButton>
-            ) : null
-          }
-        />
+        <PageHeader back eyebrow={`${formatDateKey(weekStart, "d 'de' MMM")} – ${formatDateKey(addDaysKey(weekStart, 6), "d 'de' MMM")}`} title={weekLabelOf(weekStart, today)} />
         <div className="space-y-5 px-5 lg:px-0">
           <section aria-label="Veredicto de Atlas" className="flex items-end gap-3">
             <motion.div initial={reduce ? false : { scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 360, damping: 18 }}>
@@ -148,6 +140,13 @@ export default function WeeklyReviewPage() {
               </Button>
             </section>
           ) : null}
+
+          {/* Compartir, al final: primero se lee la semana. */}
+          {review.days ? (
+            <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)}>
+              Compartir mi semana
+            </Button>
+          ) : null}
         </div>
       </div>
       <SaveWeekSheet open={saveOpen} onClose={() => setSaveOpen(false)} sessions={weekSessions} />
@@ -157,7 +156,7 @@ export default function WeeklyReviewPage() {
         title="Compartir tu semana"
         fileName={`athera-semana-${weekStart}.png`}
         text="Mi semana de entreno con ATHÉRA. Pruébala:"
-        build={(hideWeights) => (shareData && prefs ? weekCard(weekStart, shareData, prefs.weeklyActiveTarget, { unit: prefs.weightUnit, figure: prefs.bodyFigure ?? 'male', hideWeights }) : null)}
+        build={() => (shareData && prefs ? weekCard(weekStart, shareData, prefs.weeklyActiveTarget, { figure: prefs.bodyFigure ?? 'male' }) : null)}
       />
     </div>
   );

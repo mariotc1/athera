@@ -87,11 +87,6 @@ export default function HistoryPage() {
           <div className="rounded-[24px] border border-border bg-surface/70 p-3.5">
             <MonthCalendar year={view.y} month={view.m} activity={activity} selected={selected} onSelect={(d) => setPicked(d === selected ? null : d)} today={today} />
           </div>
-          {monthDone.length ? (
-            <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)}>
-              Compartir mi {formatDateKey(`${monthPrefix}-01`, 'MMMM')}
-            </Button>
-          ) : null}
         </div>
 
         <section aria-live="polite" className="space-y-2">
@@ -127,6 +122,12 @@ export default function HistoryPage() {
             <p className="px-1 text-center text-caption text-text-3">Toca un día para ver su entreno.</p>
           )}
         </section>
+        {/* Compartir, al final: primero se mira el mes. */}
+        {monthDone.length ? (
+          <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)} className="lg:col-start-2">
+            Compartir mi {formatDateKey(`${monthPrefix}-01`, 'MMMM')}
+          </Button>
+        ) : null}
       </div>
       <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
       <ShareSheet
@@ -135,8 +136,8 @@ export default function HistoryPage() {
         title="Compartir tu mes"
         fileName={`athera-${monthPrefix}.png`}
         text="Mi mes de entreno con ATHÉRA. Pruébala:"
-        build={(hideWeights) =>
-          shareData ? monthCard(view.y, view.m, shareData, monthPrefix === today.slice(0, 7) ? (streak?.current ?? 0) : 0, { unit, figure: prefs?.bodyFigure ?? 'male', hideWeights }) : null
+        build={() =>
+          shareData ? monthCard(view.y, view.m, shareData, monthPrefix === today.slice(0, 7) ? (streak?.current ?? 0) : 0) : null
         }
       />
     </ProgressShell>

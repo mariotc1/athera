@@ -15,9 +15,9 @@ const out = path.join(path.dirname(fileURLToPath(import.meta.url)), 'share-cards
 fs.mkdirSync(out, { recursive: true });
 
 const SCREENS = {
-  'share-workout': ['Compartir · Entreno', 'Vista previa de la historia (1080 × 1920): músculos trabajados, tiempo, series y volumen. Se comparte con la hoja nativa (Instagram, WhatsApp…).'],
-  'share-week': ['Compartir · Semana', 'Desde el resumen semanal: días entrenados, músculos de la semana, horas en el gym y medallas o récords.'],
-  'share-month': ['Compartir · Mes', 'Desde el historial: el calendario del mes encendido, horas, días activos, volumen y racha.'],
+  'share-workout': ['Compartir · Entreno', 'Vista previa de la historia (1080 × 1920): qué es de un vistazo, músculos por carga, repeticiones, tiempo y series. Se comparte con la hoja nativa y el enlace a la app.'],
+  'share-week': ['Compartir · Semana', 'Desde el final del resumen semanal: días entrenados frente a tu objetivo, músculos de la semana, horas en el gym y medallas o récords.'],
+  'share-month': ['Compartir · Mes', 'Desde el final del historial: el calendario del mes encendido, horas en el gym, series y medallas.'],
 };
 
 const { browser, page, shots, shot, onboard, logYesterday } = await openPhone();
@@ -42,7 +42,7 @@ async function save(name) {
 
 await page.goto(`${BASE}/historial`);
 await page.locator('a[href^="/historial/"]').first().click();
-await page.getByRole('button', { name: 'Compartir entreno' }).click();
+await page.getByRole('button', { name: 'Compartir este entreno' }).click();
 await save('workout');
 await shot('share-workout');
 await page.keyboard.press('Escape');
