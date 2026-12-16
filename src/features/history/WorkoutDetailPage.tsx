@@ -83,6 +83,11 @@ export default function WorkoutDetailPage() {
           subtitle={groups.length ? groups.map((g) => t.groups[g]).join(' · ') : undefined}
           actions={
             <>
+              {workout.status === 'completed' ? (
+                <IconButton label="Compartir este entreno" onClick={() => setShareOpen(true)}>
+                  <Share className="size-5" />
+                </IconButton>
+              ) : null}
               <IconButton
                 label="Editar nombre y notas"
                 onClick={() => {
@@ -204,12 +209,6 @@ export default function WorkoutDetailPage() {
               })}
             </div>
           </section>
-          {/* Compartir, al final: primero se repasa el entreno. */}
-          {workout.status === 'completed' ? (
-            <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)} className="mb-6">
-              Compartir este entreno
-            </Button>
-          ) : null}
         </div>
       </div>
 

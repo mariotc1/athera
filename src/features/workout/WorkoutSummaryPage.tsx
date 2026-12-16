@@ -13,7 +13,7 @@ import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { capitalize, formatDateKey, formatDurationShort, formatInt, formatVolume, formatWeight } from '@/lib/format';
 import { workoutService } from '@/services/workoutService';
-import { Button, EmptyState, HeroGlow, PageSkeleton } from '@/ui';
+import { Button, EmptyState, HeroGlow, IconButton, PageSkeleton } from '@/ui';
 import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
@@ -115,6 +115,12 @@ export default function WorkoutSummaryPage() {
         <MedalUnlock medals={medals} onDone={() => consume(null)} />
       ) : null}
       <HeroGlow height={520} />
+      {/* Compartir, arriba a la derecha: a la altura donde otras pantallas tienen «Volver». */}
+      <div className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 z-10 lg:right-0">
+        <IconButton label="Compartir mi entreno" onClick={() => setShareOpen(true)}>
+          <Share className="size-5" />
+        </IconButton>
+      </div>
       <div className="relative mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <header className="flex flex-col items-center text-center">
           <div className="relative">
@@ -216,9 +222,6 @@ export default function WorkoutSummaryPage() {
         <div className="mt-6 flex flex-col gap-1">
           <Button size="lg" block onClick={() => navigate('/', { replace: true })}>
             Hecho
-          </Button>
-          <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)} className="mt-2">
-            Compartir mi entreno
           </Button>
           <Link to={`/historial/${workout.id}`} replace className="flex min-h-11 items-center justify-center text-caption font-semibold text-text-2" aria-label="Ver detalle del entrenamiento">
             Ver todas las series

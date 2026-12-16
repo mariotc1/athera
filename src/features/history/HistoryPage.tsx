@@ -63,7 +63,16 @@ export default function HistoryPage() {
   };
 
   return (
-    <ProgressShell view="history">
+    <ProgressShell
+      view="history"
+      actions={
+        monthDone.length ? (
+          <IconButton label={`Compartir mi ${formatDateKey(`${monthPrefix}-01`, 'MMMM')}`} onClick={() => setShareOpen(true)}>
+            <Share className="size-5" />
+          </IconButton>
+        ) : null
+      }
+    >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
         <div className="space-y-4 lg:sticky lg:top-8">
           {/* El mes, una sola vez, con sus dos cifras */}
@@ -122,12 +131,6 @@ export default function HistoryPage() {
             <p className="px-1 text-center text-caption text-text-3">Toca un día para ver su entreno.</p>
           )}
         </section>
-        {/* Compartir, al final: primero se mira el mes. */}
-        {monthDone.length ? (
-          <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)} className="lg:col-start-2">
-            Compartir mi {formatDateKey(`${monthPrefix}-01`, 'MMMM')}
-          </Button>
-        ) : null}
       </div>
       <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
       <ShareSheet
