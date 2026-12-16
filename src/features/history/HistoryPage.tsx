@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight, History, Moon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, History, Moon, Share } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { buildDailyActivity } from '@/domain/activity';
 import { todayKey } from '@/domain/dates';
@@ -9,6 +9,10 @@ import { capitalize, formatDateKey } from '@/lib/format';
 import { historyService } from '@/services/historyService';
 import { Button, EmptyState, IconButton, PageSkeleton } from '@/ui';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { monthCard } from '@/features/share/cards';
+import { useShareStats } from '@/features/share/useShareStats';
+import { useStreak } from '@/features/coach/hooks/useCoach';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { SessionStatusBadge } from '@/features/planner/components/SessionStatusBadge';
 import { MonthCalendar } from './components/MonthCalendar';
@@ -27,6 +31,7 @@ export default function HistoryPage() {
   const today = todayKey();
   const [params] = useSearchParams();
   const [startOpen, setStartOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const linked = /^\d{4}-\d{2}-\d{2}$/.test(params.get('fecha') ?? '') ? params.get('fecha')! : null;
   const summaries = useMemo(() => (data ? historyService.summarize(data) : []), [data]);
   const activity = useMemo(() => (data ? buildDailyActivity(data.workouts, data.exercises, data.sets, data.sessions, today) : new Map()), [data, today]);
@@ -35,13 +40,15 @@ export default function HistoryPage() {
   const start = linked ?? lastDay ?? today;
   const [ym, setYm] = useState<{ y: number; m: number } | null>(null);
   const [picked, setPicked] = useState<DateKey | null | undefined>(undefined);
+  const view = ym ?? ymOf(start);
+  const monthPrefix = `${view.y}-${String(view.m).padStart(2, '0')}`;
+  const shareData = useShareStats({ from: `${monthPrefix}-01`, to: `${monthPrefix}-31` });
+  const streak = useStreak();
 
   if (!data) return <PageSkeleton />;
-  const view = ym ?? ymOf(start);
   // Hasta que se toque algo, el día abierto es el último entrenado (o el de la URL).
   const selected = picked === undefined ? (linked ?? lastDay) : picked;
   const unit = prefs?.weightUnit ?? 'kg';
-  const monthPrefix = `${view.y}-${String(view.m).padStart(2, '0')}`;
   const monthDone = done.filter((x) => x.workout.date.startsWith(monthPrefix));
   const stats = [
     { value: monthDone.length, label: 'entrenos del mes' },
@@ -56,7 +63,16 @@ export default function HistoryPage() {
   };
 
   return (
-    <ProgressShell view="history">
+    <ProgressShell
+      view="history"
+      actions={
+        monthDone.length ? (
+          <IconButton label={`Compartir mi ${formatDateKey(`${monthPrefix}-01`, 'MMMM')}`} onClick={() => setShareOpen(true)}>
+            <Share className="size-5" />
+          </IconButton>
+        ) : null
+      }
+    >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:px-0">
         <div className="space-y-4 lg:sticky lg:top-8">
           {/* El mes, una sola vez, con sus dos cifras */}
@@ -117,6 +133,16 @@ export default function HistoryPage() {
         </section>
       </div>
       <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title="Compartir tu mes"
+        fileName={`athera-${monthPrefix}.png`}
+        text="Mi mes de entreno con ATHÉRA. Pruébala:"
+        build={() =>
+          shareData ? monthCard(view.y, view.m, shareData, monthPrefix === today.slice(0, 7) ? (streak?.current ?? 0) : 0) : null
+        }
+      />
     </ProgressShell>
   );
 }

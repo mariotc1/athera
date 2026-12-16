@@ -105,3 +105,20 @@ test('al terminar una sesión del plan que cambiaste, Atlas pregunta si la guard
   await page.goto('/plan/semanal');
   await expect(page.getByRole('link', { name: /Empuje/ })).toContainText('1 ejercicio');
 });
+
+test('el entreno y el mes se comparten como imagen generada en el móvil', async ({ page }) => {
+  await onboard(page, 'skip');
+  await logPast(page, 1, 'Sentadilla con barra');
+  // Desde el resumen del entreno: vista previa real y, sin hoja nativa, descarga.
+  await page.getByRole('button', { name: 'Compartir mi entreno' }).click();
+  const preview = page.getByRole('img', { name: /Vista previa/ });
+  await expect(preview).toBeVisible();
+  expect(await preview.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, 1920]);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Compartir$|Descargar imagen/ }).click();
+  expect((await download).suggestedFilename()).toMatch(/^athera-\d{4}-\d{2}-\d{2}\.png$/);
+
+  await page.goto('/historial');
+  await page.getByRole('button', { name: /^Compartir mi / }).click();
+  await expect(page.getByRole('img', { name: /Vista previa/ })).toBeVisible();
+});

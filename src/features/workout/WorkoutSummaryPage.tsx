@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDownRight, ArrowUpRight, Minus, Target } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, Share, Target } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { loadIncrementKg, nextTargets } from '@/domain/nextTargets';
@@ -13,7 +13,7 @@ import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { capitalize, formatDateKey, formatDurationShort, formatInt, formatVolume, formatWeight } from '@/lib/format';
 import { workoutService } from '@/services/workoutService';
-import { Button, EmptyState, HeroGlow, PageSkeleton } from '@/ui';
+import { Button, EmptyState, HeroGlow, IconButton, PageSkeleton } from '@/ui';
 import { Mascot, MASCOT_NAME } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
@@ -23,6 +23,9 @@ import { PlanChangesPrompt } from './components/PlanChangesPrompt';
 import { StreakCelebration } from './components/StreakCelebration';
 import { MedalUnlock } from './components/MedalUnlock';
 import { recordValue } from './recordText';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { workoutCard } from '@/features/share/cards';
+import { useShareStats } from '@/features/share/useShareStats';
 
 const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
 
@@ -56,6 +59,8 @@ export default function WorkoutSummaryPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const reduce = useReducedMotion();
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareData = useShareStats(id ? { workoutId: id } : null);
   // Medallas ganadas con este entreno: se celebran al entrar y se quitan del historial al cerrar.
   const state = location.state as { medals?: { id: string; evidence: string }[]; streak?: { weeks: number; target: number } } | null;
   const medals = state?.medals ?? [];
@@ -110,6 +115,12 @@ export default function WorkoutSummaryPage() {
         <MedalUnlock medals={medals} onDone={() => consume(null)} />
       ) : null}
       <HeroGlow height={520} />
+      {/* Compartir, arriba a la derecha: a la altura donde otras pantallas tienen «Volver». */}
+      <div className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] right-3 z-10 lg:right-0">
+        <IconButton label="Compartir mi entreno" onClick={() => setShareOpen(true)}>
+          <Share className="size-5" />
+        </IconButton>
+      </div>
       <div className="relative mx-auto max-w-2xl px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <header className="flex flex-col items-center text-center">
           <div className="relative">
@@ -217,6 +228,14 @@ export default function WorkoutSummaryPage() {
           </Link>
         </div>
       </div>
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title="Compartir tu entreno"
+        fileName={`athera-${workout.date}.png`}
+        text={`Hoy he entrenado ${workout.name} con ATHÉRA. Pruébala:`}
+        build={() => (shareData ? workoutCard(workout, shareData, { figure: prefs?.bodyFigure ?? 'male' }) : null)}
+      />
     </div>
   );
 }

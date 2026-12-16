@@ -16,12 +16,12 @@ const VIEWS: { view: ProgressView; label: string; to: string }[] = [
  * Marco común de Progreso: el mismo título que el resto de secciones y, debajo, las tres vistas
  * como palabras; la activa se enciende y lleva una línea de luz. Todo queda a un toque.
  */
-export function ProgressShell({ view, children }: { view: ProgressView; children: ReactNode }) {
+export function ProgressShell({ view, children, actions }: { view: ProgressView; children: ReactNode; actions?: ReactNode }) {
   return (
     <div className="relative">
       <HeroGlow height={360} />
       <div className="relative">
-        <PageHeader title="Progreso" className="pb-2" />
+        <PageHeader title="Progreso" className="pb-2" actions={actions} />
         <nav aria-label="Vistas de progreso" className="flex gap-6 px-5 pb-5 lg:px-0">
           {VIEWS.map((v) => {
             const active = v.view === view;

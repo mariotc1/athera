@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, Pencil, StickyNote, Trash2 } from 'lucide-react';
+import { ChevronRight, Pencil, Share, StickyNote, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { describeSet, workoutTotals } from '@/domain/workoutMetrics';
 import type { ExerciseSet } from '@/domain/types';
@@ -15,6 +15,9 @@ import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { useWorkoutBundle, useWorkoutRecords } from '@/features/workout/hooks/useWorkout';
 import { RecordList } from '@/features/workout/components/RecordList';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { workoutCard } from '@/features/share/cards';
+import { useShareStats } from '@/features/share/useShareStats';
 
 export default function WorkoutDetailPage() {
   const { id } = useParams();
@@ -25,6 +28,8 @@ export default function WorkoutDetailPage() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareData = useShareStats(id ? { workoutId: id } : null);
 
   if (bundle === undefined) return <PageSkeleton />;
   if (bundle === null) {
@@ -78,6 +83,11 @@ export default function WorkoutDetailPage() {
           subtitle={groups.length ? groups.map((g) => t.groups[g]).join(' · ') : undefined}
           actions={
             <>
+              {workout.status === 'completed' ? (
+                <IconButton label="Compartir este entreno" onClick={() => setShareOpen(true)}>
+                  <Share className="size-5" />
+                </IconButton>
+              ) : null}
               <IconButton
                 label="Editar nombre y notas"
                 onClick={() => {
@@ -229,6 +239,14 @@ export default function WorkoutDetailPage() {
           </Field>
         </div>
       </Sheet>
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title="Compartir tu entreno"
+        fileName={`athera-${workout.date}.png`}
+        text={`He entrenado ${workout.name} con ATHÉRA. Pruébala:`}
+        build={() => (shareData ? workoutCard(workout, shareData, { figure: prefs?.bodyFigure ?? 'male' }) : null)}
+      />
     </div>
   );
 }
