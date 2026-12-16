@@ -1,13 +1,27 @@
 import { muscleStats, type AnalyticsInput, type EffortSettings } from './analytics';
-import { validUnlocked, type Tier } from './achievements';
+import { validUnlocked, type AchievementIcon, type Tier } from './achievements';
 import { MUSCLE_GROUP } from './muscles';
 import { workoutTotals } from './workoutMetrics';
 import type { DateKey, MuscleId, PersonalRecord, TrainingGroup, UnlockedAchievement } from './types';
 
 /**
  * Lo que cuenta una tarjeta para compartir (un entreno, una semana o un mes), calculado solo con
- * entrenos completados. Los músculos van de 0 a 1 respecto al más trabajado, para pintar la figura.
+ * entrenos completados. Cada músculo lleva su nivel de carga (ver `loadLevelOf`) para pintar la figura.
  */
+export type ShareLoad = 'light' | 'moderate' | 'high';
+
+/**
+ * Series ponderadas (los secundarios cuentan una fracción) a partir de las que un músculo está
+ * «cargado» o «muy cargado»: en una sesión, las mismas cifras que el mapa del cuerpo (3,5 y 6);
+ * en una semana, la zona media y alta de las series semanales habituales por músculo (8 y 14).
+ */
+export const LOAD_THRESHOLDS = { session: [3.5, 6], week: [8, 14] } as const;
+
+export function loadLevelOf(sets: number, scope: keyof typeof LOAD_THRESHOLDS): ShareLoad {
+  const [moderate, high] = LOAD_THRESHOLDS[scope];
+  return sets >= high ? 'high' : sets >= moderate ? 'moderate' : 'light';
+}
+
 export interface ShareStats {
   workouts: number;
   /** Días distintos con al menos un entreno. */
@@ -16,11 +30,12 @@ export interface ShareStats {
   sets: number;
   reps: number;
   volumeKg: number;
-  muscles: Map<MuscleId, number>;
+  /** Series ponderadas por músculo trabajado. */
+  muscleSets: Map<MuscleId, number>;
   /** Grupos más trabajados (por series), de más a menos; como mucho tres. */
   topGroups: TrainingGroup[];
   records: PersonalRecord[];
-  medals: { title: string; tier: Tier }[];
+  medals: { title: string; tier: Tier; icon: AchievementIcon }[];
 }
 
 export interface ShareStatsInput {
@@ -41,12 +56,11 @@ export function shareStats({ data, records, unlocked, from, to, effort }: ShareS
   const sets = data.sets.filter((s) => ids.has(s.workoutId));
   const totals = workoutTotals(exercises, sets);
   const stats = muscleStats({ workouts: done, exercises, sets }, effort);
-  const max = Math.max(0, ...[...stats.values()].map((s) => s.workingSets));
-  const muscles = new Map<MuscleId, number>();
+  const muscleSets = new Map<MuscleId, number>();
   const byGroup = new Map<TrainingGroup, number>();
   for (const s of stats.values()) {
     if (s.workingSets <= 0) continue;
-    muscles.set(s.muscle, max ? s.workingSets / max : 0);
+    muscleSets.set(s.muscle, s.workingSets);
     const g = MUSCLE_GROUP[s.muscle];
     byGroup.set(g, (byGroup.get(g) ?? 0) + s.workingSets);
   }
@@ -58,11 +72,11 @@ export function shareStats({ data, records, unlocked, from, to, effort }: ShareS
     sets: totals.workingSets,
     reps: totals.totalReps,
     volumeKg: totals.volumeKg,
-    muscles,
+    muscleSets,
     topGroups: [...byGroup].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g),
     records: records.filter((r) => ids.has(r.workoutId) && inPeriod(r.achievedAt)),
     medals: validUnlocked(unlocked)
       .filter((m) => inPeriod(m.unlockedAt))
-      .map((m) => ({ title: m.family.title, tier: m.tier })),
+      .map((m) => ({ title: m.family.title, tier: m.tier, icon: m.family.icon })),
   };
 }

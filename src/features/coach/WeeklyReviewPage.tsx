@@ -156,7 +156,7 @@ export default function WeeklyReviewPage() {
         onClose={() => setShareOpen(false)}
         title="Compartir tu semana"
         fileName={`athera-semana-${weekStart}.png`}
-        text="Mi semana de entreno con ATHÉRA"
+        text="Mi semana de entreno con ATHÉRA. Pruébala:"
         build={(hideWeights) => (shareData && prefs ? weekCard(weekStart, shareData, prefs.weeklyActiveTarget, { unit: prefs.weightUnit, figure: prefs.bodyFigure ?? 'male', hideWeights }) : null)}
       />
     </div>

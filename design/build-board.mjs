@@ -39,7 +39,7 @@ const flowNotes = {
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',
   'Progreso': 'Datos reales convertidos en evidencia y decisiones.',
-  'Compartir': 'Tarjetas en formato historia generadas en el móvil (entreno, semana y mes), con interruptor para ocultar pesos. Imágenes a tamaño real en design/share-cards/.',
+  'Compartir': 'Tarjetas en formato historia generadas en el móvil: logo, qué es de un vistazo (entreno de hoy, resumen semanal o del mes), músculos por carga, tres cifras centradas y medallas. Se comparten con el enlace a la app. Imágenes a tamaño real en design/share-cards/.',
   'Coach': 'Atlas responde a tres preguntas con tus datos: qué hago hoy, cómo voy y qué mejoro. Cada respuesta, en su bocadillo; los datos, al tocar.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
 };

@@ -134,7 +134,7 @@ export default function HistoryPage() {
         onClose={() => setShareOpen(false)}
         title="Compartir tu mes"
         fileName={`athera-${monthPrefix}.png`}
-        text="Mi mes de entreno con ATHÉRA"
+        text="Mi mes de entreno con ATHÉRA. Pruébala:"
         build={(hideWeights) =>
           shareData ? monthCard(view.y, view.m, shareData, monthPrefix === today.slice(0, 7) ? (streak?.current ?? 0) : 0, { unit, figure: prefs?.bodyFigure ?? 'male', hideWeights }) : null
         }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shareStats } from '../shareStats';
+import { loadLevelOf, shareStats } from '../shareStats';
 import type { PersonalRecord } from '../types';
 import { set, snapshot, workout, workoutExercise } from '@/test/factories';
 
@@ -28,12 +28,20 @@ describe('shareStats', () => {
     expect(s).toMatchObject({ workouts: 2, activeDates: ['2026-12-14', '2026-12-16'], minutes: 105, sets: 5, reps: 31, volumeKg: 60 * 16 + 80 * 15 });
   });
 
-  it('pinta los músculos respecto al más trabajado y ordena los grupos', () => {
+  it('cuenta las series de cada músculo (los secundarios, una fracción) y ordena los grupos', () => {
     const s = shareStats({ data: week(), records: [], unlocked: [], from: '2026-12-14', to: '2026-12-20', effort });
-    expect(s.muscles.get('quads')).toBe(1);
-    expect(s.muscles.get('chest')).toBeLessThan(1);
-    expect(s.muscles.has('lats')).toBe(false);
+    expect(s.muscleSets.get('quads')).toBe(3);
+    expect(s.muscleSets.get('glutes')).toBe(1.5);
+    expect(s.muscleSets.has('lats')).toBe(false);
     expect(s.topGroups[0]).toBe('quads');
+  });
+
+  it('el color de la carga depende de si es una sesión o una semana', () => {
+    expect(loadLevelOf(2, 'session')).toBe('light');
+    expect(loadLevelOf(4, 'session')).toBe('moderate');
+    expect(loadLevelOf(6, 'session')).toBe('high');
+    expect(loadLevelOf(6, 'week')).toBe('light');
+    expect(loadLevelOf(14, 'week')).toBe('high');
   });
 
   it('se queda con los récords y medallas del periodo', () => {
@@ -50,6 +58,6 @@ describe('shareStats', () => {
       effort,
     });
     expect(s.records).toHaveLength(1);
-    expect(s.medals).toEqual([{ title: expect.any(String), tier: 'bronze' }]);
+    expect(s.medals).toEqual([{ title: expect.any(String), tier: 'bronze', icon: expect.any(String) }]);
   });
 });

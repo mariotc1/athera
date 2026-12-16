@@ -54,7 +54,7 @@ export function ShareSheet({
     if (!image) return;
     setBusy(true);
     haptic('light');
-    const result = await shareImage(image.blob, fileName, text);
+    const result = await shareImage(image.blob, fileName, text, window.location.origin);
     setBusy(false);
     if (result === 'downloaded') toast.success('Imagen guardada en descargas');
   };
