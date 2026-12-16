@@ -92,8 +92,9 @@ export default function AnatomyPage() {
                 <h2 className="flex items-center gap-1.5 text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">
                   En recuperación
                   <InfoTip title="Cómo lo calcula Atlas">
-                    <p>Cada serie suma carga al músculo: entera si es el principal, la mitad si es secundario, y más cuanto más cerca del fallo.</p>
-                    <p>Esa carga se va disipando con el tiempo (más despacio en músculos grandes). Es una estimación de tus últimos {BODY_LOOKBACK_DAYS} días: si notas molestias, descansa más.</p>
+                    <p>Cada serie suma carga al músculo: entera si es el principal, la mitad si es secundario, y más cuanto más dura fue. Si no apuntas el RIR, Atlas compara la serie con tu mejor marca en ese ejercicio: cerca de tu máximo cuenta como casi al fallo.</p>
+                    <p>Una sesión dura deja el músculo muy cargado el primer día, cargado el segundo y casi listo después: más tiempo en músculos grandes y con más series. Una serie suelta no lo carga.</p>
+                    <p>Es una estimación con tus datos de los últimos {BODY_LOOKBACK_DAYS} días: si notas molestias, descansa más.</p>
                   </InfoTip>
                 </h2>
                 {lastReady ? <span className="text-micro text-text-3">Todo listo {readyWhen(lastReady, now)}</span> : null}

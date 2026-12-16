@@ -210,10 +210,10 @@
     }
   },
   {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
     "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -224,10 +224,10 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
     "flow": "Inicio",
-    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -966,6 +966,48 @@
     }
   },
   {
+    "id": "weekly-review",
+    "title": "Tu semana con Atlas",
+    "flow": "Coach",
+    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "weekly-review-offer",
+    "title": "Tu semana · ¿Repetimos?",
+    "flow": "Coach",
+    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "week-offer-sheet",
+    "title": "Tu semana como plan",
+    "flow": "Coach",
+    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "coach-empty",
     "title": "Atlas · Sin datos",
     "flow": "Coach",
@@ -1040,174 +1082,6 @@
     "title": "Atlas · ¿Qué mejoro?",
     "flow": "Coach",
     "description": "Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review",
-    "title": "Tu semana con Atlas",
-    "flow": "Coach",
-    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review-offer",
-    "title": "Tu semana · ¿Repetimos?",
-    "flow": "Coach",
-    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "week-offer-sheet",
-    "title": "Tu semana como plan",
-    "flow": "Coach",
-    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-start",
-    "title": "Plan · Sin semana",
-    "flow": "Plan semanal · Empezar",
-    "description": "Dos caminos inequívocos: con Atlas o a mi manera. Debajo, Atlas ofrece un ejemplo para aprender.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-demo",
-    "title": "Plan · Ejemplo",
-    "flow": "Plan semanal · Empezar",
-    "description": "El plan de ejemplo como aprendizaje: Atlas explica qué se ve y ofrece quedárselo o quitarlo.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-weekly-empty",
-    "title": "Crear mi plan · Semana vacía",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Siete días en columna; Atlas explica en una línea cómo se empieza.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-new-session",
-    "title": "Crear mi plan · ¿Qué entrenas?",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Al tocar un día libre: puntos de partida en lugar de un formulario en blanco.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor-blank",
-    "title": "Sesión en blanco",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Todo a la vista: tipo, grupos, ejercicios, duración en una línea y nota.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor-new",
-    "title": "Sesión nueva",
-    "flow": "Plan semanal · A mi manera",
-    "description": "El nombre hace de título; si no hay ejercicios, Atlas propone unos para esos grupos.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor",
-    "title": "Sesión con ejercicios",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Lo importante primero: ejercicios y duración. Tipo, grupos y notas, en «Más detalles».",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-editor-exercise",
-    "title": "Ajustar un ejercicio",
-    "flow": "Plan semanal · A mi manera",
-    "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "plan-weekly-filled",
-    "title": "Crear mi plan · Con sesiones",
-    "flow": "Plan semanal · A mi manera",
-    "description": "El nombre se cambia tocándolo; abajo, siempre a la vista, guardar y lo justo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1474,6 +1348,132 @@
     "title": "Ejercicio · Nuevo",
     "flow": "Biblioteca",
     "description": "Nombre, qué trabaja, equipo, cómo se apunta e imagen: una foto tuya (solo en tu móvil) o la ilustración de un movimiento parecido.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-start",
+    "title": "Plan · Sin semana",
+    "flow": "Plan semanal · Empezar",
+    "description": "Dos caminos inequívocos: con Atlas o a mi manera. Debajo, Atlas ofrece un ejemplo para aprender.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-demo",
+    "title": "Plan · Ejemplo",
+    "flow": "Plan semanal · Empezar",
+    "description": "El plan de ejemplo como aprendizaje: Atlas explica qué se ve y ofrece quedárselo o quitarlo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-empty",
+    "title": "Crear mi plan · Semana vacía",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Siete días en columna; Atlas explica en una línea cómo se empieza.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-new-session",
+    "title": "Crear mi plan · ¿Qué entrenas?",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Al tocar un día libre: puntos de partida en lugar de un formulario en blanco.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-blank",
+    "title": "Sesión en blanco",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Todo a la vista: tipo, grupos, ejercicios, duración en una línea y nota.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-new",
+    "title": "Sesión nueva",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre hace de título; si no hay ejercicios, Atlas propone unos para esos grupos.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor",
+    "title": "Sesión con ejercicios",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Lo importante primero: ejercicios y duración. Tipo, grupos y notas, en «Más detalles».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-editor-exercise",
+    "title": "Ajustar un ejercicio",
+    "flow": "Plan semanal · A mi manera",
+    "description": "Series, repeticiones y descanso en su hoja, con subir, bajar y quitar.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-weekly-filled",
+    "title": "Crear mi plan · Con sesiones",
+    "flow": "Plan semanal · A mi manera",
+    "description": "El nombre se cambia tocándolo; abajo, siempre a la vista, guardar y lo justo.",
     "viewport": {
       "width": 786,
       "height": 1704

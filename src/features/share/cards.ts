@@ -13,6 +13,10 @@ const groupsText = (s: ShareStats) => s.topGroups.map((g) => t.groups[g]).join('
 
 const loadsOf = (s: ShareStats, scope: 'session' | 'week') => new Map<MuscleId, ShareLoad>([...s.muscleSets].map(([m, sets]) => [m, loadLevelOf(sets, scope)]));
 
+/** Un entreno: cómo quedó cada músculo (el de Progreso); lo trabajado sin carga que recuperar, en ligera. */
+const bodyLoads = (s: ShareStats): Map<MuscleId, ShareLoad> =>
+  s.bodyAfter ? new Map([...s.bodyAfter].map(([m, l]) => [m, l === 'high' ? 'high' : l === 'moderate' ? 'moderate' : 'light'])) : loadsOf(s, 'session');
+
 /** Las tres cifras, sin pesos (nadie tiene que enseñar cuánto levanta): el tiempo en el centro. */
 const statsOf = (s: ShareStats, minutes: number): CardStat[] => [
   { label: 'Repeticiones', value: formatInt(s.reps) },
@@ -29,7 +33,7 @@ export function workoutCard(workout: Workout, s: ShareStats, o: CardOptions): Ca
     badge: today ? 'Entreno de hoy' : `Entreno · ${formatDateKey(workout.date, "EEEE d 'de' MMM")}`,
     title: workout.name,
     subtitle: groupsText(s) || 'Entreno completado',
-    loads: loadsOf(s, 'session'),
+    loads: bodyLoads(s),
     figure: o.figure,
     stats: statsOf(s, Math.round((workout.durationSec ?? 0) / 60)),
     medals: s.medals,
