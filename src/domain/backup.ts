@@ -63,6 +63,8 @@ export const backupTableSchemas = {
     updatedAt: iso,
   }),
   exerciseFavorites: z.object({ exerciseId: id, createdAt: iso }),
+  // Solo imágenes JPEG o WebP en base64 y de tamaño razonable (unos 3 MB como mucho).
+  exercisePhotos: z.object({ exerciseId: id, dataUrl: z.string().regex(/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/).max(4_000_000), updatedAt: iso }),
   plans: z.object({
     id,
     name: z.string().max(120),

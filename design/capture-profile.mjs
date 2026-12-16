@@ -63,11 +63,14 @@ await page.getByRole('button', { name: /Entrenamiento y unidades/ }).click();
 await shot('settings-training');
 await page.keyboard.press('Escape');
 
-// Racha: con un objetivo de 2 días, el entreno de hoy (segundo día de la semana) la cumple y salta la celebración.
+// Racha: el objetivo es justo un día más de los ya entrenados esta semana (los dos entrenos de
+// antes caen en esta semana o no según el día), así el entreno de hoy lo cumple y salta la celebración.
+const weekday = (new Date().getDay() + 6) % 7;
+const target = Math.min(2, weekday) + 1;
 await page.goto(`${BASE}/objetivos`);
 for (let i = 0; i < 6; i++) {
   const value = Number(await page.getByRole('group', { name: 'días a la semana' }).locator('span').filter({ hasText: /^\d+$/ }).first().textContent());
-  if (value <= 2) break;
+  if (value <= target) break;
   await page.getByRole('button', { name: 'Reducir días a la semana' }).click();
   await page.waitForTimeout(250);
 }

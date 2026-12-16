@@ -52,6 +52,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
+        // Las ilustraciones de técnica no se descargan al instalar: cada una se guarda la primera
+        // vez que se ve y desde entonces funciona sin conexión.
+        globIgnores: ['ill/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/ill/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'athera-illustrations', expiration: { maxEntries: 400 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },

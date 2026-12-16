@@ -24,9 +24,9 @@ const C = {
   text2: '#9BA59D',
   text3: '#5C655F',
   volt: '#C6F06A',
-  body: '#161B18',
-  bodyStroke: '#29312C',
-  muscleOff: '#212824',
+  /** Trazo de la figura: el texto de la tarjeta a media opacidad; y su relleno, casi imperceptible. */
+  line2: 'rgba(244,247,242,0.42)',
+  bodyTint: 'rgba(244,247,242,0.07)',
 };
 /** Carga de cada músculo: los mismos colores que el mapa del cuerpo de la app. */
 export const LOAD_COLOR: Record<ShareLoad, string> = { light: '#C6F06A', moderate: '#F2BE4A', high: '#F07171' };
@@ -217,6 +217,7 @@ function bodies(ctx: CanvasRenderingContext2D, figure: BodyFigure, loads: Map<Mu
   const gap = 30;
   const left = CX - w - gap / 2;
   const silhouette = new Path2D(paths.silhouette);
+  const outline = new Path2D(paths.silhouette.replace(/\s*Z\s*$/i, ''));
   for (const [i, list] of [paths.front, paths.back].entries()) {
     ctx.save();
     ctx.translate(left + i * (w + gap), top);
@@ -227,29 +228,31 @@ function bodies(ctx: CanvasRenderingContext2D, figure: BodyFigure, loads: Map<Mu
         ctx.translate(200, 0);
         ctx.scale(-1, 1);
       }
-      ctx.fillStyle = C.body;
-      ctx.strokeStyle = C.bodyStroke;
-      ctx.lineWidth = 1;
+      // Como en la app: cuerpo con un tono suave, músculos separados por un hueco, recortados
+      // dentro de la silueta, y el contorno abierto por el eje (sin raya en la cabeza).
+      ctx.save();
+      ctx.fillStyle = C.bodyTint;
       ctx.fill(silhouette);
-      ctx.stroke(silhouette);
+      ctx.clip(silhouette);
       for (const { muscle, d } of list) {
         const p = new Path2D(d);
         const load = loads.get(muscle);
+        ctx.save();
         if (load) {
-          ctx.save();
           ctx.shadowColor = LOAD_COLOR[load];
           ctx.shadowBlur = 16;
-          ctx.fillStyle = LOAD_COLOR[load];
-          ctx.fill(p);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = C.muscleOff;
-          ctx.fill(p);
         }
+        ctx.fillStyle = load ? LOAD_COLOR[load] : C.bodyTint;
+        ctx.fill(p);
+        ctx.restore();
         ctx.strokeStyle = C.bg;
-        ctx.lineWidth = 0.9;
+        ctx.lineWidth = 1.3;
         ctx.stroke(p);
       }
+      ctx.restore();
+      ctx.strokeStyle = C.line2;
+      ctx.lineWidth = 1.1;
+      ctx.stroke(outline);
       ctx.restore();
     }
     ctx.restore();

@@ -1,62 +1,13 @@
-import type {
-  CardioActivity,
-  Difficulty,
-  Equipment,
-  Exercise,
-  ExerciseCategory,
-  ExerciseType,
-  MovementPattern,
-  MuscleId,
-} from '@/domain/types';
+import { ex, type LibraryExercise } from './exerciseDef';
+import { EXTRA_EXERCISES } from './exercisesExtra';
 
-export type LibraryExercise = Omit<Exercise, 'source' | 'archived' | 'createdAt' | 'updatedAt'>;
-
-interface Def {
-  id: string;
-  es: string;
-  en: string;
-  aka?: string[];
-  cat: ExerciseCategory;
-  p: MuscleId[];
-  s?: MuscleId[];
-  eq: Equipment[];
-  mp: MovementPattern;
-  d?: Difficulty;
-  type?: ExerciseType;
-  cardio?: CardioActivity;
-  rest?: number;
-  how: string[];
-  tips?: string[];
-  errors?: string[];
-}
-
-function ex(def: Def): LibraryExercise {
-  const type = def.type ?? 'weight_reps';
-  return {
-    id: def.id,
-    nameEs: def.es,
-    nameEn: def.en,
-    aliases: def.aka ?? [],
-    primaryMuscles: def.p,
-    secondaryMuscles: def.s ?? [],
-    category: def.cat,
-    equipment: def.eq,
-    movementPattern: def.mp,
-    difficulty: def.d ?? 'intermediate',
-    type,
-    cardioActivity: def.cardio,
-    instructions: def.how,
-    tips: def.tips ?? [],
-    commonMistakes: def.errors ?? [],
-    defaultRestSec: def.rest ?? (type === 'cardio' ? 0 : type === 'duration' ? 60 : 90),
-  };
-}
+export type { LibraryExercise } from './exerciseDef';
 
 /**
  * Biblioteca integrada. Los identificadores son estables: el historial y los planes los referencian.
  * Nunca reutilizar un id para un ejercicio distinto.
  */
-export const LIBRARY_EXERCISES: LibraryExercise[] = [
+const BASE_EXERCISES: LibraryExercise[] = [
   // ---------------------------------------------------------------- Pecho
   ex({
     id: 'bench-press-barbell', es: 'Press de banca con barra', en: 'Barbell Bench Press', aka: ['Press banca', 'Bench press'],
@@ -781,3 +732,6 @@ export const LIBRARY_EXERCISES: LibraryExercise[] = [
     how: ['Tumbado boca arriba, eleva una pierna recta.', 'Usa una banda para acercarla sin redondear la espalda.', 'Mantén 30–60 segundos.'],
   }),
 ];
+
+/** Biblioteca completa: la base y la ampliación con ilustraciones (versión 4). */
+export const LIBRARY_EXERCISES: LibraryExercise[] = [...BASE_EXERCISES, ...EXTRA_EXERCISES];

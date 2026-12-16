@@ -7,7 +7,7 @@ import type { Exercise } from '@/domain/types';
  * Versión del contenido de la biblioteca. Al incrementarla, los ejercicios integrados se
  * actualizan (los personalizados y los favoritos no se tocan).
  */
-export const LIBRARY_SEED_VERSION = 3;
+export const LIBRARY_SEED_VERSION = 4;
 
 export async function seedLibrary(force = false): Promise<void> {
   const current = await appStateRepository.get<number>(APP_STATE_KEYS.seedVersion);

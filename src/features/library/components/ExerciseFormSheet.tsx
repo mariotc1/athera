@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Camera, ChevronDown, ImageIcon, X } from 'lucide-react';
 import { customExerciseSchema, type CustomExerciseInput } from '@/domain/schemas';
 import { GROUP_MUSCLES, MUSCLE_GROUP, MUSCULAR_GROUPS } from '@/domain/muscles';
 import { EQUIPMENT, MUSCLE_IDS, type Equipment, type Exercise, type ExerciseCategory, type ExerciseType, type MuscleId, type TrainingGroup } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { exerciseService } from '@/services/exerciseService';
+import { fitImage } from '@/lib/image';
 import { toast } from '@/stores/uiStore';
 import { Button, Chip, NumberStepper, Segmented, Sheet, TextInput } from '@/ui';
+import { ExerciseIllustration } from './ExerciseIllustration';
+import { useExercisePhoto } from '../hooks/useExercisePhoto';
+import { IllustrationPickerSheet } from './IllustrationPickerSheet';
 
 const GROUPS: TrainingGroup[] = [...MUSCULAR_GROUPS, 'cardio', 'mobility'];
 
@@ -44,12 +48,16 @@ interface Draft {
   equipment: Equipment | null;
   type: ExerciseType;
   rest: number;
+  /** Ilustración elegida del catálogo. */
+  imageRef?: string;
+  /** Foto nueva (data URL), `null` para quitar la que hubiera, `undefined` si no se toca. */
+  photo?: string | null;
 }
 
 function fromExercise(e?: Exercise): Draft {
   if (!e) return { name: '', group: null, primary: [], secondary: [], equipment: null, type: 'weight_reps', rest: 90 };
   const group: TrainingGroup = e.category === 'cardio' ? 'cardio' : e.category === 'mobility' ? 'mobility' : e.primaryMuscles[0] ? MUSCLE_GROUP[e.primaryMuscles[0]] : 'chest';
-  return { name: e.nameEs, group, primary: e.primaryMuscles, secondary: e.secondaryMuscles, equipment: e.equipment[0] ?? null, type: e.type, rest: e.defaultRestSec };
+  return { name: e.nameEs, group, primary: e.primaryMuscles, secondary: e.secondaryMuscles, equipment: e.equipment[0] ?? null, type: e.type, rest: e.defaultRestSec, imageRef: e.imageRef };
 }
 
 function Label({ children }: { children: string }) {
@@ -105,6 +113,9 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
   const [more, setMore] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const storedPhoto = useExercisePhoto(exercise?.id);
+  const photo = d.photo === undefined ? storedPhoto : d.photo;
   const muscular = d.group !== null && d.group !== 'cardio' && d.group !== 'mobility';
   const groupMuscles = d.group && muscular ? GROUP_MUSCLES[d.group] : [];
 
@@ -133,6 +144,7 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
       instructions: exercise?.instructions ?? [],
       tips: exercise?.tips ?? [],
       commonMistakes: exercise?.commonMistakes ?? [],
+      imageRef: d.imageRef,
     };
     const next: Record<string, string> = {};
     if (!d.group) next.group = 'Elige qué músculo trabaja';
@@ -143,6 +155,8 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
     setSaving(true);
     try {
       const saved = exercise ? await exerciseService.updateCustom(exercise.id, input) : await exerciseService.createCustom(input);
+      if (d.photo) await exerciseService.setPhoto(saved.id, d.photo);
+      else if (d.photo === null) await exerciseService.removePhoto(saved.id);
       toast.success(exercise ? 'Ejercicio actualizado' : 'Ejercicio creado');
       onSaved?.(saved);
       onClose();
@@ -207,6 +221,47 @@ function ExerciseForm({ exercise, onClose, onSaved }: { exercise?: Exercise; onC
       <section>
         <Label>Cómo lo apuntas</Label>
         <Segmented options={TYPE_OPTIONS} value={d.type} onChange={(type) => setD({ ...d, type })} ariaLabel="Tipo de registro" />
+      </section>
+
+      <section>
+        <Label>Imagen</Label>
+        <div className="flex items-center gap-3">
+          <span className={cn('flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-border bg-surface-2 text-text', !photo && d.imageRef && 'p-1.5')}>
+            {photo || d.imageRef ? <ExerciseIllustration imageRef={d.imageRef} photo={photo} animate={false} /> : <ImageIcon className="size-6 text-text-3" aria-hidden />}
+          </span>
+          <div className="flex min-w-0 flex-wrap gap-2">
+            <label className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-border/60 bg-surface-2 px-3.5 text-caption font-semibold text-text focus-within:ring-2 focus-within:ring-accent">
+              <Camera className="size-4" aria-hidden />
+              Foto
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Hacer o subir una foto"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  try {
+                    setD({ ...d, photo: await fitImage(file), imageRef: undefined });
+                  } catch {
+                    toast.error('No se pudo leer esa imagen');
+                  }
+                }}
+              />
+            </label>
+            <Button size="sm" variant="secondary" icon={<ImageIcon className="size-4" />} onClick={() => setPicking(true)}>
+              Ilustración
+            </Button>
+            {photo || d.imageRef ? (
+              <Button size="sm" variant="ghost" icon={<X className="size-4" />} onClick={() => setD({ ...d, photo: null, imageRef: undefined })} aria-label="Quitar imagen">
+                Quitar
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <p className="mt-1.5 text-caption text-text-3">Tu foto se guarda solo en este móvil y en tus copias de seguridad.</p>
+        <IllustrationPickerSheet open={picking} onClose={() => setPicking(false)} selected={d.imageRef} onPick={(imageRef) => setD({ ...d, imageRef, photo: storedPhoto ? null : undefined })} />
       </section>
 
       <section>

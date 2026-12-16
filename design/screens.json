@@ -210,10 +210,10 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
     "flow": "Inicio",
-    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -224,10 +224,10 @@
     }
   },
   {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
     "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -899,7 +899,7 @@
     "id": "active-rest",
     "title": "Entreno · Descanso",
     "flow": "Entrenar",
-    "description": "Cuenta atrás en anillo, ajustes de ±15 s y pausa; la cabecera muestra un segmento por ejercicio.",
+    "description": "Cuenta atrás en anillo, ±15 s y pausa. Encima, lo que viene: el siguiente ejercicio en movimiento, la serie que toca y su peso.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -956,48 +956,6 @@
     "title": "Entreno · Resumen",
     "flow": "Entrenar",
     "description": "Atlas celebra con datos: récords o comparación con la sesión anterior, cifras en una fila y el objetivo de la próxima vez.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review",
-    "title": "Tu semana con Atlas",
-    "flow": "Coach",
-    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review-offer",
-    "title": "Tu semana · ¿Repetimos?",
-    "flow": "Coach",
-    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "week-offer-sheet",
-    "title": "Tu semana como plan",
-    "flow": "Coach",
-    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1082,6 +1040,48 @@
     "title": "Atlas · ¿Qué mejoro?",
     "flow": "Coach",
     "description": "Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "weekly-review",
+    "title": "Tu semana con Atlas",
+    "flow": "Coach",
+    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "weekly-review-offer",
+    "title": "Tu semana · ¿Repetimos?",
+    "flow": "Coach",
+    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "week-offer-sheet",
+    "title": "Tu semana como plan",
+    "flow": "Coach",
+    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1445,7 +1445,21 @@
     "id": "exercise-detail",
     "title": "Ejercicio · Ficha",
     "flow": "Biblioteca",
-    "description": "La técnica primero y sin desplegar: pasos, consejos y errores en pestañas. Debajo, los músculos en una línea y tu historial (última, mejor y próxima).",
+    "description": "El movimiento como protagonista (ilustración en bucle sobre un halo, o la figura en línea si no hay dibujo), el nombre, los músculos en chips, la técnica en pestañas y tu historial.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "library-illustrations",
+    "title": "Ejercicio · Elegir ilustración",
+    "flow": "Biblioteca",
+    "description": "Buscador y rejilla con las ilustraciones de la biblioteca para un ejercicio propio.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1459,7 +1473,7 @@
     "id": "library-form",
     "title": "Ejercicio · Nuevo",
     "flow": "Biblioteca",
-    "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
+    "description": "Nombre, qué trabaja, equipo, cómo se apunta e imagen: una foto tuya (solo en tu móvil) o la ilustración de un movimiento parecido.",
     "viewport": {
       "width": 786,
       "height": 1704

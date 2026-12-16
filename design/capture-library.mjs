@@ -12,8 +12,9 @@ const SCREENS = {
   library: ['Ejercicios · Por músculo', 'Recientes con tu última marca y una cuadrícula de grupos con su silueta: sin filas de filtros.'],
   'library-group': ['Ejercicios · Grupo', 'Al tocar un grupo: miniatura anatómica en cada ejercicio, equipo y tu última serie; el equipamiento como segundo filtro.'],
   'library-search': ['Ejercicios · Búsqueda', 'La búsqueda recorre toda la biblioteca y muestra músculo, equipo y tu última marca.'],
-  'exercise-detail': ['Ejercicio · Ficha', 'La técnica primero y sin desplegar: pasos, consejos y errores en pestañas. Debajo, los músculos en una línea y tu historial (última, mejor y próxima).'],
-  'library-form': ['Ejercicio · Nuevo', 'Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».'],
+  'exercise-detail': ['Ejercicio · Ficha', 'El movimiento como protagonista (ilustración en bucle sobre un halo, o la figura en línea si no hay dibujo), el nombre, los músculos en chips, la técnica en pestañas y tu historial.'],
+  'library-form': ['Ejercicio · Nuevo', 'Nombre, qué trabaja, equipo, cómo se apunta e imagen: una foto tuya (solo en tu móvil) o la ilustración de un movimiento parecido.'],
+  'library-illustrations': ['Ejercicio · Elegir ilustración', 'Buscador y rejilla con las ilustraciones de la biblioteca para un ejercicio propio.'],
 };
 const STALE = ['library-filters'];
 
@@ -29,14 +30,22 @@ await page.getByRole('button', { name: 'Volver a todos los grupos' }).click();
 await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).click();
 await page.keyboard.type('remo');
 await shot('library-search');
-await page.getByRole('link', { name: /^Remo con barra/ }).first().click();
+await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).fill('press de banca con barra');
+await page.getByRole('link', { name: /^Press de banca con barra/ }).first().click();
 await page.waitForURL(/ejercicios\/.+/);
+await page.waitForTimeout(900);
 await shot('exercise-detail');
 await page.goto(`${BASE}/ejercicios`);
 await btn('Crear').click();
 await page.getByLabel('Nombre').fill('Remo en T');
 await btn('Espalda').click();
 await btn('Barra').click();
+await btn('Ilustración').click();
+await page.getByRole('textbox', { name: 'Buscar ilustración' }).fill('remo');
+await page.waitForTimeout(500);
+await shot('library-illustrations');
+await page.getByRole('button', { name: /Remo en T/ }).first().click();
+await page.waitForTimeout(400);
 await shot('library-form');
 await browser.close();
 

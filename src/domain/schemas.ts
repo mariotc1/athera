@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ILLUSTRATION_REF } from './illustration';
 import { EQUIPMENT, EXERCISE_CATEGORIES, MOVEMENT_PATTERNS, MUSCLE_IDS } from './types';
 
 const lines = z
@@ -22,6 +23,8 @@ export const customExerciseSchema = z
     instructions: lines.default([]),
     tips: lines.default([]),
     commonMistakes: lines.default([]),
+    /** Ilustración elegida del catálogo (`ek:NNNN`); la foto propia se guarda aparte. */
+    imageRef: z.string().regex(ILLUSTRATION_REF).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.type !== 'cardio' && v.category !== 'mobility' && v.primaryMuscles.length === 0) {

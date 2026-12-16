@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { Activity, Bike, Cable, Cog, Dumbbell, Footprints, Infinity as InfinityIcon, PersonStanding, Shapes, StretchHorizontal, Weight } from 'lucide-react';
 import type { Exercise, ExerciseSnapshot, MuscleId } from '@/domain/types';
 import { cn } from '@/lib/cn';
 import { BodyMap } from '@/features/anatomy/BodyMap';
 import { BACK_MUSCLES, FRONT_MUSCLES } from '@/features/anatomy/assets/bodyMap';
+import { illustrationFrames } from '@/domain/illustration';
+import { ExerciseIllustration } from './ExerciseIllustration';
+import { useExercisePhoto } from '../hooks/useExercisePhoto';
 
 const LOWER = new Set<MuscleId>(['quads', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves']);
 const ON_FRONT = new Set<MuscleId>(FRONT_MUSCLES.map((m) => m.muscle));
@@ -51,41 +55,51 @@ function renderIcon(e: Pick<Exercise, 'equipment' | 'category' | 'type'>, classN
   }
 }
 
+type VisualExercise = Pick<Exercise | ExerciseSnapshot, 'equipment' | 'category' | 'type'> & Partial<Pick<Exercise, 'id' | 'source' | 'imageRef' | 'primaryMuscles' | 'secondaryMuscles'>>;
+type Size = 'sm' | 'md' | 'lg';
+
+
+const BOX: Record<Size, string> = { sm: 'size-9 rounded-xl', md: 'size-11 rounded-[14px]', lg: 'size-16 rounded-[20px]' };
+
 /**
- * Miniatura de un ejercicio: la silueta con sus músculos o, en cardio y movilidad, un icono.
- * No se usan fotos externas (licencias, disponibilidad offline).
+ * Miniatura de un ejercicio: su foto (si es tuyo y le pusiste una), su ilustración de técnica o,
+ * si no tiene, la silueta con sus músculos (en cardio y movilidad, un icono).
  */
-export function ExerciseVisual({
-  exercise,
-  size = 'md',
-  className,
-}: {
-  exercise: Pick<Exercise | ExerciseSnapshot, 'equipment' | 'category' | 'type'> & Partial<Pick<Exercise, 'primaryMuscles' | 'secondaryMuscles'>>;
-  size?: 'sm' | 'md' | 'lg';
-  className?: string;
-}) {
+export function ExerciseVisual({ exercise, size = 'md', className }: { exercise: VisualExercise; size?: Size; className?: string }) {
+  if (exercise.source === 'custom' && exercise.id) return <CustomVisual exercise={exercise} id={exercise.id} size={size} className={className} />;
+  return <PictureOrFallback exercise={exercise} size={size} className={className} />;
+}
+
+function CustomVisual({ exercise, id, size, className }: { exercise: VisualExercise; id: string; size: Size; className?: string }) {
+  const photo = useExercisePhoto(id);
+  return <PictureOrFallback exercise={exercise} photo={photo} size={size} className={className} />;
+}
+
+function PictureOrFallback({ exercise, photo, size, className }: { exercise: VisualExercise; photo?: string | null; size: Size; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!failed && (photo || illustrationFrames(exercise.imageRef))) {
+    return (
+      <span className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-surface-2 text-text ring-1 ring-border/60', BOX[size], !photo && 'p-1', className)} aria-hidden>
+        <ExerciseIllustration imageRef={exercise.imageRef} photo={photo} animate={false} onUnavailable={() => setFailed(true)} />
+      </span>
+    );
+  }
+  return <Fallback exercise={exercise} size={size} className={className} />;
+}
+
+/** La silueta con sus músculos o, en cardio y movilidad, un icono. */
+function Fallback({ exercise, size, className }: { exercise: VisualExercise; size: Size; className?: string }) {
   const muscles = exercise.type !== 'cardio' && exercise.category !== 'mobility' && exercise.primaryMuscles?.length ? exercise.primaryMuscles : null;
   if (muscles) {
     return (
-      <span
-        className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-surface-2 ring-1 ring-border/60', size === 'sm' ? 'size-9 rounded-xl' : size === 'lg' ? 'size-16 rounded-[20px]' : 'size-11 rounded-[14px]', className)}
-        aria-hidden
-      >
+      <span className={cn('flex shrink-0 items-center justify-center overflow-hidden bg-surface-2 ring-1 ring-border/60', BOX[size], className)} aria-hidden>
         <MuscleThumb primary={muscles} secondary={exercise.secondaryMuscles ?? []} />
       </span>
     );
   }
   const tone = exercise.type === 'cardio' ? 'bg-success-soft text-success' : exercise.category === 'mobility' ? 'bg-warning-soft text-warning' : 'bg-accent-soft text-accent';
   return (
-    <span
-      className={cn(
-        'flex shrink-0 items-center justify-center',
-        size === 'sm' ? 'size-9 rounded-xl' : size === 'lg' ? 'size-16 rounded-[20px]' : 'size-11 rounded-[14px]',
-        tone,
-        className,
-      )}
-      aria-hidden
-    >
+    <span className={cn('flex shrink-0 items-center justify-center', BOX[size], tone, className)} aria-hidden>
       {renderIcon(exercise, size === 'lg' ? 'size-7' : size === 'sm' ? 'size-4' : 'size-5')}
     </span>
   );

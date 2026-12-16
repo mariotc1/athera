@@ -3,16 +3,19 @@ import { backupService } from '@/services/backupService';
 import { workoutService } from '@/services/workoutService';
 import { exerciseService } from '@/services/exerciseService';
 import { planService } from '@/services/planService';
-import { exerciseRepository, preferencesRepository, workoutRepository } from '@/db/repositories';
+import { exercisePhotoRepository, exerciseRepository, preferencesRepository, workoutRepository } from '@/db/repositories';
 import { seedLibrary } from '@/db/seed/seedLibrary';
 import { BackupValidationError } from '@/domain/backup';
 import { LIBRARY_EXERCISES } from '@/db/seed/exercises';
 import { resetDb } from '@/test/db';
 
+const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+
 async function seedUserData() {
   await preferencesRepository.update({ displayName: 'Ana', onboardingCompleted: true });
   const custom = await exerciseService.createCustom({ nameEs: 'Remo en T', category: 'back', type: 'weight_reps', primaryMuscles: ['upper_back'], equipment: ['barbell'], movementPattern: 'horizontal_pull', difficulty: 'intermediate', defaultRestSec: 90 });
   await planService.createPlan({ name: 'Mi plan', splitType: 'custom' }, [{ weekday: 0, name: 'A', kind: 'strength', groups: ['back'], estimatedMin: 30, exercises: [] }]);
+  await exerciseService.setPhoto(custom.id, PHOTO);
   const w = await workoutService.startFree('Espalda', [custom]);
   for (const s of await workoutRepository.listSets(w.id)) {
     await workoutService.updateSet(s.id, { weightKg: 50, reps: 10 });
@@ -42,6 +45,7 @@ describe('copia de seguridad y restauración', () => {
     expect(await exerciseRepository.get(custom.id)).toBeDefined();
     expect((await preferencesRepository.get()).displayName).toBe('Ana');
     expect(await workoutRepository.listSets(workoutId)).toHaveLength(3);
+    expect((await exercisePhotoRepository.get(custom.id))?.dataUrl).toBe(PHOTO);
   });
 
   it('en modo combinar detecta duplicados y no sobrescribe', async () => {
@@ -63,6 +67,10 @@ describe('copia de seguridad y restauración', () => {
     const orphan = structuredClone(backup);
     orphan.tables.workoutExercises = [];
     expect(() => backupService.validate(orphan)).toThrow(/sin su ejercicio/);
+    // Una «foto» que no es una imagen no entra nunca en la base de datos.
+    const notImage = structuredClone(backup);
+    notImage.tables.exercisePhotos[0].dataUrl = 'javascript:alert(1)';
+    expect(() => backupService.validate(notImage)).toThrow(/exercisePhotos/);
     expect((await workoutRepository.get(workoutId))?.status).toBe('completed');
   });
 

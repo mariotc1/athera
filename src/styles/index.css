@@ -57,8 +57,11 @@
   --heat-2: #afcf72;
   --heat-3: #7ea83a;
   --heat-4: #4f7a18;
-  --body-base: #e4e6df;
-  --body-stroke: #cfd3c8;
+  /* La figura del cuerpo, en trazo como las ilustraciones: contorno fino y cada músculo con un
+     relleno muy suave, separado del siguiente por un hueco del color del fondo. */
+  --body-base: color-mix(in srgb, var(--text) 6%, transparent);
+  --body-stroke: color-mix(in srgb, var(--text) 38%, transparent);
+  --body-gap: var(--bg);
   --ring-days: #5f8a1b;
   --ring-sets: #0b8fb0;
   --ring-minutes: #6d4fe0;
@@ -97,8 +100,9 @@
   --heat-2: #4a6a28;
   --heat-3: #86b83e;
   --heat-4: #c6f06a;
-  --body-base: #1e2420;
-  --body-stroke: #2f3832;
+  --body-base: color-mix(in srgb, var(--text) 7%, transparent);
+  --body-stroke: color-mix(in srgb, var(--text) 42%, transparent);
+  --body-gap: var(--bg);
   --ring-days: #c6f06a;
   --ring-sets: #4fd8f0;
   --ring-minutes: #a48bff;
@@ -272,3 +276,34 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Ilustraciones de técnica: el trazo se pinta con el color del texto (máscara) y las dos
+   posturas se alternan con un fundido, como un gesto en bucle. */
+.ill-frame {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--ill) center / contain no-repeat;
+  mask: var(--ill) center / contain no-repeat;
+}
+@keyframes ill-start {
+  0%, 40% { opacity: 1; }
+  50%, 90% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes ill-end {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ill-start { animation: ill-start 2.8s ease-in-out infinite; }
+.ill-end { animation: ill-end 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ill-start { display: none; }
+  .ill-end { animation: none; opacity: 1; }
+}
+
+/* La figura del cuerpo separa sus músculos con huecos del color del fondo: sobre una superficie,
+   el hueco toma el color de esa superficie para que no se vea como una raya oscura. */
+.bg-surface-2 { --body-gap: var(--surface-2); }
+.bg-surface { --body-gap: var(--surface); }

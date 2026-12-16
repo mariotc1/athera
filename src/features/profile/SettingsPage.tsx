@@ -9,6 +9,7 @@ import { requestNotificationPermission } from '@/lib/notify';
 import { toast } from '@/stores/uiStore';
 import { Card, ChipGroup, Field, IconButton, InfoTip, ListRow, NumberStepper, PageHeader, PageSkeleton, SectionTitle, Segmented, Sheet, Switch, TextInput } from '@/ui';
 import { LogoMark } from '@/ui/Logo';
+import { ILLUSTRATION_CREDIT } from '@/domain/illustration';
 import { DB_SCHEMA_VERSION } from '@/db/database';
 import { AppIconPicker } from './components/AppIconPicker';
 import { InstallGuide } from './InstallGuide';
@@ -282,6 +283,20 @@ export default function SettingsPage() {
           </div>
           <p>Planificación, registro y análisis de entrenamiento. Funciona sin conexión y sin cuentas: todos tus datos se guardan en este dispositivo y no se envían a ningún servidor.</p>
           <p className="text-caption text-text-3">Idioma: español (más idiomas en el futuro). Versión del esquema de datos: {DB_SCHEMA_VERSION}. Tipografía Inter (SIL Open Font License).</p>
+          <div className="rounded-[18px] border border-border bg-surface/70 p-3.5 text-caption text-text-2">
+            <p className="font-semibold text-text">Créditos</p>
+            <p className="mt-1">
+              Ilustraciones de técnica adaptadas de{' '}
+              <a href={ILLUSTRATION_CREDIT.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+                Everkinetic
+              </a>{' '}
+              (Greg Priday), con licencia{' '}
+              <a href={ILLUSTRATION_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+                CC BY-SA 4.0
+              </a>
+              . Las versiones adaptadas (trazo sin fondo, coloreado según el tema) se comparten con la misma licencia.
+            </p>
+          </div>
         </div>
       </Sheet>
     </div>

@@ -1,4 +1,4 @@
-import { exerciseRepository, workoutRepository } from '@/db/repositories';
+import { exercisePhotoRepository, exerciseRepository, workoutRepository } from '@/db/repositories';
 import { customExerciseSchema, type CustomExerciseInput } from '@/domain/schemas';
 import type { Exercise, ExerciseSnapshot } from '@/domain/types';
 import { createId, nowIso } from '@/lib/id';
@@ -46,6 +46,8 @@ export const exerciseService = {
       ...current,
       ...data,
       cardioActivity: data.type === 'cardio' ? (current.cardioActivity ?? 'other') : undefined,
+      // Sin ilustración en el formulario significa quitarla, no conservar la anterior.
+      imageRef: data.imageRef,
       updatedAt: nowIso(),
     };
     await exerciseRepository.put(next);
@@ -68,7 +70,19 @@ export const exerciseService = {
     }
     await exerciseRepository.delete(id);
     await exerciseRepository.setFavorite(id, false);
+    await exercisePhotoRepository.delete(id);
     return 'deleted';
+  },
+
+  /** Foto propia de un ejercicio personalizado (ya reducida, ver `fitImage`). */
+  async setPhoto(exerciseId: string, dataUrl: string): Promise<void> {
+    const current = await exerciseRepository.get(exerciseId);
+    if (current?.source !== 'custom') throw new Error('Solo los ejercicios propios pueden llevar foto');
+    await exercisePhotoRepository.put({ exerciseId, dataUrl, updatedAt: nowIso() });
+  },
+
+  removePhoto(exerciseId: string): Promise<void> {
+    return exercisePhotoRepository.delete(exerciseId);
   },
 
   async restoreCustom(id: string): Promise<void> {
