@@ -210,10 +210,10 @@
     }
   },
   {
-    "id": "home-week-review",
-    "title": "Inicio · Tu resumen semanal",
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
     "flow": "Inicio",
-    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -224,10 +224,10 @@
     }
   },
   {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
+    "id": "home-week-review",
+    "title": "Inicio · Tu resumen semanal",
     "flow": "Inicio",
-    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "description": "Domingo (o lunes, si el domingo tienes sesión): Atlas te llama una vez y la pestaña Atlas lleva un punto. Visto, desaparece; con un entreno nuevo vuelve actualizado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -966,6 +966,48 @@
     }
   },
   {
+    "id": "weekly-review",
+    "title": "Tu semana con Atlas",
+    "flow": "Coach",
+    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "weekly-review-offer",
+    "title": "Tu semana · ¿Repetimos?",
+    "flow": "Coach",
+    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "week-offer-sheet",
+    "title": "Tu semana como plan",
+    "flow": "Coach",
+    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "coach-empty",
     "title": "Atlas · Sin datos",
     "flow": "Coach",
@@ -1040,48 +1082,6 @@
     "title": "Atlas · ¿Qué mejoro?",
     "flow": "Coach",
     "description": "Solo lo que ajustar, en una línea cada cosa; al tocarla, qué significa, los datos y la acción.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review",
-    "title": "Tu semana con Atlas",
-    "flow": "Coach",
-    "description": "Veredicto, cifras frente a la semana anterior, lo que salió bien, lo que mejorar y un consejo.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "weekly-review-offer",
-    "title": "Tu semana · ¿Repetimos?",
-    "flow": "Coach",
-    "description": "Sin plan y con dos entrenos o más, Atlas propone guardar la semana como plan.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "week-offer-sheet",
-    "title": "Tu semana como plan",
-    "flow": "Coach",
-    "description": "Las sesiones de la semana, el día que se hicieron; un nombre y a guardar. Después se ajusta como cualquier plan.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1460,6 +1460,48 @@
     "title": "Ejercicio · Nuevo",
     "flow": "Biblioteca",
     "description": "Cuatro decisiones: nombre, qué trabaja, equipo y cómo se apunta. Lo demás en «Más detalles».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-workout",
+    "title": "Compartir · Entreno",
+    "flow": "Compartir",
+    "description": "Vista previa de la historia (1080 × 1920): músculos trabajados, tiempo, series y volumen. Se comparte con la hoja nativa (Instagram, WhatsApp…).",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-week",
+    "title": "Compartir · Semana",
+    "flow": "Compartir",
+    "description": "Desde el resumen semanal: días entrenados, músculos de la semana, horas en el gym y medallas o récords.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-month",
+    "title": "Compartir · Mes",
+    "flow": "Compartir",
+    "description": "Desde el historial: el calendario del mes encendido, horas, días activos, volumen y racha.",
     "viewport": {
       "width": 786,
       "height": 1704

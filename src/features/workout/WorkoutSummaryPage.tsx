@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDownRight, ArrowUpRight, Minus, Target } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, Share, Target } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { loadIncrementKg, nextTargets } from '@/domain/nextTargets';
@@ -23,6 +23,9 @@ import { PlanChangesPrompt } from './components/PlanChangesPrompt';
 import { StreakCelebration } from './components/StreakCelebration';
 import { MedalUnlock } from './components/MedalUnlock';
 import { recordValue } from './recordText';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { workoutCard } from '@/features/share/cards';
+import { useShareStats } from '@/features/share/useShareStats';
 
 const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
 
@@ -56,6 +59,8 @@ export default function WorkoutSummaryPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const reduce = useReducedMotion();
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareData = useShareStats(id ? { workoutId: id } : null);
   // Medallas ganadas con este entreno: se celebran al entrar y se quitan del historial al cerrar.
   const state = location.state as { medals?: { id: string; evidence: string }[]; streak?: { weeks: number; target: number } } | null;
   const medals = state?.medals ?? [];
@@ -212,11 +217,22 @@ export default function WorkoutSummaryPage() {
           <Button size="lg" block onClick={() => navigate('/', { replace: true })}>
             Hecho
           </Button>
+          <Button block variant="secondary" icon={<Share className="size-4" />} onClick={() => setShareOpen(true)} className="mt-2">
+            Compartir mi entreno
+          </Button>
           <Link to={`/historial/${workout.id}`} replace className="flex min-h-11 items-center justify-center text-caption font-semibold text-text-2" aria-label="Ver detalle del entrenamiento">
             Ver todas las series
           </Link>
         </div>
       </div>
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title="Compartir tu entreno"
+        fileName={`athera-${workout.date}.png`}
+        text={`${workout.name} · entrenado con ATHÉRA`}
+        build={(hideWeights) => (shareData ? workoutCard(workout, shareData, { unit, figure: prefs?.bodyFigure ?? 'male', hideWeights }) : null)}
+      />
     </div>
   );
 }

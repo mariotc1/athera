@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Minus, Share } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { addDaysKey, todayKey } from '@/domain/dates';
 import { shouldOfferWeekAsPlan, weekAsPlan } from '@/domain/weekAsPlan';
 import { reviewedWeek, weekLabelOf, weeklyReview, type WeeklyReview } from '@/domain/weeklyReview';
 import { cn } from '@/lib/cn';
 import { formatDateKey, formatDurationShort } from '@/lib/format';
-import { Button, HeroGlow, PageHeader, PageSkeleton } from '@/ui';
+import { Button, HeroGlow, IconButton, PageHeader, PageSkeleton } from '@/ui';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { weekCard } from '@/features/share/cards';
+import { useShareStats } from '@/features/share/useShareStats';
 import { Mascot, type MascotMood } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useActivePlan, useSessionsInRange } from '@/features/planner/hooks/usePlanner';
@@ -46,6 +49,8 @@ export default function WeeklyReviewPage() {
   const sessions = useSessionsInRange(weekStart, addDaysKey(weekStart, 6));
   const reduce = useReducedMotion();
   const [saveOpen, setSaveOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareData = useShareStats({ from: weekStart, to: addDaysKey(weekStart, 6) });
   const entry = useWeeklyReviewEntry();
 
   // Abrir el resumen anunciado lo da por visto: deja de anunciarse hasta que haya un entreno nuevo.
@@ -68,7 +73,15 @@ export default function WeeklyReviewPage() {
     <div className="relative">
       <HeroGlow height={340} />
       <div className="relative pb-6">
-        <PageHeader back eyebrow={`${formatDateKey(weekStart, "d 'de' MMM")} – ${formatDateKey(addDaysKey(weekStart, 6), "d 'de' MMM")}`} title={weekLabelOf(weekStart, today)} />
+        <PageHeader back eyebrow={`${formatDateKey(weekStart, "d 'de' MMM")} – ${formatDateKey(addDaysKey(weekStart, 6), "d 'de' MMM")}`} title={weekLabelOf(weekStart, today)}
+          actions={
+            review.days ? (
+              <IconButton label="Compartir mi semana" onClick={() => setShareOpen(true)}>
+                <Share className="size-5" />
+              </IconButton>
+            ) : null
+          }
+        />
         <div className="space-y-5 px-5 lg:px-0">
           <section aria-label="Veredicto de Atlas" className="flex items-end gap-3">
             <motion.div initial={reduce ? false : { scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 360, damping: 18 }}>
@@ -138,6 +151,14 @@ export default function WeeklyReviewPage() {
         </div>
       </div>
       <SaveWeekSheet open={saveOpen} onClose={() => setSaveOpen(false)} sessions={weekSessions} />
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title="Compartir tu semana"
+        fileName={`athera-semana-${weekStart}.png`}
+        text="Mi semana de entreno con ATHÉRA"
+        build={(hideWeights) => (shareData && prefs ? weekCard(weekStart, shareData, prefs.weeklyActiveTarget, { unit: prefs.weightUnit, figure: prefs.bodyFigure ?? 'male', hideWeights }) : null)}
+      />
     </div>
   );
 }

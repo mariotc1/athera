@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const screens = JSON.parse(fs.readFileSync(path.join(root, 'design/screens.json'), 'utf8'));
-const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Coach', 'Perfil'];
+const flowOrder = ['Primeros pasos', 'Inicio', 'Plan semanal · Empezar', 'Plan semanal · Con Atlas', 'Plan semanal · A mi manera', 'Plan semanal · Tu semana', 'Entrenar', 'Biblioteca', 'Progreso', 'Coach', 'Compartir', 'Perfil'];
 const byFlow = new Map();
 for (const s of screens) {
   if (!byFlow.has(s.flow)) byFlow.set(s.flow, []);
@@ -39,6 +39,7 @@ const flowNotes = {
   'Entrenar': 'Del inicio al cierre: series, descanso, valoración y resumen.',
   'Biblioteca': 'Encontrar el ejercicio correcto y entender su técnica.',
   'Progreso': 'Datos reales convertidos en evidencia y decisiones.',
+  'Compartir': 'Tarjetas en formato historia generadas en el móvil (entreno, semana y mes), con interruptor para ocultar pesos. Imágenes a tamaño real en design/share-cards/.',
   'Coach': 'Atlas responde a tres preguntas con tus datos: qué hago hoy, cómo voy y qué mejoro. Cada respuesta, en su bocadillo; los datos, al tocar.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
 };
