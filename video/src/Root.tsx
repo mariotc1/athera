@@ -1,6 +1,6 @@
 import './fonts.css';
 import { Composition, Series } from 'remotion';
-import { ClipPlayer, Duo, EndCard, Feature, Hook, LogoReveal, Screen, ShareCardScene } from './scenes';
+import { ClipPlayer, Duo, EndCard, Feature, Hook, LogoReveal, NoSignal, NotesPain, Screen, ShareCardScene, TechniqueHero } from './scenes';
 import { C, FPS, H, W, s } from './theme';
 
 type Step = { d: number; el: (d: number) => React.ReactNode };
@@ -44,6 +44,74 @@ const STEPS = {
   },
   share: { d: 4.2, el: (d: number) => <ShareCardScene duration={s(d)} /> },
   end: { d: 4.6, el: (d: number) => <EndCard duration={s(d)} /> },
+  // —— Demo completa ——
+  dHook: { d: 6, el: (d: number) => <Hook duration={s(d)} lines={[{ text: 'Enero.' }, { text: 'El gimnasio, lleno.', color: C.text2 }, { text: 'Febrero.' }, { text: '¿Dónde está todo el mundo?', accent: ['mundo?'] }]} /> },
+  dNotes: { d: 9, el: (d: number) => <NotesPain duration={s(d)} title="Entrenas a ciegas." subtitle="Apuntas en notas. Y no sabes si progresas." /> },
+  dDoubt: { d: 7, el: (d: number) => <TechniqueHero duration={s(d)} title="¿Lo estaré haciendo bien?" subtitle="Copias lo que viste en un vídeo." /> },
+  dSignal: { d: 6.5, el: (d: number) => <NoSignal duration={s(d)} title="Y en el gimnasio…" subtitle="sin cobertura, con cuentas y suscripciones." /> },
+  dTurn: { d: 4.5, el: (d: number) => <Hook duration={s(d)} lines={[{ text: 'Entrenar no debería' }, { text: 'ser tan difícil.', accent: ['difícil.'] }]} /> },
+  dLogo: { d: 4, el: (d: number) => <LogoReveal duration={s(d)} /> },
+  dPlan: {
+    d: 11,
+    el: (d: number) => (
+      <Feature title="Tu plan, en un minuto." accent={['minuto.']} subtitle="Atlas lo crea con tus días, tu tiempo y tus objetivos." duration={s(d)}>
+        <ClipPlayer name="assistant" from={0.6} rate={1.55} />
+      </Feature>
+    ),
+  },
+  dToday: {
+    d: 8,
+    el: (d: number) => (
+      <Feature title="Cada día sabes qué toca." accent={['toca.']} subtitle="Y qué peso superar, con tus propios datos." duration={s(d)}>
+        <ClipPlayer name="atlas-rotate" rate={1.6} />
+      </Feature>
+    ),
+  },
+  dTrain: {
+    d: 10,
+    el: (d: number) => (
+      <Feature title="Apunta en segundos." accent={['segundos.']} subtitle="Y en el descanso, ves lo que viene." duration={s(d)} whole>
+        <ClipPlayer name="set-rest" from={2.2} rate={0.9} />
+      </Feature>
+    ),
+  },
+  dHowTo: { d: 4.5, el: (d: number) => <TechniqueHero duration={s(d)} title="¿Dudas con la técnica?" id="0042" /> },
+  dTechnique: {
+    d: 8,
+    el: (d: number) => (
+      <Feature title="Técnica ilustrada." accent={['ilustrada.']} subtitle="127 ejercicios en movimiento, con pasos, consejos y errores." duration={s(d)}>
+        <ClipPlayer name="technique" />
+      </Feature>
+    ),
+  },
+  dBody: {
+    d: 10,
+    el: (d: number) => (
+      <Feature title="Tu cuerpo, de un vistazo." accent={['cuerpo,']} subtitle="Qué has cargado y cuándo estará listo para volver." duration={s(d)} whole>
+        <ClipPlayer name="muscle" />
+      </Feature>
+    ),
+  },
+  dProgress: { d: 8, el: (d: number) => <Duo title="Sabes si progresas." accent={['progresas.']} subtitle="Récords, evolución y lo que haces bien… y lo que no." duration={s(d)} left="progression" right="atlas-progress" /> },
+  dStreak: {
+    d: 7,
+    el: (d: number) => (
+      <Feature title="Cada semana cuenta." accent={['cuenta.']} subtitle="Rachas y medallas que solo se ganan entrenando." duration={s(d)}>
+        <ClipPlayer name="finish" from={2.4} rate={1.3} />
+      </Feature>
+    ),
+  },
+  dOffline: {
+    d: 7.5,
+    el: (d: number) => (
+      <Feature title="Sin cobertura, funciona igual." accent={['igual.']} subtitle="Todo se guarda en tu móvil, también en el sótano." duration={s(d)} whole>
+        <ClipPlayer name="offline" />
+      </Feature>
+    ),
+  },
+  dPrivacy: { d: 7, el: (d: number) => <Duo title="Sin cuentas. Sin anuncios." accent={['anuncios.']} subtitle="Tus datos no salen de tu móvil. Y tienes tu copia cuando quieras." duration={s(d)} left="welcome" right="data" /> },
+  dShare: { d: 5, el: (d: number) => <ShareCardScene duration={s(d)} title="Y compártelo." subtitle="Cuando estés orgulloso, a tus historias en un toque." /> },
+  dEnd: { d: 7, el: (d: number) => <EndCard duration={s(d)} /> },
 } satisfies Record<string, Step>;
 
 type Key = keyof typeof STEPS;
@@ -53,6 +121,7 @@ const VIDEOS: Record<string, Key[]> = {
   Cuerpo: ['body', 'technique', 'end'],
   Entreno: ['train', 'end'],
   Comparte: ['streak', 'share', 'end'],
+  Demo: ['dHook', 'dNotes', 'dDoubt', 'dSignal', 'dTurn', 'dLogo', 'dPlan', 'dToday', 'dTrain', 'dHowTo', 'dTechnique', 'dBody', 'dProgress', 'dStreak', 'dOffline', 'dPrivacy', 'dShare', 'dEnd'],
 };
 
 function Video({ steps }: { steps: Key[] }) {

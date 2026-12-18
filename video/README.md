@@ -5,6 +5,7 @@ Carpeta independiente: no afecta a la app ni a su tamaño.
 
 | Vídeo | Duración | Contenido |
 | --- | --- | --- |
+| `Demo` | ~2:10 | La demo completa: el dolor, ATHÉRA como solución y todas las funciones. Guion de voz en `GUION-DEMO.md` |
 | `Lanzamiento` | ~41 s | Gancho, logo, Atlas, registrar una serie y el descanso, el cuerpo, racha y medallas, tarjeta para compartir y cierre |
 | `Atlas` | ~15 s | Atlas rotando en el inicio y lo que haces bien y mal |
 | `Cuerpo` | ~14 s | El mapa del cuerpo y la técnica ilustrada |
@@ -23,6 +24,7 @@ npm i --prefix video            # una vez
 cp src/assets/fonts/*.woff2 video/public/fonts/
 npx tsx video/seed.ts           # historial sintético de 4 semanas (nunca datos reales)
 node video/capture.mjs          # capturas a 3× y clips de interacción de la app real
+node video/capture-demo.mjs     # material extra de la demo (asistente, técnica, sin cobertura…)
 node video/render.mjs           # todos los vídeos en video/out/ (o: node video/render.mjs Atlas)
 npm run studio --prefix video   # editor visual para retocar escenas
 ```

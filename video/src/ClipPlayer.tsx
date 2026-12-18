@@ -2,13 +2,17 @@ import { Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'r
 import atlasRotate from '../public/footage/clips/atlas-rotate/clip.json';
 import setRest from '../public/footage/clips/set-rest/clip.json';
 import finish from '../public/footage/clips/finish/clip.json';
+import assistant from '../public/footage/clips/assistant/clip.json';
+import technique from '../public/footage/clips/technique/clip.json';
+import muscle from '../public/footage/clips/muscle/clip.json';
+import offline from '../public/footage/clips/offline/clip.json';
 
 interface Clip {
   frames: { file: string; t: number }[];
   taps: { t: number; x: number; y: number }[];
   duration: number;
 }
-const CLIPS: Record<string, Clip> = { 'atlas-rotate': atlasRotate, 'set-rest': setRest, finish };
+const CLIPS: Record<string, Clip> = { 'atlas-rotate': atlasRotate, 'set-rest': setRest, finish, assistant, technique, muscle, offline };
 
 /**
  * Reproduce un clip grabado de la app: elige el fotograma capturado que toca en cada instante

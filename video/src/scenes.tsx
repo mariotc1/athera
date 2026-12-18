@@ -90,7 +90,8 @@ export function Feature({
       <Backdrop strength={0.14} glowY={0.75} />
       <FadeOut at={duration - 10}>
         <AbsoluteFill style={{ alignItems: 'center', paddingTop: 86 }}>
-          <Headline text={title} accent={accent} size={72} style={{ maxWidth: 940 }} />
+          {/* Los titulares largos, un punto más pequeños: siempre en una línea. */}
+          <Headline text={title} accent={accent} size={title.length > 25 ? 60 : 72} style={{ maxWidth: 980 }} />
           {subtitle ? <Headline text={subtitle} delay={s(0.5)} size={36} weight={500} color={C.text2} style={{ marginTop: 14, maxWidth: 860 }} stagger={1.5} /> : null}
         </AbsoluteFill>
         <AbsoluteFill style={{ alignItems: 'center', top: phoneTop, transform: `scale(${zoom})`, transformOrigin: '50% 0%' }}>
@@ -190,3 +191,100 @@ export function EndCard({ duration }: { duration: number }) {
 }
 
 export { ClipPlayer, Screen };
+
+/** Unas notas del móvil que se escriben solas, desordenadas: cómo apunta casi todo el mundo. */
+export function NotesPain({ duration, title, subtitle }: { duration: number; title: string; subtitle: string }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const lines = ['Lunes pecho', 'press banca 60x8 60x8 57,5x?', 'aperturas 3x12 (creo)', '', 'Martes… ¿espalda o pierna?', 'sentadilla ¿cuánto era la última vez?', 'remo 50x10 50x9 ¿subo?'];
+  const text = lines.join('\n');
+  const typed = Math.floor(interpolate(frame, [s(0.6), duration - s(1.2)], [0, text.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
+  const p = spring({ frame: frame - s(0.2), fps, config: { damping: 200, stiffness: 70 } });
+  const caret = Math.floor(frame / 15) % 2 === 0;
+  return (
+    <AbsoluteFill>
+      <Backdrop strength={0.06} glowY={0.6} />
+      <FadeOut at={duration - 10}>
+        <AbsoluteFill style={{ alignItems: 'center', paddingTop: 86 }}>
+          <Headline text={title} size={72} />
+          <Headline text={subtitle} delay={s(0.7)} size={40} weight={600} color={C.text2} style={{ marginTop: 14 }} />
+        </AbsoluteFill>
+        <AbsoluteFill style={{ alignItems: 'center', top: 380 }}>
+          <div style={{ width: 760, minHeight: 620, borderRadius: 40, background: '#1c1c1e', padding: '46px 54px', transform: `perspective(1800px) translateY(${(1 - p) * 300}px) rotateX(${(1 - p) * 14 + 6}deg)`, opacity: Math.min(1, p * 1.5), boxShadow: '0 50px 120px rgba(0,0,0,0.8)' }}>
+            <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 30, color: '#e5b93c', marginBottom: 26 }}>‹ Notas</div>
+            <div style={{ fontFamily: FONT, fontSize: 38, lineHeight: 1.45, color: '#eee', whiteSpace: 'pre-wrap' }}>
+              {text.slice(0, typed)}
+              <span style={{ opacity: caret ? 1 : 0, color: '#e5b93c' }}>|</span>
+            </div>
+          </div>
+        </AbsoluteFill>
+      </FadeOut>
+    </AbsoluteFill>
+  );
+}
+
+/** Una ilustración de técnica a gran tamaño, alternando sus dos posturas, con una pregunta encima. */
+export function TechniqueHero({ duration, title, subtitle, id = '0122' }: { duration: number; title: string; subtitle?: string; id?: string }) {
+  const frame = useCurrentFrame();
+  const cycle = (frame % s(2.4)) / s(2.4);
+  const second = interpolate(cycle, [0, 0.4, 0.5, 0.9, 1], [0, 0, 1, 1, 0]);
+  const appear = interpolate(frame, [s(0.2), s(1)], [0, 1], { easing: EASE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const mask = (n: 1 | 2) => ({
+    position: 'absolute' as const,
+    inset: 0,
+    background: C.text,
+    WebkitMaskImage: `url(${staticFile(`footage/ill/${id}-${n}.svg`)})`,
+    WebkitMaskSize: 'contain',
+    WebkitMaskRepeat: 'no-repeat',
+    WebkitMaskPosition: 'center',
+  });
+  return (
+    <AbsoluteFill>
+      <Backdrop strength={0.2} glowY={0.6} />
+      <FadeOut at={duration - 10}>
+        <AbsoluteFill style={{ alignItems: 'center', paddingTop: 86 }}>
+          <Headline text={title} size={76} accent={['técnica?', 'bien?']} />
+          {subtitle ? <Headline text={subtitle} delay={s(0.5)} size={38} weight={500} color={C.text2} style={{ marginTop: 14 }} /> : null}
+        </AbsoluteFill>
+        <AbsoluteFill style={{ top: 330, alignItems: 'center' }}>
+          <div style={{ position: 'relative', width: 760, height: 860, opacity: appear, transform: `scale(${0.92 + appear * 0.08})` }}>
+            <div style={{ ...mask(1), opacity: 1 - second }} />
+            <div style={{ ...mask(2), opacity: second }} />
+          </div>
+        </AbsoluteFill>
+      </FadeOut>
+    </AbsoluteFill>
+  );
+}
+
+/** Barra de estado sin servicio, a gran tamaño: el gimnasio en el sótano. */
+export function NoSignal({ duration, title, subtitle }: { duration: number; title: string; subtitle: string }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame: frame - s(0.2), fps, config: { damping: 200, stiffness: 80 } });
+  const spin = (frame * 12) % 360;
+  return (
+    <AbsoluteFill>
+      <Backdrop strength={0.05} glowY={0.55} />
+      <FadeOut at={duration - 10}>
+        <AbsoluteFill style={{ alignItems: 'center', paddingTop: 86 }}>
+          <Headline text={title} size={72} />
+          <Headline text={subtitle} delay={s(0.7)} size={40} weight={600} color={C.text2} style={{ marginTop: 14, maxWidth: 900 }} />
+        </AbsoluteFill>
+        <AbsoluteFill style={{ top: 470, alignItems: 'center', opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 80}px)` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 34, padding: '34px 56px', borderRadius: 999, background: '#111312', border: '2px solid #232826', fontFamily: FONT, color: C.text, fontSize: 52, fontWeight: 700 }}>
+            <span>Sin servicio</span>
+            <svg width="76" height="54" viewBox="0 0 18 12" fill={C.text3}>
+              <rect x="0" y="8" width="3" height="4" rx="1" />
+              <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+              <rect x="10" y="3" width="3" height="9" rx="1" />
+              <rect x="15" y="0" width="3" height="12" rx="1" />
+            </svg>
+          </div>
+          <div style={{ marginTop: 70, width: 120, height: 120, borderRadius: '50%', border: '10px solid #232826', borderTopColor: C.text2, transform: `rotate(${spin}deg)` }} />
+          <div style={{ marginTop: 34, fontFamily: FONT, fontSize: 36, color: C.text3 }}>Cargando…</div>
+        </AbsoluteFill>
+      </FadeOut>
+    </AbsoluteFill>
+  );
+}
