@@ -1,0 +1,31 @@
+# Vídeos de ATHÉRA
+
+Vídeos promocionales hechos con [Remotion](https://www.remotion.dev) a partir de la app real.
+Carpeta independiente: no afecta a la app ni a su tamaño.
+
+| Vídeo | Duración | Contenido |
+| --- | --- | --- |
+| `Lanzamiento` | ~41 s | Gancho, logo, Atlas, registrar una serie y el descanso, el cuerpo, racha y medallas, tarjeta para compartir y cierre |
+| `Atlas` | ~15 s | Atlas rotando en el inicio y lo que haces bien y mal |
+| `Cuerpo` | ~14 s | El mapa del cuerpo y la técnica ilustrada |
+| `Entreno` | ~13 s | Apuntar una serie y descansar viendo lo siguiente |
+| `Comparte` | ~15 s | Racha, medallas y la tarjeta para compartir |
+
+Formato 1080 × 1350 (4:5, el que más ocupa en el feed de LinkedIn e Instagram), 30 fps, H.264. Sin
+música: añádela en CapCut o en LinkedIn si quieres (el feed reproduce en silencio por defecto).
+
+## Regenerar
+
+Con la app compilada y servida (`npm run build && npx vite preview --port 4174` en la raíz):
+
+```bash
+npm i --prefix video            # una vez
+cp src/assets/fonts/*.woff2 video/public/fonts/
+npx tsx video/seed.ts           # historial sintético de 4 semanas (nunca datos reales)
+node video/capture.mjs          # capturas a 3× y clips de interacción de la app real
+node video/render.mjs           # todos los vídeos en video/out/ (o: node video/render.mjs Atlas)
+npm run studio --prefix video   # editor visual para retocar escenas
+```
+
+Remotion es gratuito para particulares y equipos de hasta tres personas; para empresas más grandes
+requiere licencia (https://www.remotion.dev/license).

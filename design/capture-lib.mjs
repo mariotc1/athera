@@ -11,11 +11,11 @@ import { chromium } from '@playwright/test';
 export const BASE = process.env.ATHERA_URL ?? 'http://localhost:4174';
 const design = path.join(process.cwd(), 'design');
 
-export async function openPhone({ userAgent, colorScheme = process.env.ATHERA_SCHEME ?? 'dark' } = {}) {
+export async function openPhone({ userAgent, colorScheme = process.env.ATHERA_SCHEME ?? 'dark', deviceScaleFactor = 2 } = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: 393, height: 852 },
-    deviceScaleFactor: 2,
+    deviceScaleFactor,
     isMobile: true,
     hasTouch: true,
     locale: 'es-ES',
