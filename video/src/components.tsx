@@ -87,7 +87,7 @@ export function Headline({
 export function FadeOut({ at, duration = 10, children }: { at: number; duration?: number; children: ReactNode }) {
   const frame = useCurrentFrame();
   const o = interpolate(frame, [at, at + duration], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const blur = interpolate(frame, [at, at + duration], [0, 10], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const blur = interpolate(frame, [at, at + duration], [0, 4], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return <AbsoluteFill style={{ opacity: o, filter: `blur(${blur}px)` }}>{children}</AbsoluteFill>;
 }
 
@@ -115,6 +115,7 @@ export function Phone({ width = 560, children, style }: { width?: number; childr
     >
       <div style={{ position: 'relative', width: screenW, height: screenH, borderRadius: radius - bezel, overflow: 'hidden', background: '#000' }}>
         {children}
+        <StatusBar width={screenW} />
         {/* Isla dinámica */}
         <div style={{ position: 'absolute', top: screenH * 0.013, left: '50%', width: screenW * 0.31, height: screenW * 0.09, transform: 'translateX(-50%)', borderRadius: 999, background: '#000' }} />
         {/* Reflejo del cristal */}
@@ -148,6 +149,34 @@ export function PhoneEnter({ children, delay = 0, from = 'bottom', style }: { ch
       }}
     >
       {children}
+    </div>
+  );
+}
+
+/** Barra de estado del iPhone (hora, cobertura, wifi y batería) sobre el hueco que deja la app. */
+function StatusBar({ width }: { width: number }) {
+  const u = width / 393;
+  return (
+    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 54 * u, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `${4 * u}px ${34 * u}px 0 ${44 * u}px`, fontFamily: FONT, color: '#fff' }}>
+      <span style={{ fontSize: 17 * u, fontWeight: 600, letterSpacing: '-0.01em' }}>9:41</span>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6 * u }}>
+        <svg width={18 * u} height={12 * u} viewBox="0 0 18 12" fill="#fff">
+          <rect x="0" y="8" width="3" height="4" rx="1" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+          <rect x="10" y="3" width="3" height="9" rx="1" />
+          <rect x="15" y="0" width="3" height="12" rx="1" />
+        </svg>
+        <svg width={16 * u} height={12 * u} viewBox="0 0 16 12" fill="#fff">
+          <path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.2 10.2 0 0 0 8 .4 10.2 10.2 0 0 0 .8 3.3L2 4.6a8.4 8.4 0 0 1 6-2.4Z" />
+          <path d="M8 5.6c1.4 0 2.6.5 3.6 1.4l1.2-1.3A7 7 0 0 0 8 3.8a7 7 0 0 0-4.8 1.9L4.4 7c1-.9 2.2-1.4 3.6-1.4Z" />
+          <path d="M8 9c.6 0 1.1.2 1.5.6L8 11.2 6.5 9.6c.4-.4.9-.6 1.5-.6Z" />
+        </svg>
+        <svg width={27 * u} height={13 * u} viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.8" fill="none" stroke="rgba(255,255,255,0.4)" />
+          <rect x="2" y="2" width="20" height="9" rx="2.5" fill="#fff" />
+          <path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="rgba(255,255,255,0.4)" />
+        </svg>
+      </span>
     </div>
   );
 }

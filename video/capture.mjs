@@ -1,7 +1,8 @@
 /**
  * Graba el material de los vídeos desde la app real (servida en http://localhost:4174):
- * capturas fijas a 3× (1179 × 2556) y clips de interacción fotograma a fotograma (pantalla
- * del navegador a 3×), con la posición y el momento de cada toque para dibujarlo en el vídeo.
+ * capturas fijas a 3× (1179 × 2556) y clips de interacción como capturas encadenadas a 3× (≈ 23 fps),
+ * con la posición y el momento de cada toque para dibujarlo en el vídeo. Con las zonas seguras de un
+ * iPhone (isla y barra de inicio) para que la app se coloque como en el móvil.
  *
  * Uso (desde la raíz): npx tsx video/seed.ts && node video/capture.mjs
  * Salida: video/public/footage/{stills,clips}/…
@@ -17,6 +18,10 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'stills'), { recursive: true });
 
 const { browser, page, btn, onboard } = await openPhone({ deviceScaleFactor: 3 });
+// Las zonas seguras de un iPhone (isla arriba, barra de inicio abajo): la app deja su hueco como
+// en el móvil y el vídeo dibuja la barra de estado encima, sin tapar contenido.
+const device = await page.context().newCDPSession(page);
+await device.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
 const still = async (name) => {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: path.join(out, 'stills', `${name}.png`) });
@@ -30,17 +35,20 @@ async function clip(name, fn) {
   const cdp = await page.context().newCDPSession(page);
   const frames = [];
   const taps = [];
-  let t0 = null;
-  cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
-    const t = metadata.timestamp;
-    t0 ??= t;
-    const file = `${String(frames.length).padStart(4, '0')}.jpg`;
-    fs.writeFileSync(path.join(dir, file), Buffer.from(data, 'base64'));
-    frames.push({ file, t: Math.round((t - t0) * 1000) / 1000 });
-    await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => undefined);
-  });
   const start = Date.now();
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1179, maxHeight: 2556, everyNthFrame: 1 });
+  // El screencast de Chrome siempre entrega 1× (393 px): se encadenan capturas a 3× (≈ 25 fps,
+  // pidiendo el recorte a escala 3 para no tocar la emulación que usan los clics),
+  // cada una con su momento real, y el vídeo elige la que toca en cada fotograma.
+  let recording = true;
+  const recorder = (async () => {
+    while (recording) {
+      const t = (Date.now() - start) / 1000;
+      const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 393, height: 852, scale: 3 } });
+      const file = `${String(frames.length).padStart(4, '0')}.jpg`;
+      fs.writeFileSync(path.join(dir, file), Buffer.from(data, 'base64'));
+      frames.push({ file, t: Math.round(t * 1000) / 1000 });
+    }
+  })();
   await page.waitForTimeout(300);
   // `tap` toca un elemento y apunta dónde y cuándo, en proporción a la pantalla.
   const tap = async (locator, { pause = 250 } = {}) => {
@@ -51,8 +59,9 @@ async function clip(name, fn) {
   };
   await fn(tap);
   await page.waitForTimeout(400);
-  await cdp.send('Page.stopScreencast');
-  await page.waitForTimeout(300);
+  recording = false;
+  await recorder;
+  await cdp.detach().catch(() => undefined);
   fs.writeFileSync(path.join(dir, 'clip.json'), JSON.stringify({ frames, taps, duration: frames.at(-1)?.t ?? 0 }, null, 1));
   console.log(`✓ clip ${name}: ${frames.length} fotogramas, ${frames.at(-1)?.t.toFixed(1)} s`);
 }
@@ -88,8 +97,8 @@ await still('week');
 // Clip: Atlas va cambiando de mensaje en el inicio.
 await page.goto(`${BASE}/`);
 await page.waitForTimeout(1500);
+// Sin scroll: la tarjeta ya se ve entera y así nada se mete bajo la barra de estado.
 await clip('atlas-rotate', async () => {
-  await page.getByRole('region', { name: /Atlas, tu coach/ }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(16_500);
 });
 

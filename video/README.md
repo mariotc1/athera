@@ -11,7 +11,7 @@ Carpeta independiente: no afecta a la app ni a su tamaño.
 | `Entreno` | ~13 s | Apuntar una serie y descansar viendo lo siguiente |
 | `Comparte` | ~15 s | Racha, medallas y la tarjeta para compartir |
 
-Formato 1080 × 1350 (4:5, el que más ocupa en el feed de LinkedIn e Instagram), 30 fps, H.264. Sin
+Formato 4:5 (el que más ocupa en el feed de LinkedIn e Instagram) a 2160 × 2700, el doble de 1080 × 1350 para que LinkedIn parta de un original nítido; 30 fps, H.264. Sin
 música: añádela en CapCut o en LinkedIn si quieres (el feed reproduce en silencio por defecto).
 
 ## Regenerar

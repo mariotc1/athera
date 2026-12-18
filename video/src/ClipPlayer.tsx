@@ -12,7 +12,7 @@ const CLIPS: Record<string, Clip> = { 'atlas-rotate': atlasRotate, 'set-rest': s
 
 /**
  * Reproduce un clip grabado de la app: elige el fotograma capturado que toca en cada instante
- * (la grabación no tiene ritmo fijo) y dibuja cada toque como un círculo suave que se expande.
+ * (la grabación no tiene ritmo fijo) y lo funde con el siguiente y dibuja cada toque como un círculo suave que se expande.
  */
 export function ClipPlayer({ name, from = 0, rate = 1 }: { name: keyof typeof CLIPS & string; from?: number; rate?: number }) {
   const frame = useCurrentFrame();
@@ -27,9 +27,14 @@ export function ClipPlayer({ name, from = 0, rate = 1 }: { name: keyof typeof CL
     else hi = mid - 1;
   }
   const current = clip.frames[lo]!;
+  const next = clip.frames[lo + 1];
+  // La grabación va a unos 19 fps: entre dos capturas se funde la siguiente según el tiempo exacto,
+  // así el movimiento se ve continuo a 30 fps en lugar de a saltos.
+  const mix = next ? Math.min(1, Math.max(0, (t - current.t) / (next.t - current.t))) : 0;
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <Img src={staticFile(`footage/clips/${name}/${current.file}`)} style={{ width: '100%', display: 'block' }} />
+      {next && mix > 0.02 ? <Img src={staticFile(`footage/clips/${name}/${next.file}`)} style={{ position: 'absolute', inset: 0, width: '100%', opacity: mix }} /> : null}
       {clip.taps.map((tap, i) => {
         const dt = t - tap.t;
         if (dt < -0.15 || dt > 0.7) return null;
