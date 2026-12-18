@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { C, EASE, FONT } from './theme';
 
@@ -16,6 +16,9 @@ export function Backdrop({ glowY = 0.42, strength = 0.16 }: { glowY?: number; st
     </AbsoluteFill>
   );
 }
+
+/** Si es falso, los titulares no se pintan (dejan su hueco): versión para poner textos propios en CapCut. */
+export const ShowText = createContext(true);
 
 /**
  * Titular que aparece palabra a palabra: cada una sube desde abajo, se desenfoca al entrar y se
@@ -43,10 +46,12 @@ export function Headline({
   style?: CSSProperties;
 }) {
   const frame = useCurrentFrame();
+  const visible = useContext(ShowText);
   const words = text.split(' ');
   return (
     <div
       style={{
+        visibility: visible ? undefined : 'hidden',
         fontFamily: FONT,
         fontSize: size,
         fontWeight: weight,

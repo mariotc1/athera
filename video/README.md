@@ -26,6 +26,7 @@ npx tsx video/seed.ts           # historial sintético de 4 semanas (nunca datos
 node video/capture.mjs          # capturas a 3× y clips de interacción de la app real
 node video/capture-demo.mjs     # material extra de la demo (asistente, técnica, sin cobertura…)
 node video/render.mjs           # todos los vídeos en video/out/ (o: node video/render.mjs Atlas)
+node video/render-capcut.mjs    # la demo troceada por escenas, con y sin textos, para CapCut
 npm run studio --prefix video   # editor visual para retocar escenas
 ```
 
