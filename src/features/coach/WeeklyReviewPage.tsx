@@ -9,8 +9,8 @@ import { cn } from '@/lib/cn';
 import { formatDateKey, formatDurationShort } from '@/lib/format';
 import { Button, HeroGlow, IconButton, PageHeader, PageSkeleton } from '@/ui';
 import { ShareSheet } from '@/features/share/ShareSheet';
-import { weekCard } from '@/features/share/cards';
-import { useShareStats } from '@/features/share/useShareStats';
+import { weekCard, weekPhotoGym } from '@/features/share/cards';
+import { useShareRings, useShareStats } from '@/features/share/useShareStats';
 import { Mascot, type MascotMood } from '@/ui/Mascot';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
 import { useActivePlan, useSessionsInRange } from '@/features/planner/hooks/usePlanner';
@@ -51,6 +51,7 @@ export default function WeeklyReviewPage() {
   const [saveOpen, setSaveOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const shareData = useShareStats({ from: weekStart, to: addDaysKey(weekStart, 6) });
+  const shareRings = useShareRings(weekStart);
   const entry = useWeeklyReviewEntry();
 
   // Abrir el resumen anunciado lo da por visto: deja de anunciarse hasta que haya un entreno nuevo.
@@ -159,6 +160,7 @@ export default function WeeklyReviewPage() {
         fileName={`athera-semana-${weekStart}.png`}
         text="Mi semana de entreno con ATHÉRA. Pruébala:"
         build={() => (shareData && prefs ? weekCard(weekStart, shareData, prefs.weeklyActiveTarget, { figure: prefs.bodyFigure ?? 'male' }) : null)}
+        photo={() => (shareData && prefs ? weekPhotoGym(weekStart, shareData, prefs.weeklyActiveTarget, shareRings ?? [], prefs.bodyFigure ?? 'male') : null)}
       />
     </div>
   );

@@ -1,10 +1,11 @@
 import { Trophy } from 'lucide-react';
-import type { AchievementIcon, Tier } from '@/domain/achievements';
 import type { ShareLoad } from '@/domain/shareStats';
 import type { BodyFigure, MuscleId } from '@/domain/types';
-import { MEDAL_ICON, TIER_METAL } from '@/ui/medalStyle';
-import { figurePaths } from '@/features/anatomy/assets/bodyMap';
+import { TIER_METAL } from '@/ui/medalStyle';
 import { iconMarkup } from './iconMarkup';
+import { drawBodies, font, fontsReady, loadImage, medalSvg, svgImage, trackedWidth, type CardMedal } from './canvasKit';
+
+export type { CardMedal } from './canvasKit';
 
 /**
  * Tarjetas para compartir (formato historia, 1080 × 1920) dibujadas en un canvas, sin
@@ -32,18 +33,11 @@ const C = {
 export const LOAD_COLOR: Record<ShareLoad, string> = { light: '#C6F06A', moderate: '#F2BE4A', high: '#F07171' };
 const LOAD_LABEL: Record<ShareLoad, string> = { light: 'Ligera', moderate: 'Media', high: 'Alta' };
 
-const FONT = '"Inter Variable", Inter, system-ui, -apple-system, sans-serif';
 const CX = CARD_W / 2;
 
 export interface CardStat {
   label: string;
   value: string;
-}
-
-export interface CardMedal {
-  icon: AchievementIcon;
-  tier: Tier;
-  title: string;
 }
 
 interface Base {
@@ -62,50 +56,6 @@ export type CardSpec =
   | (Base & { kind: 'workout'; loads: Map<MuscleId, ShareLoad>; figure: BodyFigure })
   | (Base & { kind: 'week'; loads: Map<MuscleId, ShareLoad>; figure: BodyFigure; days: boolean[] })
   | (Base & { kind: 'month'; month: { year: number; month: number; active: Set<number> } });
-
-const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`;
-
-async function fontsReady() {
-  if (!('fonts' in document)) return;
-  await Promise.all(['500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px ${FONT}`).catch(() => undefined)));
-}
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
-
-const svgImage = (svg: string) => loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
-
-/** Medalla en miniatura: canto metálico, cara con luz y el icono grabado (como en la app). */
-function medalSvg({ icon, tier }: CardMedal): string {
-  const m = TIER_METAL[tier];
-  // El icono entero (con su fill="none"), colocado y escalado dentro de la cara.
-  const glyph = iconMarkup(MEDAL_ICON[icon], m.ink, 2.4).replace(/width="24"/, '').replace(/height="24"/, '').replace('<svg', '<svg x="31" y="31" width="38" height="38"');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <defs>
-      <linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset=".45" stop-color="${m.mid}"/><stop offset=".75" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.mid}"/></linearGradient>
-      <radialGradient id="f" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${m.light}" stop-opacity=".9"/><stop offset=".5" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>
-      <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    </defs>
-    <circle cx="50" cy="50" r="46" fill="url(#r)"/>
-    <circle cx="50" cy="50" r="43.5" fill="none" stroke="${m.dark}" stroke-opacity=".55" stroke-width="3" stroke-dasharray="1.6 1.4"/>
-    <circle cx="50" cy="50" r="39" fill="${m.dark}"/>
-    <circle cx="50" cy="50" r="37" fill="url(#f)"/>
-    <circle cx="50" cy="50" r="31" fill="none" stroke="${m.light}" stroke-opacity=".45" stroke-width=".8"/>
-    <path d="M14 40 A37 37 0 0 1 60 13 L50 50 Z" fill="url(#s)"/>
-    ${glyph}
-  </svg>`;
-}
-
-/** Ancho de un texto con tracking (el canvas no lo soporta en todos los navegadores). */
-function trackedWidth(ctx: CanvasRenderingContext2D, text: string, spacing: number) {
-  return [...text].reduce((w, ch) => w + ctx.measureText(ch).width + spacing, -spacing);
-}
 
 /** Texto con tracking centrado en `x`. */
 function trackedCenter(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
@@ -211,52 +161,8 @@ function titleBlock(ctx: CanvasRenderingContext2D, title: string, subtitle: stri
 
 /** Figura anterior y posterior, con cada músculo trabajado del color de su carga. */
 function bodies(ctx: CanvasRenderingContext2D, figure: BodyFigure, loads: Map<MuscleId, ShareLoad>, top: number, height: number) {
-  const paths = figurePaths(figure);
-  const scale = height / 430;
-  const w = 200 * scale;
-  const gap = 30;
-  const left = CX - w - gap / 2;
-  const silhouette = new Path2D(paths.silhouette);
-  const outline = new Path2D(paths.silhouette.replace(/\s*Z\s*$/i, ''));
-  for (const [i, list] of [paths.front, paths.back].entries()) {
-    ctx.save();
-    ctx.translate(left + i * (w + gap), top);
-    ctx.scale(scale, scale);
-    for (const mirror of [false, true]) {
-      ctx.save();
-      if (mirror) {
-        ctx.translate(200, 0);
-        ctx.scale(-1, 1);
-      }
-      // Como en la app: cuerpo con un tono suave, músculos separados por un hueco, recortados
-      // dentro de la silueta, y el contorno abierto por el eje (sin raya en la cabeza).
-      ctx.save();
-      ctx.fillStyle = C.bodyTint;
-      ctx.fill(silhouette);
-      ctx.clip(silhouette);
-      for (const { muscle, d } of list) {
-        const p = new Path2D(d);
-        const load = loads.get(muscle);
-        ctx.save();
-        if (load) {
-          ctx.shadowColor = LOAD_COLOR[load];
-          ctx.shadowBlur = 16;
-        }
-        ctx.fillStyle = load ? LOAD_COLOR[load] : C.bodyTint;
-        ctx.fill(p);
-        ctx.restore();
-        ctx.strokeStyle = C.bg;
-        ctx.lineWidth = 1.3;
-        ctx.stroke(p);
-      }
-      ctx.restore();
-      ctx.strokeStyle = C.line2;
-      ctx.lineWidth = 1.1;
-      ctx.stroke(outline);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
+  const w = (200 * height) / 430;
+  drawBodies(ctx, { figure, loads, colors: LOAD_COLOR, left: CX - w - 15, top, height, gap: 30, tint: C.bodyTint, line: C.line2, seam: C.bg });
 }
 
 /** Leyenda de la carga, solo con los niveles que aparecen. */

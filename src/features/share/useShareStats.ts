@@ -4,6 +4,9 @@ import { shareStats, type ShareStats } from '@/domain/shareStats';
 import { recoveryEstimates } from '@/domain/coach/recoveryEstimates';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
+import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { useWeekRings } from '@/features/home/hooks/useHome';
+import type { Ring } from '@/domain/weekRings';
 
 /**
  * Cifras para una tarjeta: de un entreno (`workoutId`) o de un periodo (`from`–`to`). Usa los
@@ -33,4 +36,11 @@ export function useShareStats(scope: { workoutId: string } | { from: string; to:
     // `key` resume el alcance: el objeto cambia en cada render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, prefs, key]);
+}
+
+/** Anillos de actividad de una semana (los mismos del inicio), para Photo Gym. */
+export function useShareRings(weekStart: string | null): Ring[] | undefined {
+  const prefs = usePreferences();
+  const sessions = useWeekSessions(weekStart ?? '1970-01-05');
+  return useWeekRings(prefs, weekStart ?? '1970-01-05', weekStart ? sessions : []);
 }

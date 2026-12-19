@@ -16,8 +16,9 @@ import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { useWorkoutBundle, useWorkoutRecords } from '@/features/workout/hooks/useWorkout';
 import { RecordList } from '@/features/workout/components/RecordList';
 import { ShareSheet } from '@/features/share/ShareSheet';
-import { workoutCard } from '@/features/share/cards';
-import { useShareStats } from '@/features/share/useShareStats';
+import { workoutCard, workoutPhotoGym } from '@/features/share/cards';
+import { useShareRings, useShareStats } from '@/features/share/useShareStats';
+import { weekStartOf } from '@/domain/dates';
 
 export default function WorkoutDetailPage() {
   const { id } = useParams();
@@ -30,6 +31,7 @@ export default function WorkoutDetailPage() {
   const [notes, setNotes] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
   const shareData = useShareStats(id ? { workoutId: id } : null);
+  const shareRings = useShareRings(bundle ? weekStartOf(bundle.workout.date) : null);
 
   if (bundle === undefined) return <PageSkeleton />;
   if (bundle === null) {
@@ -246,6 +248,7 @@ export default function WorkoutDetailPage() {
         fileName={`athera-${workout.date}.png`}
         text={`He entrenado ${workout.name} con ATHÉRA. Pruébala:`}
         build={() => (shareData ? workoutCard(workout, shareData, { figure: prefs?.bodyFigure ?? 'male' }) : null)}
+        photo={() => (shareData ? workoutPhotoGym(workout, shareData, shareRings ?? [], prefs?.bodyFigure ?? 'male') : null)}
       />
     </div>
   );
