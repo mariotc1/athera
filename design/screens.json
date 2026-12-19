@@ -1484,48 +1484,6 @@
     }
   },
   {
-    "id": "share-workout",
-    "title": "Compartir · Entreno",
-    "flow": "Compartir",
-    "description": "Vista previa de la historia (1080 × 1920): qué es de un vistazo, músculos por carga, repeticiones, tiempo y series. Se comparte con la hoja nativa y el enlace a la app.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "share-week",
-    "title": "Compartir · Semana",
-    "flow": "Compartir",
-    "description": "Desde el final del resumen semanal: días entrenados frente a tu objetivo, músculos de la semana, horas en el gym y medallas o récords.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "share-month",
-    "title": "Compartir · Mes",
-    "flow": "Compartir",
-    "description": "Desde el final del historial: el calendario del mes encendido, horas en el gym, series y medallas.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
     "id": "light-welcome",
     "title": "Claro · Bienvenida",
     "flow": "Tema claro",
@@ -1614,6 +1572,76 @@
     "title": "Claro · Entreno",
     "flow": "Tema claro",
     "description": "Campos en gris suave y «Finalizar» en lima.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-workout",
+    "title": "Compartir · Entreno",
+    "flow": "Compartir",
+    "description": "Vista previa de la historia (1080 × 1920): qué es de un vistazo, músculos por carga, repeticiones, tiempo y series. Se comparte con la hoja nativa y el enlace a la app.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-fotogym",
+    "title": "Compartir · Foto Gym",
+    "flow": "Compartir",
+    "description": "Sticker transparente en alta resolución para poner encima de tu foto del gimnasio: aquí, «Cuerpo», con cómo quedó cada músculo. Dos tarjetas para elegir formato, seis plantillas y vista previa sobre foto oscura o clara.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-fotogym-rings",
+    "title": "Compartir · Foto Gym anillos",
+    "flow": "Compartir",
+    "description": "Los anillos de la semana en horizontal, con las cifras del entreno a la derecha. PNG transparente, descarga o compartir por plantilla.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-week",
+    "title": "Compartir · Semana",
+    "flow": "Compartir",
+    "description": "Desde el final del resumen semanal: días entrenados frente a tu objetivo, músculos de la semana, horas en el gym y medallas o récords.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "share-month",
+    "title": "Compartir · Mes",
+    "flow": "Compartir",
+    "description": "Desde el final del historial: el calendario del mes encendido, horas en el gym, series y medallas.",
     "viewport": {
       "width": 786,
       "height": 1704

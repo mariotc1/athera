@@ -16,13 +16,18 @@ export async function shareImage(blob: Blob, fileName: string, text: string, url
       if ((e as DOMException).name === 'AbortError') return 'cancelled';
     }
   }
+  downloadImage(blob, fileName);
+  return 'downloaded';
+}
+
+/** Descarga la imagen tal cual (PNG con su transparencia). */
+export function downloadImage(blob: Blob, fileName: string) {
   const href = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = href;
   a.download = fileName;
   a.click();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
-  return 'downloaded';
 }
 
 export const canShareFiles = () => typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] });

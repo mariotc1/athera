@@ -3,7 +3,9 @@ import { loadLevelOf, type ShareLoad, type ShareStats } from '@/domain/shareStat
 import type { BodyFigure, MuscleId, Workout } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { capitalize, formatDateKey, formatDurationShort, formatInt } from '@/lib/format';
+import { ringProgress, type Ring, type RingKey } from '@/domain/weekRings';
 import type { CardSpec, CardStat } from './renderShareCard';
+import type { PhotoGymRing, PhotoGymSpec } from './renderPhotoGym';
 
 export interface CardOptions {
   figure: BodyFigure;
@@ -71,5 +73,69 @@ export function monthCard(year: number, month: number, s: ShareStats, streakWeek
     stats: statsOf(s, s.minutes),
     medals: s.medals,
     records: recordsText(s),
+  };
+}
+
+// —— Foto Gym ——
+
+/** Colores de los anillos sobre una foto: los del tema oscuro de la app, que brillan sobre cualquier imagen. */
+const RING_STYLE: Record<RingKey, { label: string; color: string; unit?: string }> = {
+  days: { label: 'Días', color: '#C6F06A' },
+  minutes: { label: 'Minutos', color: '#A48BFF', unit: ' min' },
+  goals: { label: 'Objetivos', color: '#4FD8F0' },
+};
+
+/** Los anillos de la semana que tienen objetivo, listos para dibujar. */
+function photoRings(rings: readonly Ring[]): PhotoGymRing[] {
+  return rings
+    .filter((r) => r.target)
+    .map((r) => ({ label: RING_STYLE[r.key].label, text: `${formatInt(r.value)}/${formatInt(r.target!)}${RING_STYLE[r.key].unit ?? ''}`, progress: ringProgress(r), color: RING_STYLE[r.key].color }));
+}
+
+function ringsCenter(rings: readonly Ring[], fallback: { value: string; label: string }) {
+  const days = rings.find((r) => r.key === 'days' && r.target);
+  return days ? { value: `${days.value}/${days.target}`, label: 'días esta semana' } : fallback;
+}
+
+export function workoutPhotoGym(workout: Workout, s: ShareStats, rings: readonly Ring[], figure: BodyFigure): PhotoGymSpec {
+  const today = workout.date === todayKey();
+  const duration = formatDurationShort(workout.durationSec ?? 0);
+  return {
+    eyebrow: today ? 'Hoy' : formatDateKey(workout.date, 'EEE d MMM'),
+    title: workout.name,
+    titleInEyebrow: true,
+    metrics: [
+      { label: 'Duración', value: duration, inline: duration },
+      { label: 'Series', value: formatInt(s.sets), inline: `${formatInt(s.sets)} series` },
+      { label: 'Reps', value: formatInt(s.reps), inline: `${formatInt(s.reps)} reps` },
+    ],
+    groups: groupsText(s),
+    rings: photoRings(rings),
+    ringsCenter: ringsCenter(rings, { value: duration, label: 'entrenando' }),
+    medals: s.medals,
+    records: recordsText(s),
+    // Cómo quedó cada músculo al terminar: el mismo cálculo que Progreso.
+    body: { figure, loads: bodyLoads(s) },
+  };
+}
+
+export function weekPhotoGym(weekStart: string, s: ShareStats, target: number, rings: readonly Ring[], figure: BodyFigure): PhotoGymSpec {
+  const n = s.activeDates.length;
+  return {
+    eyebrow: `Semana ${formatDateKey(weekStart, 'd')}–${formatDateKey(addDaysKey(weekStart, 6), 'd MMM')}`,
+    title: n >= target ? 'Semana cumplida' : `${n} ${n === 1 ? 'día' : 'días'} entrenando`,
+    titleInEyebrow: false,
+    metrics: [
+      { label: 'Días', value: `${n}/${target}`, inline: `${n}/${target} días` },
+      { label: 'En el gym', value: formatDurationShort(s.minutes * 60), inline: `${formatDurationShort(s.minutes * 60)} en el gym` },
+      { label: 'Series', value: formatInt(s.sets), inline: `${formatInt(s.sets)} series` },
+      { label: 'Reps', value: formatInt(s.reps), inline: `${formatInt(s.reps)} reps` },
+    ],
+    groups: groupsText(s),
+    rings: photoRings(rings),
+    ringsCenter: ringsCenter(rings, { value: `${n}/${target}`, label: 'días esta semana' }),
+    medals: s.medals,
+    records: recordsText(s),
+    body: { figure, loads: loadsOf(s, 'week') },
   };
 }

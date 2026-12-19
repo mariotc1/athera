@@ -24,8 +24,9 @@ import { StreakCelebration } from './components/StreakCelebration';
 import { MedalUnlock } from './components/MedalUnlock';
 import { recordValue } from './recordText';
 import { ShareSheet } from '@/features/share/ShareSheet';
-import { workoutCard } from '@/features/share/cards';
-import { useShareStats } from '@/features/share/useShareStats';
+import { workoutCard, workoutPhotoGym } from '@/features/share/cards';
+import { useShareRings, useShareStats } from '@/features/share/useShareStats';
+import { weekStartOf } from '@/domain/dates';
 
 const SURFACE = 'rounded-[24px] border border-border bg-surface/70';
 
@@ -61,6 +62,7 @@ export default function WorkoutSummaryPage() {
   const reduce = useReducedMotion();
   const [shareOpen, setShareOpen] = useState(false);
   const shareData = useShareStats(id ? { workoutId: id } : null);
+  const shareRings = useShareRings(bundle ? weekStartOf(bundle.workout.date) : null);
   // Medallas ganadas con este entreno: se celebran al entrar y se quitan del historial al cerrar.
   const state = location.state as { medals?: { id: string; evidence: string }[]; streak?: { weeks: number; target: number } } | null;
   const medals = state?.medals ?? [];
@@ -235,6 +237,7 @@ export default function WorkoutSummaryPage() {
         fileName={`athera-${workout.date}.png`}
         text={`Hoy he entrenado ${workout.name} con ATHÉRA. Pruébala:`}
         build={() => (shareData ? workoutCard(workout, shareData, { figure: prefs?.bodyFigure ?? 'male' }) : null)}
+        photo={() => (shareData ? workoutPhotoGym(workout, shareData, shareRings ?? [], prefs?.bodyFigure ?? 'male') : null)}
       />
     </div>
   );

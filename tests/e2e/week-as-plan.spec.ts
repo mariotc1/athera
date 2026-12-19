@@ -118,6 +118,15 @@ test('el entreno y el mes se comparten como imagen generada en el móvil', async
   await page.getByRole('button', { name: /Compartir$|Descargar imagen/ }).click();
   expect((await download).suggestedFilename()).toMatch(/^athera-\d{4}-\d{2}-\d{2}\.png$/);
 
+  // Foto Gym: cada plantilla se previsualiza y se descarga como PNG transparente.
+  await page.getByRole('radio', { name: /Foto Gym/ }).click();
+  await page.getByRole('radiogroup', { name: 'Plantilla' }).getByRole('radio', { name: 'Cuerpo', exact: true }).click();
+  const sticker = page.getByRole('img', { name: /Foto Gym body/ });
+  await expect(sticker).toBeVisible();
+  const png = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'PNG' }).click();
+  expect((await png).suggestedFilename()).toMatch(/-fotogym-body\.png$/);
+
   await page.goto('/historial');
   await page.getByRole('button', { name: /^Compartir mi / }).click();
   await expect(page.getByRole('img', { name: /Vista previa/ })).toBeVisible();
