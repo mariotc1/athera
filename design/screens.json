@@ -1596,8 +1596,8 @@
     }
   },
   {
-    "id": "share-photogym",
-    "title": "Compartir · Photo Gym",
+    "id": "share-fotogym",
+    "title": "Compartir · Foto Gym",
     "flow": "Compartir",
     "description": "Sticker transparente en alta resolución para poner encima de tu foto del gimnasio: aquí, «Cuerpo», con cómo quedó cada músculo. Dos tarjetas para elegir formato, seis plantillas y vista previa sobre foto oscura o clara.",
     "viewport": {
@@ -1610,8 +1610,8 @@
     }
   },
   {
-    "id": "share-photogym-rings",
-    "title": "Compartir · Photo Gym anillos",
+    "id": "share-fotogym-rings",
+    "title": "Compartir · Foto Gym anillos",
     "flow": "Compartir",
     "description": "Los anillos de la semana en horizontal, con las cifras del entreno a la derecha. PNG transparente, descarga o compartir por plantilla.",
     "viewport": {
