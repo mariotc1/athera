@@ -3,7 +3,7 @@ import type { BodyFigure, MuscleId } from '@/domain/types';
 import { drawBodies, font, fontsReady, loadImage, medalSvg, svgImage, trackedWidth, type CardMedal } from './canvasKit';
 
 /**
- * Photo Gym: gráficos ligeros y transparentes para superponer sobre tus fotos del gimnasio en
+ * Foto Gym: gráficos ligeros y transparentes para superponer sobre tus fotos del gimnasio en
  * historias de Instagram, sin tapar el físico. Se dibujan como vectores (texto, anillos, medallas)
  * a 4 px por unidad de diseño (la horizontal sale a ~3.800 px de ancho) y se recortan al contenido:
  * el PNG no lleva fondo ni márgenes vacíos. La legibilidad sobre fotos claras y oscuras sale de una
@@ -16,7 +16,7 @@ export const PHOTO_GYM_TEMPLATES: { value: PhotoGymTemplate; label: string }[] =
   { value: 'horizontal', label: 'Horizontal' },
   { value: 'body', label: 'Cuerpo' },
   { value: 'rings-row', label: 'Anillos' },
-  { value: 'rings', label: 'Anillos ↕' },
+  { value: 'rings', label: 'Anillos XL' },
   { value: 'compact', label: 'Compacta' },
   { value: 'minimal', label: 'Minimal' },
 ];

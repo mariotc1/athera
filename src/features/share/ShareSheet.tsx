@@ -39,7 +39,7 @@ function useRendered(key: string | null, render: () => Promise<Blob>): Rendered 
 const keyOf = (v: unknown) => JSON.stringify(v, (_k, x) => (x instanceof Map || x instanceof Set ? [...x] : x));
 
 /**
- * Compartir: la historia (tarjeta completa, 1080 × 1920) o Photo Gym, gráficos transparentes para
+ * Compartir: la historia (tarjeta completa, 1080 × 1920) o Foto Gym, gráficos transparentes para
  * poner encima de tu foto del gimnasio. Cada plantilla se previsualiza sobre una foto de prueba
  * clara u oscura y se descarga o comparte por separado. Todo se genera en el móvil.
  */
@@ -59,7 +59,7 @@ export function ShareSheet({
   /** Texto que acompaña a la imagen al compartir. */
   text: string;
   build: () => CardSpec | null;
-  /** Datos para Photo Gym; sin ellos, solo se ofrece la historia. */
+  /** Datos para Foto Gym; sin ellos, solo se ofrece la historia. */
   photo?: () => PhotoGymSpec | null;
 }) {
   const [mode, setMode] = useState<Mode>('story');
@@ -71,7 +71,7 @@ export function ShareSheet({
   const story = useRendered(spec ? keyOf(spec) : null, () => renderShareCard(spec!));
   const overlay = useRendered(photoSpec ? keyOf([photoSpec, template, ink]) : null, () => renderPhotoGym(photoSpec!, template, ink));
   const image = mode === 'story' ? story : overlay;
-  const name = mode === 'story' ? fileName : fileName.replace(/\.png$/, `-photogym-${template}.png`);
+  const name = mode === 'story' ? fileName : fileName.replace(/\.png$/, `-fotogym-${template}.png`);
   const native = canShareFiles();
 
   const share = async () => {
@@ -119,12 +119,12 @@ export function ShareSheet({
             {/* Una «foto» de prueba, clara u oscura, para ver cómo queda encima de la tuya. */}
             <div
               className={cn(
-                'relative flex aspect-[4/5] h-[min(44dvh,26rem)] items-end justify-center overflow-hidden rounded-[22px] border border-border p-5',
+                'relative flex aspect-[4/5] h-[min(34dvh,19rem)] items-end justify-center overflow-hidden rounded-[22px] border border-border p-4',
                 ink === 'light' ? 'bg-[radial-gradient(120%_90%_at_30%_20%,#5d5a55_0%,#2b2a28_45%,#121212_100%)]' : 'bg-[radial-gradient(120%_90%_at_30%_20%,#ffffff_0%,#e9e4dc_45%,#c9c2b7_100%)]',
               )}
             >
               {image ? (
-                <img src={image.url} alt={`Photo Gym ${template}: ${title}`} className="max-h-[62%] max-w-[88%] object-contain" />
+                <img src={image.url} alt={`Foto Gym ${template}: ${title}`} className="max-h-[62%] max-w-[88%] object-contain" />
               ) : (
                 <div className="mb-4 h-24 w-3/4 animate-pulse rounded-2xl bg-white/10" />
               )}
@@ -178,7 +178,7 @@ export function ShareSheet({
 function ModePicker({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
   const options: { value: Mode; title: string; hint: string }[] = [
     { value: 'story', title: 'Historia', hint: 'Tarjeta completa 9:16' },
-    { value: 'photo', title: 'Photo Gym', hint: 'Sticker para tu foto' },
+    { value: 'photo', title: 'Foto Gym', hint: 'Sticker para tu foto' },
   ];
   return (
     <div className="grid w-full grid-cols-2 gap-2.5" role="radiogroup" aria-label="Tipo de imagen">

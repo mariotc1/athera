@@ -6,7 +6,7 @@ import { MEDAL_ICON, TIER_METAL } from '@/ui/medalStyle';
 import { iconMarkup } from './iconMarkup';
 
 /**
- * Piezas de dibujo comunes a las imágenes para compartir (la tarjeta de historia y Photo Gym):
+ * Piezas de dibujo comunes a las imágenes para compartir (la tarjeta de historia y Foto Gym):
  * la tipografía de la app, carga de imágenes, medallas en vector y texto con espaciado.
  */
 export const FONT = '"Inter Variable", Inter, system-ui, -apple-system, sans-serif';
@@ -85,7 +85,7 @@ export interface BodiesOptions {
 /**
  * Las dos figuras (delante y detrás) como en la app: cuerpo con un tono suave, cada músculo con el
  * color de su carga y separado del siguiente por un hueco, recortados dentro de la silueta, y el
- * contorno abierto por el eje (sin raya en la cabeza). La usan la tarjeta de historia y Photo Gym.
+ * contorno abierto por el eje (sin raya en la cabeza). La usan la tarjeta de historia y Foto Gym.
  */
 export function drawBodies(ctx: CanvasRenderingContext2D, o: BodiesOptions) {
   const paths = figurePaths(o.figure);

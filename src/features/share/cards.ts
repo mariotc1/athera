@@ -76,7 +76,7 @@ export function monthCard(year: number, month: number, s: ShareStats, streakWeek
   };
 }
 
-// —— Photo Gym ——
+// —— Foto Gym ——
 
 /** Colores de los anillos sobre una foto: los del tema oscuro de la app, que brillan sobre cualquier imagen. */
 const RING_STYLE: Record<RingKey, { label: string; color: string; unit?: string }> = {

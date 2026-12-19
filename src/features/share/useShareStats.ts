@@ -38,7 +38,7 @@ export function useShareStats(scope: { workoutId: string } | { from: string; to:
   }, [data, prefs, key]);
 }
 
-/** Anillos de actividad de una semana (los mismos del inicio), para Photo Gym. */
+/** Anillos de actividad de una semana (los mismos del inicio), para Foto Gym. */
 export function useShareRings(weekStart: string | null): Ring[] | undefined {
   const prefs = usePreferences();
   const sessions = useWeekSessions(weekStart ?? '1970-01-05');
