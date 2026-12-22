@@ -42,15 +42,14 @@ function LiveWeek({ weekStart }: { weekStart: DateKey }) {
   return <WeekDots weekStart={weekStart} sessions={sessions ?? []} freeWorkouts={free ?? []} />;
 }
 
-/** Ancho de una semana (la tira deja asomar las vecinas en el margen, así que no es el del contenedor). */
+/** Ancho de una semana: el de la tira. */
 const stepOf = (el: HTMLElement) => (el.querySelector<HTMLElement>('[data-week]')?.offsetWidth ?? el.clientWidth) || 1;
 
 /**
  * La tira de la semana, deslizable: a la izquierda las semanas pasadas (con lo que entrenaste),
- * a la derecha las siguientes (con lo planificado). Sin rótulos ni flechas: los números de los
- * días ya dicen qué semana es, y en los márgenes asoman, difuminados, el último día de la semana
- * anterior y el primero de la siguiente, como una rueda que sigue girando. La primera vez, un
- * amago de deslizar. Solo se cargan la semana visible y sus vecinas.
+ * a la derecha las siguientes (con lo planificado). Nada a la vista que lo anuncie: los números
+ * de los días ya dicen qué semana es y el gesto se descubre solo; la primera vez, un amago de
+ * deslizar lo insinúa. Solo se cargan la semana visible y sus vecinas.
  */
 export function WeekStrip({ current }: { current: DateKey }) {
   const weeks = useMemo(() => Array.from({ length: WEEKS_BACK + WEEKS_AHEAD + 1 }, (_, i) => addDaysKey(current, (i - WEEKS_BACK) * 7)), [current]);
@@ -108,8 +107,7 @@ export function WeekStrip({ current }: { current: DateKey }) {
       ref={ref}
       onScroll={onScroll}
       aria-label="Semanas: desliza para ver otras"
-      // En el móvil la tira llega al borde de la pantalla y se difumina en los márgenes.
-      className="scrollbar-none -mx-5 snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-5 [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] lg:mx-0 lg:px-0 lg:[mask-image:none]"
+      className="scrollbar-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
     >
       <motion.div animate={nudge} className="flex">
         {weeks.map((w, i) => (
