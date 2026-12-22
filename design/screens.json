@@ -266,6 +266,34 @@
     }
   },
   {
+    "id": "home-week-past",
+    "title": "Inicio · Semana pasada",
+    "flow": "Inicio",
+    "description": "La tira de la semana se desliza: a la izquierda, lo que entrenaste otras semanas. Debajo, qué semana ves y «Esta semana» para volver.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-week-next",
+    "title": "Inicio · Próxima semana",
+    "flow": "Inicio",
+    "description": "A la derecha, lo planificado en las semanas siguientes. Cada día sigue llevando a su sesión.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-done",
     "title": "Inicio · Hecho por hoy",
     "flow": "Inicio",
