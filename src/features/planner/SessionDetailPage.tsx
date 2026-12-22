@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowRightLeft, Ban, Copy, History, Pencil, Play, RotateCcw, SkipForward, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Ban, CalendarClock, Copy, History, Pencil, Play, RotateCcw, SkipForward, StickyNote, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { t } from '@/i18n/es';
@@ -41,6 +41,8 @@ export default function SessionDetailPage() {
   const overdue = planned && session.date < today;
   // Una sesión de un día pasado que no se registró puede apuntarse ahora en su fecha.
   const loggable = session.date < today && (session.status === 'planned' || session.status === 'skipped');
+  // Una sesión de otro día se mira, se edita o se mueve, pero no se empieza: eso es cosa de su día.
+  const future = session.date > today;
 
   const setStatus = async (status: 'cancelled' | 'skipped') => {
     const ok = await confirmAction({
@@ -76,7 +78,7 @@ export default function SessionDetailPage() {
   return (
     <div>
       <PageHeader
-        back="/plan"
+        back
         eyebrow={capitalize(formatDateKey(session.date))}
         title={session.name}
         actions={
@@ -117,7 +119,13 @@ export default function SessionDetailPage() {
           </Button>
         ) : null}
         {planned && !loggable ? <SessionRecoveryHint session={session} /> : null}
-        {planned ? (
+        {planned && future ? (
+          <p className="flex items-center gap-2.5 rounded-[18px] border border-dashed border-border px-4 py-3.5 text-caption text-text-2">
+            <CalendarClock className="size-4 shrink-0 text-text-3" aria-hidden />
+            Podrás empezarla el {formatDateKey(session.date, 'EEEE d')}.
+          </p>
+        ) : null}
+        {planned && !future ? (
           <Button
             block
             size="lg"

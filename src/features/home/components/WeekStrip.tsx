@@ -1,10 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { addDaysKey, daysBetween } from '@/domain/dates';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { addDaysKey } from '@/domain/dates';
 import type { DateKey } from '@/domain/types';
-import { cn } from '@/lib/cn';
-import { formatDateKey } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useWeekFreeWorkouts, useWeekSessions } from '@/features/planner/hooks/usePlanner';
 import { WeekDots } from './WeekDots';
@@ -12,13 +10,29 @@ import { WeekDots } from './WeekDots';
 /** Semanas alcanzables deslizando: un año hacia atrás y tres meses hacia delante. */
 const WEEKS_BACK = 52;
 const WEEKS_AHEAD = 12;
+/** Recordatorio (por dispositivo) de que ya se enseñó el amago de deslizar. */
+const HINT_KEY = 'athera-week-swipe-hint';
 
-/** «Semana pasada», «Próxima semana» o «7 – 13 dic». */
-function weekLabel(weekStart: DateKey, current: DateKey): string {
-  const diff = daysBetween(current, weekStart) / 7;
-  if (diff === -1) return 'Semana pasada';
-  if (diff === 1) return 'Próxima semana';
-  return `${formatDateKey(weekStart, 'd MMM')} – ${formatDateKey(addDaysKey(weekStart, 6), 'd MMM')}`;
+/**
+ * Semana que estabas viendo al salir del inicio. Al volver atrás (de un entreno pasado o de una
+ * sesión futura) la tira sigue donde la dejaste; al entrar de nuevo, en esta semana.
+ */
+let remembered: { current: DateKey; index: number } | null = null;
+
+function hintSeen(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markHintSeen(): void {
+  try {
+    localStorage.setItem(HINT_KEY, '1');
+  } catch {
+    /* sin almacenamiento: el amago se repetirá, sin más */
+  }
 }
 
 /** Una semana con sus datos (y su plan materializado, si es actual o futura). */
@@ -28,76 +42,82 @@ function LiveWeek({ weekStart }: { weekStart: DateKey }) {
   return <WeekDots weekStart={weekStart} sessions={sessions ?? []} freeWorkouts={free ?? []} />;
 }
 
+/** Ancho de una semana (la tira deja asomar las vecinas en el margen, así que no es el del contenedor). */
+const stepOf = (el: HTMLElement) => (el.querySelector<HTMLElement>('[data-week]')?.offsetWidth ?? el.clientWidth) || 1;
+
 /**
  * La tira de la semana, deslizable: a la izquierda las semanas pasadas (con lo que entrenaste),
- * a la derecha las siguientes (con lo planificado). Cada día sigue llevando a su sesión o a su
- * entreno. Solo se cargan la semana visible y sus vecinas; al alejarte aparece cuál estás viendo
- * y un botón para volver a esta semana.
+ * a la derecha las siguientes (con lo planificado). Sin rótulos ni flechas: los números de los
+ * días ya dicen qué semana es, y en los márgenes asoman, difuminados, el último día de la semana
+ * anterior y el primero de la siguiente, como una rueda que sigue girando. La primera vez, un
+ * amago de deslizar. Solo se cargan la semana visible y sus vecinas.
  */
 export function WeekStrip({ current }: { current: DateKey }) {
   const weeks = useMemo(() => Array.from({ length: WEEKS_BACK + WEEKS_AHEAD + 1 }, (_, i) => addDaysKey(current, (i - WEEKS_BACK) * 7)), [current]);
-  const [index, setIndex] = useState(WEEKS_BACK);
+  const navType = useNavigationType();
+  const location = useLocation();
+  const [index, setIndex] = useState(() => (navType === 'POP' && remembered?.current === current ? remembered.index : WEEKS_BACK));
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const reduce = useReducedMotion();
+  const nudge = useAnimationControls();
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el) el.scrollLeft = WEEKS_BACK * el.clientWidth;
+    if (el) el.scrollLeft = index * stepOf(el);
+    // Solo al montar (o si cambia la semana actual): después manda el dedo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
+
+  // Si el inicio sigue montado y entras de nuevo desde la barra (no «atrás»), vuelve a esta semana.
+  useEffect(() => {
+    const el = ref.current;
+    if (navType === 'POP' || location.pathname !== '/' || !el) return;
+    el.scrollLeft = WEEKS_BACK * stepOf(el);
+    setIndex(WEEKS_BACK);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
+  useEffect(() => {
+    remembered = { current, index };
+  }, [current, index]);
+
+  // La primera vez: la tira se asoma a la semana pasada y vuelve, para que se intuya el gesto.
+  useEffect(() => {
+    if (reduce || hintSeen()) return;
+    markHintSeen();
+    const id = window.setTimeout(() => void nudge.start({ x: [0, 44, 0], transition: { duration: 1, ease: 'easeInOut', times: [0, 0.4, 1] } }), 900);
+    return () => window.clearTimeout(id);
+  }, [nudge, reduce]);
 
   const onScroll = () => {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
       const el = ref.current;
-      if (!el) return;
-      const i = Math.round(el.scrollLeft / el.clientWidth);
+      // Al salir del inicio la tira se recoloca durante la transición: eso no es el dedo, se ignora.
+      if (!el || window.location.pathname !== '/') return;
+      const i = Math.round(el.scrollLeft / stepOf(el));
       if (i === index) return;
       haptic('light');
       setIndex(i);
     });
   };
-  // Desde lejos, salto directo: deslizar por decenas de semanas no aporta y carga cada una al pasar.
-  const goTo = (i: number) => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: reduce || Math.abs(i - index) > 3 ? 'auto' : 'smooth' });
-  const away = index - WEEKS_BACK;
 
   return (
-    <div>
-      <div ref={ref} onScroll={onScroll} aria-label="Semanas: desliza para ver otras" className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain">
+    <div
+      ref={ref}
+      onScroll={onScroll}
+      aria-label="Semanas: desliza para ver otras"
+      // En el móvil la tira llega al borde de la pantalla y se difumina en los márgenes.
+      className="scrollbar-none -mx-5 snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-5 [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] lg:mx-0 lg:px-0 lg:[mask-image:none]"
+    >
+      <motion.div animate={nudge} className="flex">
         {weeks.map((w, i) => (
-          <div key={w} className="w-full shrink-0 snap-center" aria-hidden={i !== index}>
+          <div key={w} data-week className="w-full shrink-0 snap-center" aria-hidden={i !== index}>
             {Math.abs(i - index) <= 1 ? <LiveWeek weekStart={w} /> : <WeekDots weekStart={w} sessions={[]} freeWorkouts={[]} />}
           </div>
         ))}
-      </div>
-
-      {/* Fuera de esta semana: cuál estás viendo y la vuelta, de un toque. */}
-      <AnimatePresence initial={false}>
-        {away !== 0 ? (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="overflow-hidden"
-          >
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <span className="text-caption font-semibold text-text-2 tabular" aria-live="polite">
-                {weekLabel(weeks[index]!, current)}
-              </span>
-              <button
-                type="button"
-                onClick={() => goTo(WEEKS_BACK)}
-                className={cn('flex h-8 items-center gap-0.5 rounded-full bg-surface-2 text-caption font-semibold text-text active:opacity-80', away > 0 ? 'pr-3 pl-2' : 'pr-2 pl-3')}
-              >
-                {away > 0 ? <ChevronLeft className="size-4" aria-hidden /> : null}
-                Esta semana
-                {away < 0 ? <ChevronRight className="size-4" aria-hidden /> : null}
-              </button>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      </motion.div>
     </div>
   );
 }
