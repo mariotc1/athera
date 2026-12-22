@@ -266,6 +266,48 @@
     }
   },
   {
+    "id": "home-week-past",
+    "title": "Inicio · Semana pasada",
+    "flow": "Inicio",
+    "description": "La tira de la semana se desliza, sin nada a la vista que lo anuncie: los números de los días dicen qué semana es. La primera vez, un amago de deslizar lo insinúa.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "home-week-next",
+    "title": "Inicio · Próxima semana",
+    "flow": "Inicio",
+    "description": "A la derecha, lo planificado. Al volver de una sesión o de un entreno, la tira sigue en la semana que estabas viendo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "session-future",
+    "title": "Sesión de otro día",
+    "flow": "Inicio",
+    "description": "Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-done",
     "title": "Inicio · Hecho por hoy",
     "flow": "Inicio",
