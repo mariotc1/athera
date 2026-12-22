@@ -1,22 +1,37 @@
-import { useState } from 'react';
-import { ChevronRight, Dumbbell, Footprints, History, Play } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ChevronRight, Dumbbell, HeartPulse, History, Play } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { scheduleRepository } from '@/db/repositories';
 import { readyWhen } from '@/domain/bodyStatus';
 import { todayKey } from '@/domain/dates';
-import type { Exercise, TrainingGroup } from '@/domain/types';
+import { GROUP_MUSCLES } from '@/domain/muscles';
+import { MUSCLE_IDS, type Exercise, type MuscleId, type TrainingGroup } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { workoutService, WorkoutInProgressError } from '@/services/workoutService';
 import { toast } from '@/stores/uiStore';
 import { Sheet } from '@/ui';
 import { useExercises } from '@/features/library/hooks/useExercises';
-import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
+import { ExerciseVisual, MuscleThumb } from '@/features/library/components/ExerciseVisual';
 import { sessionMeta } from '@/features/planner/planText';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
-import { useGroupReadiness } from '@/features/anatomy/hooks/useBodyStatus';
+import { useBodyStatus, useGroupReadiness } from '@/features/anatomy/hooks/useBodyStatus';
+import { LEVEL_COLOR } from '@/features/anatomy/levelColors';
+import type { FatigueLevel } from '@/domain/coach/recoveryEstimates';
 import { LogPastWorkoutSheet } from './LogPastWorkoutSheet';
+
+const CARDIO_MUSCLES: MuscleId[] = ['quads', 'hamstrings', 'glutes', 'calves'];
+
+/** Figura con un distintivo en la esquina (libre: todo el cuerpo; cardio: piernas y corazón). */
+function BadgedThumb({ primary, secondary, icon }: { primary: readonly MuscleId[]; secondary: readonly MuscleId[]; icon: ReactNode }) {
+  return (
+    <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] bg-surface-2" aria-hidden>
+      <MuscleThumb primary={primary} secondary={secondary} />
+      <span className="absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center rounded-full bg-accent text-accent-text">{icon}</span>
+    </span>
+  );
+}
 
 /**
  * Empezar a entrenar. Lo planificado para hoy va primero; después, cada grupo muscular es un
@@ -28,12 +43,18 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
   const todaySessions = useLiveQuery(async () => (await scheduleRepository.listByDate(today)).filter((s) => s.status === 'planned'), [today]);
   const exercises = useExercises();
   const readiness = useGroupReadiness();
+  const body = useBodyStatus();
   const data = useTrainingData();
   const [cardioOpen, setCardioOpen] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
   const cardio = exercises?.filter((e) => e.type === 'cardio') ?? [];
   const hasHistory = !!data?.workouts.some((w) => w.status === 'completed');
   const now = new Date();
+  // Mismo código de color que la figura de Progreso, músculo a músculo (sin carga, lima).
+  const levelOf = (m: MuscleId): FatigueLevel => body?.get(m)?.level ?? 'ready';
+  const colorOf = (m: MuscleId) => LEVEL_COLOR[levelOf(m)];
+  const SEVERITY: FatigueLevel[] = ['ready', 'light', 'moderate', 'high'];
+  const worstOf = (g: TrainingGroup) => GROUP_MUSCLES[g].map(levelOf).reduce((a, b) => (SEVERITY.indexOf(b) > SEVERITY.indexOf(a) ? b : a), 'ready' as FatigueLevel);
 
   const start = async (fn: () => Promise<unknown>, path = '/entrenamiento') => {
     try {
@@ -86,14 +107,15 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
                     type="button"
                     onClick={() => startGroup(group)}
                     aria-label={`Entrenar ${t.groups[group]}${resting ? `, aún descansa: listo ${readyWhen(readyAt, now)}` : hasHistory ? ', listo' : ''}`}
-                    className="flex min-h-[3.75rem] flex-col items-start justify-center rounded-[18px] border border-border bg-surface/70 px-3 py-2 text-left active:bg-surface-2"
+                    className="flex flex-col items-center gap-1 rounded-[18px] border border-border bg-surface/70 px-2 pt-2 pb-1.5 active:scale-[0.98] active:bg-surface-2"
                   >
-                    <span className="flex w-full items-center gap-1.5">
-                      {hasHistory ? <span className={cn('size-1.5 shrink-0 rounded-full', resting ? 'bg-warning' : 'bg-accent')} aria-hidden /> : null}
-                      <span className="truncate text-caption font-semibold text-text">{t.groups[group]}</span>
+                    {/* El músculo en la figura, pintado como en Progreso: rojo, naranja, ámbar o lima según su carga. */}
+                    <span className="flex size-12 items-center justify-center overflow-hidden rounded-[14px] bg-surface-2" aria-hidden>
+                      <MuscleThumb primary={GROUP_MUSCLES[group]} secondary={[]} color={colorOf} />
                     </span>
+                    <span className="w-full truncate text-center text-caption font-semibold text-text">{t.groups[group]}</span>
                     {hasHistory ? (
-                      <span className={cn('mt-0.5 w-full truncate text-micro tabular', resting ? 'text-warning' : 'text-text-3')}>
+                      <span className={cn('-mt-0.5 w-full truncate text-center text-micro tabular', !resting && 'text-text-3')} style={resting ? { color: LEVEL_COLOR[worstOf(group)] } : undefined}>
                         {resting ? `faltan ${Math.max(1, Math.round((readyAt.getTime() - now.getTime()) / 3_600_000))} h` : 'Listo'}
                       </span>
                     ) : null}
@@ -105,21 +127,17 @@ export function StartWorkoutSheet({ open, onClose }: { open: boolean; onClose: (
 
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => void start(() => workoutService.startFree())} className="flex items-center gap-3 rounded-[18px] border border-border bg-surface/70 p-3.5 text-left active:bg-surface-2">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-accent-soft text-accent">
-                <Dumbbell className="size-5" aria-hidden />
-              </span>
+              <BadgedThumb primary={[]} secondary={MUSCLE_IDS} icon={<Dumbbell className="size-2.5" strokeWidth={2.6} />} />
               <span className="min-w-0">
                 <span className="block font-semibold text-text">Libre</span>
-                <span className="block truncate text-micro text-text-3">Eliges sobre la marcha</span>
+                <span className="block truncate text-micro text-text-3">A tu aire</span>
               </span>
             </button>
             <button type="button" onClick={() => setCardioOpen(true)} className="flex items-center gap-3 rounded-[18px] border border-border bg-surface/70 p-3.5 text-left active:bg-surface-2">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-accent-soft text-accent">
-                <Footprints className="size-5" aria-hidden />
-              </span>
+              <BadgedThumb primary={CARDIO_MUSCLES} secondary={[]} icon={<HeartPulse className="size-2.5" strokeWidth={2.6} />} />
               <span className="min-w-0">
                 <span className="block font-semibold text-text">Cardio</span>
-                <span className="block truncate text-micro text-text-3">Correr, bici, nadar…</span>
+                <span className="block truncate text-micro text-text-3">Correr, bici…</span>
               </span>
             </button>
           </div>
