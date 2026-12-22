@@ -20,7 +20,7 @@ import { TodayPanel } from './components/TodayPanel';
 import { OfflineButton } from './components/OfflineButton';
 import { WeeklyReviewEntry } from './components/WeeklyReviewEntry';
 import { WeekAtAGlance } from './components/WeekAtAGlance';
-import { WeekDots } from './components/WeekDots';
+import { WeekStrip } from './components/WeekStrip';
 import { useAtlasBriefs, useWeekRings } from './hooks/useHome';
 
 function greeting(): string {
@@ -57,7 +57,7 @@ export default function HomePage() {
   const firstName = prefs.displayName.trim().split(/\s+/)[0];
   const weekStrip = (
     <div className="mt-4">
-      <WeekDots weekStart={weekStart} sessions={sessions} freeWorkouts={freeWorkouts ?? []} />
+      <WeekStrip current={weekStart} />
     </div>
   );
 
