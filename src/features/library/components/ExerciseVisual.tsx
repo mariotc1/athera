@@ -17,15 +17,16 @@ const CROP = { upper: '30 44 140 176', lower: '40 196 120 210', full: '0 0 200 4
 
 /**
  * Miniatura anatómica: la parte del cuerpo que trabaja el ejercicio, con los principales
- * encendidos y los secundarios en tono suave. Se ve de un vistazo qué músculo entrena.
+ * encendidos (en lima, o en el `color` que se pida, también músculo a músculo) y los secundarios en tono suave. Se ve de
+ * un vistazo qué músculo entrena.
  */
-export function MuscleThumb({ primary, secondary }: { primary: readonly MuscleId[]; secondary: readonly MuscleId[] }) {
+export function MuscleThumb({ primary, secondary, color = 'var(--accent)' }: { primary: readonly MuscleId[]; secondary: readonly MuscleId[]; color?: string | ((m: MuscleId) => string) }) {
   const lower = primary.filter((m) => LOWER.has(m)).length;
   const upper = primary.length - lower;
   const crop = lower && upper ? CROP.full : lower ? CROP.lower : CROP.upper;
   const front = primary.filter((m) => ON_FRONT.has(m)).length;
   const back = primary.filter((m) => ON_BACK.has(m) && !ON_FRONT.has(m)).length;
-  const fill = (m: MuscleId) => (primary.includes(m) ? 'var(--accent)' : secondary.includes(m) ? 'var(--heat-2)' : 'var(--body-base)');
+  const fill = (m: MuscleId) => (primary.includes(m) ? (typeof color === 'function' ? color(m) : color) : secondary.includes(m) ? 'var(--heat-2)' : 'var(--body-base)');
   return <BodyMap view={back > front ? 'back' : 'front'} fill={fill} interactive={false} viewBox={crop} className="h-[86%] w-[86%]" label="" />;
 }
 

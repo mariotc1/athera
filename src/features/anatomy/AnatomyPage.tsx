@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { LEVEL_COLOR } from './levelColors';
 import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { muscleDetail } from '@/domain/anatomy';
@@ -26,10 +27,10 @@ type Level = FatigueLevel | 'rested';
  * papel del músculo y esfuerzo), no de haberlo tocado: un roce como secundario no se pinta en rojo.
  */
 const LEVEL: Record<Level, { label: string; short: string; color: string }> = {
-  high: { label: 'Muy cargado', short: 'Muy cargado', color: 'var(--danger)' },
-  moderate: { label: 'Cargado', short: 'Cargado', color: 'var(--warning)' },
-  light: { label: 'Casi listo', short: 'Casi listo', color: 'color-mix(in oklab, var(--warning) 45%, var(--accent))' },
-  ready: { label: 'Listo', short: 'Listo', color: 'var(--accent)' },
+  high: { label: 'Muy cargado', short: 'Muy cargado', color: LEVEL_COLOR.high },
+  moderate: { label: 'Cargado', short: 'Cargado', color: LEVEL_COLOR.moderate },
+  light: { label: 'Casi listo', short: 'Casi listo', color: LEVEL_COLOR.light },
+  ready: { label: 'Listo', short: 'Listo', color: LEVEL_COLOR.ready },
   rested: { label: 'Descansado', short: 'Descansado', color: 'var(--body-base)' },
 };
 const LEGEND: FatigueLevel[] = ['high', 'moderate', 'light', 'ready'];
