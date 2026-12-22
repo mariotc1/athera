@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpDown, BookOpen, CheckCircle2, ChevronDown, Copy, History, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpDown, BookOpen, Repeat, CheckCircle2, ChevronDown, Copy, History, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { APP_STATE_KEYS, appStateRepository } from '@/db/repositories';
 import { TARGET_HINT, type NextTarget } from '@/domain/nextTargets';
@@ -21,6 +21,7 @@ import { ExerciseVisual } from '@/features/library/components/ExerciseVisual';
 import { TechniqueSheet } from '@/features/library/components/ExerciseTechnique';
 import { useExercise } from '@/features/library/hooks/useExercises';
 import { usePreviousPerformance } from '../hooks/useWorkout';
+import { ReplaceExerciseSheet } from './ReplaceExerciseSheet';
 import { SetRow } from './SetRow';
 import { SetDetailSheet } from './SetDetailSheet';
 import { CardioPanel } from './CardioPanel';
@@ -58,6 +59,7 @@ export function ExerciseBlock({
   const [detailId, setDetailId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [techOpen, setTechOpen] = useState(false);
+  const [replaceOpen, setReplaceOpen] = useState(false);
   const libraryExercise = useExercise(we.exerciseId);
   const isCardio = we.snapshot.type === 'cardio';
   const done = isCardio ? (we.cardio?.durationSec ?? 0) > 0 : sets.length > 0 && sets.every((s) => s.completed);
@@ -224,10 +226,11 @@ export function ExerciseBlock({
 
       <Sheet open={menuOpen} onClose={() => setMenuOpen(false)} title={we.snapshot.nameEs}>
         <div className="space-y-4">
-          {/* Tres acciones a un toque */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* Cuatro acciones a un toque (cambiar, solo mientras no haya series hechas) */}
+          <div className="grid grid-cols-4 gap-2">
             {[
               { icon: BookOpen, label: 'Técnica', onClick: () => { setMenuOpen(false); setTechOpen(true); }, tone: 'text-accent' },
+              { icon: Repeat, label: 'Cambiar', onClick: () => { setMenuOpen(false); setReplaceOpen(true); }, tone: 'text-text', disabled: isCardio || completedCount > 0 },
               { icon: ArrowUpDown, label: 'Ordenar', onClick: () => { setMenuOpen(false); onReorder(); }, tone: 'text-text', disabled: count < 2 },
               { icon: Trash2, label: 'Quitar', onClick: () => void remove(), tone: 'text-danger' },
             ].map((a) => (
@@ -252,6 +255,7 @@ export function ExerciseBlock({
         </div>
       </Sheet>
       <TechniqueSheet exercise={techOpen ? (libraryExercise ?? null) : null} onClose={() => setTechOpen(false)} />
+      <ReplaceExerciseSheet open={replaceOpen} onClose={() => setReplaceOpen(false)} workoutExerciseId={we.id} current={libraryExercise} />
     </section>
   );
 }

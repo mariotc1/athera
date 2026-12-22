@@ -217,6 +217,25 @@ export const workoutService = {
     });
   },
 
+  /**
+   * Cambia un ejercicio por otro (máquina ocupada, molestia…) mientras aún no tenga series
+   * hechas: conserva su sitio, las series y el plan; vacía lo escrito, que era de otro ejercicio.
+   */
+  async replaceExercise(workoutExerciseId: string, ex: Exercise): Promise<void> {
+    await db.transaction('rw', db.workoutExercises, db.exerciseSets, async () => {
+      const we = await workoutRepository.getExercise(workoutExerciseId);
+      if (!we) throw new Error('Ejercicio no encontrado');
+      const sets = await workoutRepository.listSetsOfWorkoutExercise(workoutExerciseId);
+      if (sets.some((s) => s.completed)) throw new Error('Ya tiene series hechas: añade el nuevo ejercicio en su lugar');
+      await workoutRepository.updateExercise(we.id, { exerciseId: ex.id, snapshot: snapshotOf(ex), restSec: we.plannedSets ? we.restSec : ex.defaultRestSec });
+      // El calentamiento era para el otro peso: se quita. Las de trabajo se quedan, vacías.
+      for (const s of sets) {
+        if (s.type === 'warmup') await workoutRepository.deleteSet(s.id);
+        else await workoutRepository.updateSet(s.id, { exerciseId: ex.id, weightKg: null, reps: null, rir: null, durationSec: null });
+      }
+    });
+  },
+
   async moveExercise(workoutId: string, workoutExerciseId: string, delta: -1 | 1): Promise<void> {
     const list = await workoutRepository.listExercises(workoutId);
     const i = list.findIndex((e) => e.id === workoutExerciseId);
