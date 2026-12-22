@@ -11,7 +11,7 @@ import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 const SCREENS = {
   'home-empty': ['Inicio · Sin plan', 'Primera visita sin plan: una sola acción principal para montar la semana en un minuto.'],
   home: ['Inicio', 'Fondo negro con halo volt, anillos de la semana con datos reales, la sesión de hoy y Atlas con tu referencia a superar.'],
-  'home-week-past': ['Inicio · Semana pasada', 'La tira de la semana se desliza, sin rótulos ni flechas: en los márgenes asoman, difuminados, los días de las semanas vecinas, como una rueda que sigue girando.'],
+  'home-week-past': ['Inicio · Semana pasada', 'La tira de la semana se desliza, sin nada a la vista que lo anuncie: los números de los días dicen qué semana es. La primera vez, un amago de deslizar lo insinúa.'],
   'home-week-next': ['Inicio · Próxima semana', 'A la derecha, lo planificado. Al volver de una sesión o de un entreno, la tira sigue en la semana que estabas viendo.'],
   'session-future': ['Sesión de otro día', 'Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».'],
   'home-done': ['Inicio · Hecho por hoy', 'Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.'],

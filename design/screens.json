@@ -269,7 +269,7 @@
     "id": "home-week-past",
     "title": "Inicio · Semana pasada",
     "flow": "Inicio",
-    "description": "La tira de la semana se desliza, sin rótulos ni flechas: en los márgenes asoman, difuminados, los días de las semanas vecinas, como una rueda que sigue girando.",
+    "description": "La tira de la semana se desliza, sin nada a la vista que lo anuncie: los números de los días dicen qué semana es. La primera vez, un amago de deslizar lo insinúa.",
     "viewport": {
       "width": 786,
       "height": 1704
