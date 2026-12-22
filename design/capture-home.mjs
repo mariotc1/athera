@@ -11,8 +11,9 @@ import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 const SCREENS = {
   'home-empty': ['Inicio · Sin plan', 'Primera visita sin plan: una sola acción principal para montar la semana en un minuto.'],
   home: ['Inicio', 'Fondo negro con halo volt, anillos de la semana con datos reales, la sesión de hoy y Atlas con tu referencia a superar.'],
-  'home-week-past': ['Inicio · Semana pasada', 'La tira de la semana se desliza: a la izquierda, lo que entrenaste otras semanas. Debajo, qué semana ves y «Esta semana» para volver.'],
-  'home-week-next': ['Inicio · Próxima semana', 'A la derecha, lo planificado en las semanas siguientes. Cada día sigue llevando a su sesión.'],
+  'home-week-past': ['Inicio · Semana pasada', 'La tira de la semana se desliza, sin rótulos ni flechas: en los márgenes asoman, difuminados, los días de las semanas vecinas, como una rueda que sigue girando.'],
+  'home-week-next': ['Inicio · Próxima semana', 'A la derecha, lo planificado. Al volver de una sesión o de un entreno, la tira sigue en la semana que estabas viendo.'],
+  'session-future': ['Sesión de otro día', 'Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».'],
   'home-done': ['Inicio · Hecho por hoy', 'Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.'],
   'home-light': ['Inicio · Tema claro', 'La misma jerarquía en tema claro, con el halo de marca más suave.'],
   'log-past-sheet': ['Registrar entreno pasado', 'Para quien no usa el móvil al entrenar: día, duración y qué hiciste, en una hoja.'],
@@ -42,11 +43,19 @@ const strip = page.getByLabel('Semanas: desliza para ver otras');
 await strip.evaluate((el) => el.scrollBy({ left: -el.clientWidth }));
 await page.waitForTimeout(800);
 await shot('home-week-past');
-await page.getByRole('button', { name: 'Esta semana' }).click();
+await strip.evaluate((el) => el.scrollBy({ left: el.clientWidth }));
 await page.waitForTimeout(800);
 await strip.evaluate((el) => el.scrollBy({ left: el.clientWidth }));
 await page.waitForTimeout(800);
 await shot('home-week-next');
+// Un día de la semana siguiente con sesión: se mira, no se empieza; al volver, la tira sigue ahí.
+await strip.locator('[aria-hidden="false"] button[aria-label*="planificado"]').first().click();
+await page.waitForURL(/plan\/sesion/);
+await page.waitForTimeout(400);
+await shot('session-future');
+await page.getByRole('button', { name: 'Volver' }).first().click();
+await page.waitForURL(`${BASE}/`);
+await page.waitForTimeout(500);
 
 // 4. Entrenar hoy y volver al inicio.
 const start = btn('Empezar');

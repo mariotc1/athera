@@ -269,7 +269,7 @@
     "id": "home-week-past",
     "title": "Inicio · Semana pasada",
     "flow": "Inicio",
-    "description": "La tira de la semana se desliza: a la izquierda, lo que entrenaste otras semanas. Debajo, qué semana ves y «Esta semana» para volver.",
+    "description": "La tira de la semana se desliza, sin rótulos ni flechas: en los márgenes asoman, difuminados, los días de las semanas vecinas, como una rueda que sigue girando.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -283,7 +283,21 @@
     "id": "home-week-next",
     "title": "Inicio · Próxima semana",
     "flow": "Inicio",
-    "description": "A la derecha, lo planificado en las semanas siguientes. Cada día sigue llevando a su sesión.",
+    "description": "A la derecha, lo planificado. Al volver de una sesión o de un entreno, la tira sigue en la semana que estabas viendo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "session-future",
+    "title": "Sesión de otro día",
+    "flow": "Inicio",
+    "description": "Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».",
     "viewport": {
       "width": 786,
       "height": 1704
