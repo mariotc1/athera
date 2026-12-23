@@ -25,6 +25,29 @@ test('navegación principal y tema oscuro', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('color de la app: una paleta se aplica en claro y oscuro, sobrevive a recargar y Lima lo deja como estaba', async ({ page }) => {
+  await onboard(page, 'demo');
+  await page.goto('/perfil/ajustes');
+  const fill = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-fill').trim());
+  const lima = await fill();
+  await page.getByRole('radiogroup', { name: 'Color de la app' }).getByRole('radio', { name: 'Rosa palo' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'rosa');
+  expect(await fill()).toBe('#f4b6c8');
+  // Antes de que cargue React ya se pinta con la paleta (sin parpadeo).
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'rosa');
+  expect(await fill()).toBe('#f4b6c8');
+  await page.getByRole('radiogroup', { name: 'Tema' }).getByRole('radio', { name: 'Claro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#a63a62');
+  // De vuelta a Lima no queda ninguna variable sobrescrita.
+  await page.getByRole('radiogroup', { name: 'Tema' }).getByRole('radio', { name: 'Oscuro' }).click();
+  await page.getByRole('radiogroup', { name: 'Color de la app' }).getByRole('radio', { name: 'Lima' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'lima');
+  expect(await fill()).toBe(lima);
+  expect(await page.evaluate(() => document.documentElement.style.length)).toBe(0);
+});
+
 test('funciona sin conexión tras la primera carga', async ({ page, context }) => {
   await onboard(page, 'skip');
   await page.evaluate(async () => {

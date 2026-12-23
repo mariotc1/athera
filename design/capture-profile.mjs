@@ -19,8 +19,8 @@ const SCREENS = {
   'achievement-tiers': ['Logro · Niveles', 'Los cinco niveles de una medalla, lo que pide cada uno y cuándo lo conseguiste.'],
   profile: ['Perfil', 'Tú en una línea: avatar, nombre y, a la derecha, descargar (solo en la web), sol / luna y ajustes; racha, entrenos y medallas en tres píldoras. Luego tu cuerpo, tus objetivos y tus medallas.'],
   'streak-celebration': ['Racha · Celebración', 'Con el entreno que cumple tu objetivo de la semana: prende la llama, el número de semanas sube y la cadena suma un eslabón.'],
-  'profile-avatar': ['Tu avatar', 'Tu inicial, Atlas, un icono o una foto tuya, sobre el color que elijas. Se guarda al tocar.'],
-  settings: ['Ajustes', 'Sin abrumar: arriba tu nombre, experiencia y objetivos; la apariencia con miniaturas y el icono claro u oscuro; el resto en filas que dicen lo que tienes puesto.'],
+  'profile-avatar': ['Tu avatar', 'Tu inicial, Atlas, un icono o una foto tuya, sobre uno de los colores de la app. Se guarda al tocar.'],
+  settings: ['Ajustes', 'Casi sin scroll: tú en una fila (nombre, experiencia, figura y objetivos en su hoja), la apariencia en una tarjeta con tema, color de la app (ocho paletas cerradas) e icono, y el resto en filas que dicen lo que tienes puesto.'],
   'settings-training': ['Ajustes · Entrenamiento', 'Unidades, días, descanso, altura, sonido y avisos, en su propia hoja.'],
 };
 
@@ -54,7 +54,7 @@ await page.goto(`${BASE}/perfil`);
 await shot('profile');
 await page.getByRole('button', { name: 'Cambiar avatar' }).click();
 await page.getByRole('radio', { name: 'Mancuerna' }).click();
-await page.getByRole('radio', { name: 'Violeta' }).click();
+await page.getByRole('radio', { name: 'Lavanda' }).click();
 await shot('profile-avatar');
 await page.keyboard.press('Escape');
 await page.goto(`${BASE}/perfil/ajustes`);

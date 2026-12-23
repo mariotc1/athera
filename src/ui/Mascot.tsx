@@ -7,8 +7,9 @@ export type MascotMood = 'idle' | 'happy' | 'thinking' | 'cheer';
 /** Nombre del coach de ATHÉRA. */
 export const MASCOT_NAME = 'Atlas';
 
-const VOLT = '#C6F06A';
-const VOLT_DEEP = '#9FD13E';
+// Colores de la paleta elegida (index.css / palettes.ts); el visor siempre oscuro.
+const VOLT = 'var(--mascot)';
+const VOLT_DEEP = 'var(--mascot-deep)';
 const VISOR = '#0E120F';
 
 function Eyes({ mood }: { mood: MascotMood }) {
@@ -41,9 +42,9 @@ function Mouth({ mood }: { mood: MascotMood }) {
 }
 
 /**
- * Atlas, el coach de ATHÉRA. Ilustración vectorial propia: cuerpo volt con visor
- * oscuro (guiño al modo oscuro de la app) y expresiones simples.
- * Los colores son fijos para que el personaje sea reconocible en ambos temas.
+ * Atlas, el coach de ATHÉRA. Ilustración vectorial propia: cuerpo del color de la paleta con
+ * visor oscuro (guiño al modo oscuro de la app) y expresiones simples. Sus tonos son los mismos
+ * en claro y oscuro para que el personaje sea reconocible en ambos temas.
  */
 export function Mascot({ mood = 'idle', className, float = true }: { mood?: MascotMood; className?: string; float?: boolean }) {
   return (
@@ -57,7 +58,7 @@ export function Mascot({ mood = 'idle', className, float = true }: { mood?: Masc
     >
       <defs>
         <linearGradient id="atlas-body" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor="#DDF79C" />
+          <stop offset="0" stopColor="var(--mascot-light)" />
           <stop offset="0.45" stopColor={VOLT} />
           <stop offset="1" stopColor={VOLT_DEEP} />
         </linearGradient>

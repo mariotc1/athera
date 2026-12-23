@@ -1,6 +1,7 @@
 import type { ShareLoad } from '@/domain/shareStats';
 import type { BodyFigure, MuscleId } from '@/domain/types';
 import { drawBodies, font, fontsReady, loadImage, medalSvg, svgImage, trackedWidth, type CardMedal } from './canvasKit';
+import { activePalette } from '@/ui/palettes';
 
 /**
  * Foto Gym: gráficos ligeros y transparentes para superponer sobre tus fotos del gimnasio en
@@ -401,7 +402,9 @@ function trim(canvas: HTMLCanvasElement): HTMLCanvasElement {
 
 /** Dibuja la plantilla y la devuelve como PNG transparente recortado. */
 export async function renderPhotoGym(spec: PhotoGymSpec, template: PhotoGymTemplate, inkName: PhotoGymInk = 'light'): Promise<Blob> {
-  const ink = INK[inkName];
+  // El acento sigue la paleta elegida: el relleno claro sobre fotos oscuras, la tinta profunda sobre claras.
+  const palette = activePalette();
+  const ink = { ...INK[inkName], accent: inkName === 'light' ? palette.dark.accentFill : palette.light.accent };
   const [, logo] = await Promise.all([fontsReady(), loadImage(ink.logo)]);
   const canvas = document.createElement('canvas');
   canvas.width = BOX_W * S;

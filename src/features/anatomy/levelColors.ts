@@ -7,6 +7,7 @@ import type { FatigueLevel } from '@/domain/coach/recoveryEstimates';
 export const LEVEL_COLOR: Record<FatigueLevel, string> = {
   high: 'var(--danger)',
   moderate: 'var(--warning)',
-  light: 'color-mix(in oklab, var(--warning) 45%, var(--accent))',
-  ready: 'var(--accent)',
+  light: 'color-mix(in oklab, var(--warning) 45%, var(--level-ready))',
+  // Fijo, no el acento: con otra paleta el código de color seguiría leyéndose igual.
+  ready: 'var(--level-ready)',
 };

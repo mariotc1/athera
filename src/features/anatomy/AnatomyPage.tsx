@@ -195,7 +195,7 @@ function MuscleSheet({ status, detail, unit, now }: { status: MuscleStatus; deta
       {trained && level !== 'ready' ? (
         <div>
           <div className="relative h-2 overflow-hidden rounded-full bg-surface-2">
-            <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${pct * 100}%`, background: `linear-gradient(90deg, ${lv.color}, color-mix(in oklab, ${lv.color} 60%, var(--accent)))` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${pct * 100}%`, background: `linear-gradient(90deg, ${lv.color}, color-mix(in oklab, ${lv.color} 60%, var(--level-ready)))` }} />
           </div>
           <div className="mt-1.5 flex justify-between text-micro text-text-3 tabular">
             <span>Cargado hace {formatAgo(status.hoursSince!)}</span>

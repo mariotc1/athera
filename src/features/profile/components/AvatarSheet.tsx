@@ -1,24 +1,23 @@
 import { useRef } from 'react';
 import { Camera, Check } from 'lucide-react';
-import type { Avatar as AvatarPref, AvatarColor, AvatarIcon } from '@/domain/types';
+import type { Avatar as AvatarPref, AvatarIcon } from '@/domain/types';
 import { cn } from '@/lib/cn';
 import { squareThumbnail } from '@/lib/image';
 import { toast } from '@/stores/uiStore';
 import { Sheet } from '@/ui';
 import { Avatar } from '@/ui/Avatar';
-import { AVATAR_COLORS, AVATAR_ICONS } from '@/ui/avatarStyle';
+import { AVATAR_ICONS, avatarColors, avatarPalette } from '@/ui/avatarStyle';
+import { PALETTES } from '@/ui/palettes';
 import { useUpdatePreferences } from '../hooks/usePreferences';
 
 const ICONS = Object.keys(AVATAR_ICONS) as AvatarIcon[];
-const COLORS = Object.keys(AVATAR_COLORS) as AvatarColor[];
 const ICON_LABEL: Record<AvatarIcon, string> = { dumbbell: 'Mancuerna', flame: 'Llama', zap: 'Rayo', mountain: 'Montaña', bike: 'Bici', footprints: 'Huellas', heart: 'Corazón', trophy: 'Trofeo', waves: 'Olas', target: 'Diana' };
-const COLOR_LABEL: Record<AvatarColor, string> = { lime: 'Lima', blue: 'Azul', violet: 'Violeta', orange: 'Naranja', rose: 'Rosa', cyan: 'Turquesa', graphite: 'Grafito' };
 
 /** Elegir avatar: tu inicial, un icono, Atlas o una foto tuya, y el color de fondo. Se guarda al tocar. */
 export function AvatarSheet({ open, onClose, avatar, name }: { open: boolean; onClose: () => void; avatar?: AvatarPref; name: string }) {
   const update = useUpdatePreferences();
   const file = useRef<HTMLInputElement>(null);
-  const current: AvatarPref = avatar ?? { type: 'initial', color: 'lime' };
+  const current: AvatarPref = avatar ?? { type: 'initial', color: 'lima' };
   const set = (next: Partial<AvatarPref>) => void update({ avatar: { ...current, ...next } });
   const isOn = (a: Partial<AvatarPref>) => a.type === current.type && (a.type !== 'icon' || a.icon === current.icon);
 
@@ -31,7 +30,8 @@ export function AvatarSheet({ open, onClose, avatar, name }: { open: boolean; on
   return (
     <Sheet open={open} onClose={onClose} title="Tu avatar">
       <div className="space-y-5">
-        <div className="flex justify-center">
+        {/* Hueco para el anillo y su separación: el contenido de la hoja tiene scroll y recortaría el borde. */}
+        <div className="flex justify-center pt-2">
           <Avatar avatar={current} name={name} className="size-24 ring-4 ring-accent/20 ring-offset-4 ring-offset-surface" />
         </div>
 
@@ -73,11 +73,11 @@ export function AvatarSheet({ open, onClose, avatar, name }: { open: boolean; on
         <div>
           <p className="mb-2 px-1 text-caption font-semibold text-text-2">Color</p>
           <div role="radiogroup" aria-label="Color" className="flex justify-between">
-            {COLORS.map((c) => {
-              const on = c === current.color;
-              const col = AVATAR_COLORS[c];
+            {PALETTES.map(({ id: c, label }) => {
+              const on = avatarPalette(current.color) === c;
+              const col = avatarColors(c);
               return (
-                <button key={c} type="button" role="radio" aria-checked={on} aria-label={COLOR_LABEL[c]} onClick={() => set({ color: c })} className={cn('flex size-10 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-surface transition-colors', on ? 'ring-accent' : 'ring-transparent')} style={{ background: `linear-gradient(145deg, ${col.from}, ${col.to})` }}>
+                <button key={c} type="button" role="radio" aria-checked={on} aria-label={label} onClick={() => set({ color: c })} className={cn('flex size-9 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-surface transition-colors', on ? 'ring-text' : 'ring-transparent')} style={{ background: `linear-gradient(145deg, ${col.from}, ${col.to})` }}>
                   {on ? <Check className="size-4" style={{ color: col.ink }} strokeWidth={3} aria-hidden /> : null}
                 </button>
               );

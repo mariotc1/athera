@@ -731,7 +731,7 @@
     "id": "profile-avatar",
     "title": "Tu avatar",
     "flow": "Perfil",
-    "description": "Tu inicial, Atlas, un icono o una foto tuya, sobre el color que elijas. Se guarda al tocar.",
+    "description": "Tu inicial, Atlas, un icono o una foto tuya, sobre uno de los colores de la app. Se guarda al tocar.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -745,7 +745,7 @@
     "id": "settings",
     "title": "Ajustes",
     "flow": "Perfil",
-    "description": "Sin abrumar: arriba tu nombre, experiencia y objetivos; la apariencia con miniaturas y el icono claro u oscuro; el resto en filas que dicen lo que tienes puesto.",
+    "description": "Casi sin scroll: tú en una fila (nombre, experiencia, figura y objetivos en su hoja), la apariencia en una tarjeta con tema, color de la app (ocho paletas cerradas) e icono, y el resto en filas que dicen lo que tienes puesto.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -1698,6 +1698,160 @@
     "title": "Compartir · Mes",
     "flow": "Compartir",
     "description": "Desde el final del historial: el calendario del mes encendido, horas en el gym, series y medallas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "settings-palette",
+    "title": "Ajustes · Color de la app",
+    "flow": "Color de la app",
+    "description": "Ocho paletas cerradas en una fila, con el nombre de la elegida. Se aplica al momento: toda la pantalla hace de vista previa.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "settings-profile",
+    "title": "Ajustes · Tu perfil",
+    "flow": "Color de la app",
+    "description": "Nombre, experiencia, figura del mapa y objetivos en su propia hoja; en Ajustes, una sola fila.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-rosa",
+    "title": "Color · Rosa palo",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-lavanda",
+    "title": "Color · Lavanda",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-oceano",
+    "title": "Color · Océano",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-coral",
+    "title": "Color · Coral",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-amarillo",
+    "title": "Color · Amarillo",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-menta",
+    "title": "Color · Menta",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-acero",
+    "title": "Color · Acero",
+    "flow": "Color de la app",
+    "description": "Botones, anillos, halo y Atlas toman la paleta; el código de colores del cuerpo, las medallas y el logo no cambian.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-light-rosa",
+    "title": "Color · Rosa palo en claro",
+    "flow": "Color de la app",
+    "description": "Cada paleta está ajustada también para el tema claro: tinta profunda para los textos y el relleno pastel en los botones.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "palette-light-menta",
+    "title": "Color · Menta en claro",
+    "flow": "Color de la app",
+    "description": "Los fondos pierden el matiz verdoso de Lima para no teñir la paleta elegida.",
     "viewport": {
       "width": 786,
       "height": 1704

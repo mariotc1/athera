@@ -218,9 +218,9 @@ function ModeThumb({ mode }: { mode: Mode }) {
   if (mode === 'story') {
     return (
       <span className="flex h-14 w-8 shrink-0 flex-col items-center gap-1 rounded-[7px] bg-[#080A09] px-1 pt-1.5 ring-1 ring-white/10" aria-hidden>
-        <span className="h-0.5 w-3 rounded-full bg-[#C6F06A]" />
+        <span className="h-0.5 w-3 rounded-full bg-[var(--accent-fill)]" />
         <span className="h-1 w-5 rounded-full bg-white/80" />
-        <span className="mt-0.5 h-4 w-4 rounded-full border-2 border-[#C6F06A]/80" />
+        <span className="mt-0.5 h-4 w-4 rounded-full border-2 border-[var(--accent-fill)]" />
         <span className="mt-auto mb-1.5 flex gap-0.5">
           <span className="h-1 w-1.5 rounded-full bg-white/70" />
           <span className="h-1 w-1.5 rounded-full bg-white/70" />
@@ -233,7 +233,7 @@ function ModeThumb({ mode }: { mode: Mode }) {
     <span className="relative flex h-14 w-11 shrink-0 items-end overflow-hidden rounded-[7px] bg-[radial-gradient(120%_90%_at_30%_20%,#6a6762,#1a1a1a)] p-1" aria-hidden>
       <span className="absolute top-2 left-1/2 h-5 w-4 -translate-x-1/2 rounded-t-full bg-white/15" />
       <span className="relative w-full space-y-0.5">
-        <span className="block h-0.5 w-4 rounded-full bg-[#C6F06A]" />
+        <span className="block h-0.5 w-4 rounded-full bg-[var(--accent-fill)]" />
         <span className="flex gap-0.5">
           <span className="h-1.5 w-2.5 rounded-sm bg-white" />
           <span className="h-1.5 w-2 rounded-sm bg-white" />

@@ -58,12 +58,16 @@ await page.locator('section[aria-label="En recuperación"] li button').first().c
 await shot('progress-body-detail');
 await page.keyboard.press('Escape');
 await page.goto(`${BASE}/perfil/ajustes`);
+await page.getByRole('button', { name: /Mario/ }).first().click();
 await page.getByRole('tab', { name: 'Mujer' }).click();
+await page.keyboard.press('Escape');
 await page.waitForTimeout(600);
 await page.goto(`${BASE}/progreso`);
 await shot('progress-body-female');
 await page.goto(`${BASE}/perfil/ajustes`);
+await page.getByRole('button', { name: /Mario/ }).first().click();
 await page.getByRole('tab', { name: 'Hombre' }).click();
+await page.keyboard.press('Escape');
 await page.waitForTimeout(600);
 await page.goto(`${BASE}/progreso`);
 await page.getByRole('link', { name: 'Ejercicios' }).click();
