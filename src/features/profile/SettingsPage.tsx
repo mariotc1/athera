@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Database, Download, Dumbbell, Info, LayoutGrid, SlidersHorizontal } from 'lucide-react';
-import type { BodyFigure, ExperienceLevel, HomeWidget, ThemePreference, TrainingObjective, WeightUnit } from '@/domain/types';
+import { ArrowDown, ArrowUp, Check, ChevronRight, Database, Download, Dumbbell, Info, LayoutGrid, SlidersHorizontal } from 'lucide-react';
+import type { AccentPalette, BodyFigure, ExperienceLevel, HomeWidget, ThemePreference, TrainingObjective, WeightUnit } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
 import { formatDecimal } from '@/lib/format';
@@ -9,6 +9,8 @@ import { requestNotificationPermission } from '@/lib/notify';
 import { toast } from '@/stores/uiStore';
 import { Card, ChipGroup, Field, IconButton, InfoTip, ListRow, NumberStepper, PageHeader, PageSkeleton, SectionTitle, Segmented, Sheet, Switch, TextInput } from '@/ui';
 import { LogoMark } from '@/ui/Logo';
+import { PALETTES, paletteOf, paletteVars } from '@/ui/palettes';
+import { Avatar } from '@/ui/Avatar';
 import { ILLUSTRATION_CREDIT } from '@/domain/illustration';
 import { DB_SCHEMA_VERSION } from '@/db/database';
 import { AppIconPicker } from './components/AppIconPicker';
@@ -34,12 +36,12 @@ const THEMES: { value: ThemePreference; label: string }[] = [
 /** «2 min», «90 s». */
 const restLabel = (sec: number) => (sec >= 60 && sec % 60 === 0 ? `${sec / 60} min` : `${sec} s`);
 
-type Panel = 'training' | 'home' | 'method' | 'about' | 'install';
+type Panel = 'profile' | 'training' | 'home' | 'method' | 'about' | 'install';
 
-/** Miniatura de una pantalla en claro u oscuro (con los colores reales de cada tema). */
-function ThemeThumb({ theme }: { theme: 'light' | 'dark' }) {
+/** Miniatura de una pantalla en claro u oscuro (con los colores reales de cada tema y tu paleta). */
+function ThemeThumb({ theme, palette }: { theme: 'light' | 'dark'; palette?: AccentPalette }) {
   return (
-    <span data-theme={theme} className="flex h-full flex-col gap-1 bg-bg p-2">
+    <span data-theme={theme} style={paletteVars(palette, theme) as React.CSSProperties} className="flex h-full flex-col gap-1 bg-bg p-2">
       <span className="h-1.5 w-8 rounded-full bg-text/80" />
       <span className="mt-0.5 flex-1 rounded-md bg-surface p-1.5">
         <span className="block size-3 rounded-full bg-accent" />
@@ -51,22 +53,22 @@ function ThemeThumb({ theme }: { theme: 'light' | 'dark' }) {
 }
 
 /** Apariencia: tres miniaturas en vez de un selector de texto. */
-function ThemePicker({ value, onChange }: { value: ThemePreference; onChange: (v: ThemePreference) => void }) {
+function ThemePicker({ value, palette, onChange }: { value: ThemePreference; palette?: AccentPalette; onChange: (v: ThemePreference) => void }) {
   return (
-    <div role="radiogroup" aria-label="Tema" className="grid grid-cols-3 gap-3">
+    <div role="radiogroup" aria-label="Tema" className="grid grid-cols-3 gap-2.5">
       {THEMES.map((o) => {
         const on = o.value === value;
         return (
-          <button key={o.value} type="button" role="radio" aria-checked={on} aria-label={o.label} onClick={() => onChange(o.value)} className="flex flex-col items-center gap-2">
-            <span className={cn('relative block h-24 w-full overflow-hidden rounded-[16px] border-2 transition-colors', on ? 'border-accent' : 'border-border')}>
+          <button key={o.value} type="button" role="radio" aria-checked={on} aria-label={o.label} onClick={() => onChange(o.value)} className="flex flex-col items-center gap-1.5">
+            <span className={cn('relative block h-[4.5rem] w-full overflow-hidden rounded-[14px] border-2 transition-colors', on ? 'border-accent' : 'border-border')}>
               {o.value === 'system' ? (
                 <span className="absolute inset-0 grid grid-cols-2">
-                  <ThemeThumb theme="light" />
-                  <ThemeThumb theme="dark" />
+                  <ThemeThumb theme="light" palette={palette} />
+                  <ThemeThumb theme="dark" palette={palette} />
                 </span>
               ) : (
                 <span className="absolute inset-0">
-                  <ThemeThumb theme={o.value} />
+                  <ThemeThumb theme={o.value} palette={palette} />
                 </span>
               )}
             </span>
@@ -82,8 +84,30 @@ function ThemePicker({ value, onChange }: { value: ThemePreference; onChange: (v
 }
 
 /**
- * Ajustes, sin abrumar: arriba lo tuyo (nombre, experiencia, objetivos) y la apariencia con su
- * icono; el resto, agrupado en filas que abren su hoja y ya dicen lo que tienes puesto.
+ * Color de la app: paletas cerradas, cada una ajustada para claro y oscuro. Se aplica al momento,
+ * así toda la pantalla hace de vista previa.
+ */
+function PalettePicker({ value, onChange }: { value: AccentPalette; onChange: (v: AccentPalette) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Color de la app" className="grid grid-cols-8">
+      {PALETTES.map((p) => {
+        const on = p.id === value;
+        return (
+          <button key={p.id} type="button" role="radio" aria-checked={on} aria-label={p.label} onClick={() => onChange(p.id)} className="flex h-11 items-center justify-center transition-transform active:scale-90">
+            <span className={cn('flex size-[1.875rem] items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-surface transition-shadow', on ? 'ring-text' : 'ring-transparent')} style={{ background: `linear-gradient(145deg, ${p.dark.mascot[0]}, ${p.dark.accentFill} 55%, ${p.dark.mascot[2]})` }}>
+              {on ? <Check className="size-3.5" strokeWidth={3.5} style={{ color: p.dark.accentText }} aria-hidden /> : null}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Ajustes, sin abrumar y casi sin scroll: arriba tú en una fila (tu hoja con nombre, experiencia,
+ * figura y objetivos), la apariencia en una tarjeta (tema, color e icono) y el resto en filas que
+ * abren su hoja y ya dicen lo que tienes puesto.
  */
 export default function SettingsPage() {
   const prefs = usePreferences();
@@ -96,6 +120,11 @@ export default function SettingsPage() {
   const nameError = name.trim().length > 40 ? 'Máximo 40 caracteres' : undefined;
   const hidden = ALL_WIDGETS.filter((w) => !prefs.homeWidgets.includes(w));
   const close = () => setPanel(null);
+  const profileSummary = [
+    t.experience[prefs.experience],
+    prefs.bodyFigure === 'female' ? 'Mujer' : 'Hombre',
+    prefs.objectives.length === 1 ? t.objectives[prefs.objectives[0]!] : prefs.objectives.length ? `${prefs.objectives.length} objetivos` : 'Sin objetivos',
+  ].join(' · ');
 
   const moveWidget = (i: number, d: number) => {
     const next = [...prefs.homeWidgets];
@@ -109,47 +138,40 @@ export default function SettingsPage() {
     <div>
       <PageHeader back="/perfil" title="Ajustes" />
       <div className="space-y-7 px-4 pb-6 lg:max-w-2xl lg:px-0">
-        <section aria-label="Tu perfil" className="space-y-4 overflow-hidden rounded-[24px] border border-border bg-surface/70 p-4">
-          <Field label="Nombre" htmlFor="s-name" error={nameError}>
-            <TextInput
-              id="s-name"
-              value={name}
-              invalid={!!nameError}
-              onChange={(e) => setNameDraft(e.target.value)}
-              onBlur={() => {
-                if (!nameError && nameDraft !== null) void update({ displayName: nameDraft.trim() });
-                setNameDraft(null);
-              }}
-            />
-          </Field>
-          <Field label="Experiencia">
-            <Segmented<ExperienceLevel> options={(['beginner', 'intermediate', 'advanced'] as const).map((v) => ({ value: v, label: t.experience[v] }))} value={prefs.experience} onChange={(experience) => void update({ experience })} ariaLabel="Experiencia" />
-          </Field>
-          <Field label="Figura del mapa muscular">
-            <Segmented<BodyFigure>
-              options={[
-                { value: 'male', label: 'Hombre' },
-                { value: 'female', label: 'Mujer' },
-              ]}
-              value={prefs.bodyFigure ?? 'male'}
-              onChange={(bodyFigure) => void update({ bodyFigure })}
-              ariaLabel="Figura del mapa muscular"
-            />
-          </Field>
-          <Field label="Objetivos">
-            <ChipGroup scroll options={OBJECTIVES.map((o) => ({ value: o, label: t.objectives[o] }))} value={prefs.objectives} onChange={(objectives) => void update({ objectives })} />
-          </Field>
-        </section>
+        {/* Tú, en una fila: el detalle (nombre, experiencia, figura y objetivos) en su hoja. */}
+        <button
+          type="button"
+          onClick={() => setPanel('profile')}
+          className="flex w-full items-center gap-3.5 rounded-[24px] border border-border bg-surface/70 p-3.5 text-left active:bg-surface-2"
+        >
+          <Avatar avatar={prefs.avatar} name={prefs.displayName} className="size-12" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-headline font-bold text-text">{prefs.displayName || 'Tu perfil'}</span>
+            <span className="block truncate text-caption text-text-2">{profileSummary}</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-text-3" aria-hidden />
+        </button>
 
-        <section className="space-y-4">
-          <SectionTitle className="mb-0">Apariencia</SectionTitle>
-          <ThemePicker value={prefs.theme} onChange={(theme) => void update({ theme })} />
-          <div className="flex items-center justify-between gap-4 rounded-[20px] border border-border bg-surface/70 px-4 py-3">
-            <span className="min-w-0">
-              <span className="block font-semibold text-text">Icono de la app</span>
-              <span className="block text-caption text-text-2">El de tu pantalla de inicio. Se aplica al instalarla.</span>
-            </span>
-            <AppIconPicker size="sm" />
+        <section aria-label="Apariencia">
+          <SectionTitle>Apariencia</SectionTitle>
+          <div className="divide-y divide-border overflow-hidden rounded-[24px] border border-border bg-surface/70">
+            <div className="p-3.5">
+              <ThemePicker value={prefs.theme} palette={prefs.palette} onChange={(theme) => void update({ theme })} />
+            </div>
+            <div className="px-2 pt-3 pb-1.5">
+              <p className="flex items-baseline justify-between px-2 text-caption font-medium text-text-2">
+                Color
+                <span className="font-semibold text-text">{paletteOf(prefs.palette).label}</span>
+              </p>
+              <PalettePicker value={prefs.palette ?? 'lima'} onChange={(palette) => void update({ palette })} />
+            </div>
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block font-medium text-text">Icono de la app</span>
+                <span className="block text-caption text-text-2">Se aplica al instalarla.</span>
+              </span>
+              <AppIconPicker size="sm" />
+            </div>
           </div>
         </section>
 
@@ -181,6 +203,40 @@ export default function SettingsPage() {
           </div>
         </section>
       </div>
+
+      <Sheet open={panel === 'profile'} onClose={close} title="Tu perfil">
+        <div className="space-y-5">
+          <Field label="Nombre" htmlFor="s-name" error={nameError}>
+            <TextInput
+              id="s-name"
+              value={name}
+              invalid={!!nameError}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onBlur={() => {
+                if (!nameError && nameDraft !== null) void update({ displayName: nameDraft.trim() });
+                setNameDraft(null);
+              }}
+            />
+          </Field>
+          <Field label="Experiencia">
+            <Segmented<ExperienceLevel> options={(['beginner', 'intermediate', 'advanced'] as const).map((v) => ({ value: v, label: t.experience[v] }))} value={prefs.experience} onChange={(experience) => void update({ experience })} ariaLabel="Experiencia" />
+          </Field>
+          <Field label="Figura del mapa muscular">
+            <Segmented<BodyFigure>
+              options={[
+                { value: 'male', label: 'Hombre' },
+                { value: 'female', label: 'Mujer' },
+              ]}
+              value={prefs.bodyFigure ?? 'male'}
+              onChange={(bodyFigure) => void update({ bodyFigure })}
+              ariaLabel="Figura del mapa muscular"
+            />
+          </Field>
+          <Field label="Objetivos">
+            <ChipGroup options={OBJECTIVES.map((o) => ({ value: o, label: t.objectives[o] }))} value={prefs.objectives} onChange={(objectives) => void update({ objectives })} />
+          </Field>
+        </div>
+      </Sheet>
 
       <Sheet open={panel === 'training'} onClose={close} title="Entrenamiento y unidades">
         <div className="space-y-5">
