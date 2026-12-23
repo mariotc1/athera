@@ -1,12 +1,12 @@
 import type { Avatar as AvatarPref } from '@/domain/types';
 import { cn } from '@/lib/cn';
-import { AVATAR_COLORS, AVATAR_ICONS } from './avatarStyle';
+import { AVATAR_ICONS, avatarColors } from './avatarStyle';
 import { Mascot } from './Mascot';
 
 /** Avatar del perfil: foto, icono, Atlas o la inicial del nombre, sobre su color. */
 export function Avatar({ avatar, name, className }: { avatar?: AvatarPref; name: string; className?: string }) {
-  const a = avatar ?? { type: 'initial', color: 'lime' };
-  const color = AVATAR_COLORS[a.color];
+  const a = avatar ?? { type: 'initial', color: 'lima' };
+  const color = avatarColors(a.color);
   const Icon = a.type === 'icon' && a.icon ? AVATAR_ICONS[a.icon] : null;
   return (
     <span
