@@ -396,7 +396,9 @@ export type BodyFigure = 'male' | 'female';
 
 /** Avatar del perfil: tu inicial, un icono, Atlas o una foto, sobre un color. */
 export type AvatarIcon = 'dumbbell' | 'flame' | 'zap' | 'mountain' | 'bike' | 'footprints' | 'heart' | 'trophy' | 'waves' | 'target';
-export type AvatarColor = 'lime' | 'blue' | 'violet' | 'orange' | 'rose' | 'cyan' | 'graphite';
+/** Color del avatar: las mismas paletas que la app. Los guardados antes con los nombres antiguos
+ * («lime», «blue»…) se traducen a su paleta más parecida al pintarlos (ver avatarStyle.ts). */
+export type AvatarColor = AccentPalette;
 export interface Avatar {
   type: 'initial' | 'icon' | 'atlas' | 'photo';
   icon?: AvatarIcon;
@@ -407,6 +409,9 @@ export interface Avatar {
 
 /** Variante del icono de la app en la pantalla de inicio. */
 export type AppIcon = 'dark' | 'light';
+
+/** Paleta de color de la app (ver src/ui/palettes.ts). «lima» es la original. */
+export type AccentPalette = 'lima' | 'rosa' | 'lavanda' | 'oceano' | 'coral' | 'amarillo' | 'menta' | 'acero';
 
 export type HomeWidget = 'today' | 'week' | 'upcoming' | 'streak' | 'summary' | 'coach';
 
@@ -423,6 +428,8 @@ export interface UserPreferences {
   bodyFigure?: BodyFigure;
   /** Icono de la app al instalarla (por defecto, el oscuro). */
   appIcon?: AppIcon;
+  /** Paleta de color (por defecto, lima). */
+  palette?: AccentPalette;
   language: 'es';
   defaultRestSec: number;
   restTimerSound: boolean;

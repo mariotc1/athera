@@ -75,8 +75,8 @@ function MemoryVisual() {
 const DEMO_LEVEL = {
   high: { label: 'Muy cargado', color: 'var(--danger)', when: 'Listo el jueves por la mañana', hint: 'Ayer: 5 ejercicios de pierna.' },
   moderate: { label: 'Cargado', color: 'var(--warning)', when: 'Listo mañana por la tarde', hint: 'Anteayer: press y aperturas.' },
-  light: { label: 'Casi listo', color: 'color-mix(in oklab, var(--warning) 45%, var(--accent))', when: 'Listo esta noche', hint: 'Solo como secundario.' },
-  ready: { label: 'Listo', color: 'var(--accent)', when: 'Puedes entrenarlo hoy', hint: 'La carga ya se ha disipado.' },
+  light: { label: 'Casi listo', color: 'color-mix(in oklab, var(--warning) 45%, var(--level-ready))', when: 'Listo esta noche', hint: 'Solo como secundario.' },
+  ready: { label: 'Listo', color: 'var(--level-ready)', when: 'Puedes entrenarlo hoy', hint: 'La carga ya se ha disipado.' },
 } as const;
 const DEMO_BODY: Partial<Record<MuscleId, keyof typeof DEMO_LEVEL>> = {
   quads: 'high',

@@ -23,7 +23,9 @@
 
 /* ----------------------------------------------------------------------------
  * Tokens de diseño. Toda la UI consume estas variables (directamente o vía
- * utilidades Tailwind generadas en @theme inline).
+ * utilidades Tailwind generadas en @theme inline). Los colores de marca son la
+ * paleta «Lima»: si cambian aquí, cámbialos también en src/ui/palettes.ts (lo
+ * que se dibuja en canvas y el resto de paletas parten de esa tabla).
  * ------------------------------------------------------------------------- */
 :root,
 [data-theme='light'] {
@@ -71,6 +73,12 @@
   --ring-sets: #0b8fb0;
   --ring-minutes: #6d4fe0;
   --hero-glow: rgb(198 240 106 / 0.42);
+  /* Atlas (brillo, color, sombra) y el «listo» del mapa del cuerpo. Atlas sigue la paleta elegida;
+     «listo» no, porque es un código de color (rojo cargado → lima listo) que debe leerse igual siempre. */
+  --mascot-light: #ddf79c;
+  --mascot: #c6f06a;
+  --mascot-deep: #9fd13e;
+  --level-ready: #4a7d0e;
   --medal-locked-light: #fbfbf9;
   --medal-locked-mid: #d6dad0;
   --medal-locked-dark: #b4b9ad;
@@ -117,6 +125,10 @@
   --ring-sets: #4fd8f0;
   --ring-minutes: #a48bff;
   --hero-glow: rgb(198 240 106 / 0.34);
+  --mascot-light: #ddf79c;
+  --mascot: #c6f06a;
+  --mascot-deep: #9fd13e;
+  --level-ready: #c6f06a;
   --medal-locked-light: #4a504c;
   --medal-locked-mid: #2c302d;
   --medal-locked-dark: #1a1c1b;

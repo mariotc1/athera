@@ -27,6 +27,15 @@
           document.documentElement.dataset.theme = t;
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', t === 'dark' ? '#000000' : '#eceee8');
+          // Paleta de color elegida (sus variables, ya calculadas para cada tema).
+          try {
+            var p = JSON.parse(localStorage.getItem('athera-palette') || 'null');
+            if (p && p[t]) {
+              document.documentElement.dataset.palette = p.id;
+              for (var k in p[t]) document.documentElement.style.setProperty(k, p[t][k]);
+              if (meta && p[t]['--bg']) meta.setAttribute('content', p[t]['--bg']);
+            }
+          } catch (e) {}
           // Icono de la app elegido: iOS lo lee al añadirla a la pantalla de inicio.
           if (localStorage.getItem('athera-icon') === 'light') {
             var touch = document.querySelector('link[rel="apple-touch-icon"]');
