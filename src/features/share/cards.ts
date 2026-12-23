@@ -6,6 +6,7 @@ import { capitalize, formatDateKey, formatDurationShort, formatInt } from '@/lib
 import { ringProgress, type Ring, type RingKey } from '@/domain/weekRings';
 import type { CardSpec, CardStat } from './renderShareCard';
 import type { PhotoGymRing, PhotoGymSpec } from './renderPhotoGym';
+import { activePalette, type PaletteTheme } from '@/ui/palettes';
 
 export interface CardOptions {
   figure: BodyFigure;
@@ -78,18 +79,18 @@ export function monthCard(year: number, month: number, s: ShareStats, streakWeek
 
 // —— Foto Gym ——
 
-/** Colores de los anillos sobre una foto: los del tema oscuro de la app, que brillan sobre cualquier imagen. */
-const RING_STYLE: Record<RingKey, { label: string; color: string; unit?: string }> = {
-  days: { label: 'Días', color: '#C6F06A' },
-  minutes: { label: 'Minutos', color: '#A48BFF', unit: ' min' },
-  goals: { label: 'Objetivos', color: '#4FD8F0' },
+/** Anillos sobre una foto: los colores del tema oscuro de la paleta elegida, que brillan sobre cualquier imagen. */
+const RING_STYLE: Record<RingKey, { label: string; color: keyof Pick<PaletteTheme, 'ringDays' | 'ringMinutes' | 'ringSets'>; unit?: string }> = {
+  days: { label: 'Días', color: 'ringDays' },
+  minutes: { label: 'Minutos', color: 'ringMinutes', unit: ' min' },
+  goals: { label: 'Objetivos', color: 'ringSets' },
 };
 
 /** Los anillos de la semana que tienen objetivo, listos para dibujar. */
 function photoRings(rings: readonly Ring[]): PhotoGymRing[] {
   return rings
     .filter((r) => r.target)
-    .map((r) => ({ label: RING_STYLE[r.key].label, text: `${formatInt(r.value)}/${formatInt(r.target!)}${RING_STYLE[r.key].unit ?? ''}`, progress: ringProgress(r), color: RING_STYLE[r.key].color }));
+    .map((r) => ({ label: RING_STYLE[r.key].label, text: `${formatInt(r.value)}/${formatInt(r.target!)}${RING_STYLE[r.key].unit ?? ''}`, progress: ringProgress(r), color: activePalette().dark[RING_STYLE[r.key].color] }));
 }
 
 function ringsCenter(rings: readonly Ring[], fallback: { value: string; label: string }) {

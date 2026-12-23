@@ -4,6 +4,7 @@ import type { BodyFigure, MuscleId } from '@/domain/types';
 import { TIER_METAL } from '@/ui/medalStyle';
 import { iconMarkup } from './iconMarkup';
 import { drawBodies, font, fontsReady, loadImage, medalSvg, svgImage, trackedWidth, type CardMedal } from './canvasKit';
+import { activePalette, withAlpha } from '@/ui/palettes';
 
 export type { CardMedal } from './canvasKit';
 
@@ -24,7 +25,6 @@ const C = {
   text: '#F4F7F2',
   text2: '#9BA59D',
   text3: '#5C655F',
-  volt: '#C6F06A',
   /** Trazo de la figura: el texto de la tarjeta a media opacidad; y su relleno, casi imperceptible. */
   line2: 'rgba(244,247,242,0.42)',
   bodyTint: 'rgba(244,247,242,0.07)',
@@ -32,6 +32,9 @@ const C = {
 /** Carga de cada músculo: los mismos colores que el mapa del cuerpo de la app. */
 export const LOAD_COLOR: Record<ShareLoad, string> = { light: '#C6F06A', moderate: '#F2BE4A', high: '#F07171' };
 const LOAD_LABEL: Record<ShareLoad, string> = { light: 'Ligera', moderate: 'Media', high: 'Alta' };
+
+/** Color de marca de la tarjeta: el de la paleta elegida (las tarjetas son siempre oscuras). */
+const volt = () => activePalette().dark.accentFill;
 
 const CX = CARD_W / 2;
 
@@ -89,8 +92,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, lines: n
 
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(198,240,106,${alpha})`);
-  g.addColorStop(1, 'rgba(198,240,106,0)');
+  g.addColorStop(0, withAlpha(volt(), alpha));
+  g.addColorStop(1, withAlpha(volt(), 0));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 }
@@ -131,12 +134,12 @@ function header(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, ba
   const py = 276;
   ctx.beginPath();
   ctx.roundRect(CX - pw / 2, py, pw, 62, 31);
-  ctx.fillStyle = 'rgba(198,240,106,0.10)';
+  ctx.fillStyle = withAlpha(volt(), 0.10);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(198,240,106,0.45)';
+  ctx.strokeStyle = withAlpha(volt(), 0.45);
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = C.volt;
+  ctx.fillStyle = volt();
   trackedCenter(ctx, text, CX, py + 41, 5);
 }
 
@@ -245,7 +248,7 @@ async function achievements(ctx: CanvasRenderingContext2D, medals: CardMedal[], 
     return;
   }
   if (records) {
-    const trophy = await svgImage(iconMarkup(Trophy, C.volt, 2.2));
+    const trophy = await svgImage(iconMarkup(Trophy, volt(), 2.2));
     ctx.font = font(700, 36);
     const w = 44 + 16 + ctx.measureText(records).width;
     const x = CX - w / 2;
@@ -267,9 +270,9 @@ function weekDots(ctx: CanvasRenderingContext2D, days: boolean[], top: number) {
     ctx.arc(x, top + size / 2, size / 2, 0, Math.PI * 2);
     if (on) {
       ctx.save();
-      ctx.shadowColor = 'rgba(198,240,106,0.6)';
+      ctx.shadowColor = withAlpha(volt(), 0.6);
       ctx.shadowBlur = 24;
-      ctx.fillStyle = C.volt;
+      ctx.fillStyle = volt();
       ctx.fill();
       ctx.restore();
     } else {
@@ -309,9 +312,9 @@ function monthGrid(ctx: CanvasRenderingContext2D, { year, month, active }: { yea
     ctx.roundRect(x, y, size, size, 26);
     if (on) {
       ctx.save();
-      ctx.shadowColor = 'rgba(198,240,106,0.55)';
+      ctx.shadowColor = withAlpha(volt(), 0.55);
       ctx.shadowBlur = 22;
-      ctx.fillStyle = C.volt;
+      ctx.fillStyle = volt();
       ctx.fill();
       ctx.restore();
     } else {
@@ -330,7 +333,7 @@ function footer(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = C.text2;
   ctx.font = font(600, 32);
   ctx.fillText('Entrena con propósito.', CX, 1772);
-  ctx.fillStyle = C.volt;
+  ctx.fillStyle = volt();
   ctx.font = font(700, 30);
   ctx.fillText(APP_HOST, CX, 1822);
   ctx.textAlign = 'left';
