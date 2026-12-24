@@ -88,3 +88,21 @@ test('logros: la colección muestra las medallas con sus cinco niveles', async (
   await page.getByRole('button', { name: 'Volver' }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('medidas: una medición guarda varias medidas de una vez y el perfil las resume', async ({ page }) => {
+  await onboard(page, 'skip');
+  await page.goto('/perfil/medidas');
+  await page.getByRole('button', { name: 'Medirme' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+  await sheet.getByLabel('Peso corporal (kg)', { exact: true }).click();
+  await page.keyboard.type('78,4');
+  await sheet.getByLabel('Cintura (cm)', { exact: true }).click();
+  await page.keyboard.type('84');
+  await expect(sheet.getByLabel('Peso corporal (kg)', { exact: true })).toHaveValue('78,4');
+  await sheet.getByRole('button', { name: 'Guardar 2 medidas' }).click();
+  await expect(page.getByText('2 medidas guardadas')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Cintura/ })).toBeVisible();
+  await page.goto('/perfil');
+  await expect(page.getByRole('link', { name: 'Tus medidas' })).toContainText('78,4');
+});

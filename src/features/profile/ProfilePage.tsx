@@ -1,32 +1,39 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Download, Dumbbell, Flame, Medal as MedalIcon, Moon, Pencil, Plus, RefreshCw, Settings, Sun } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Download, Dumbbell, Flame, Medal as MedalIcon, Moon, Pencil, Plus, RefreshCw, Ruler, Settings, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { measurementRepository } from '@/db/repositories';
-import { todayKey, weekStartOf } from '@/domain/dates';
+import { daysBetween, todayKey, weekStartOf } from '@/domain/dates';
+import { summarize, type TrendTone } from '@/domain/bodyTrend';
+import type { BodyAnalysis } from '@/domain/bodyAnalysis';
 import { kgToUnit } from '@/domain/units';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { isStandalone } from '@/lib/install';
 import { useUpdateStore } from '@/stores/updateStore';
 import { TOTAL_MEDALS } from '@/domain/achievements';
-import type { BodyMeasurement, MeasurementKind } from '@/domain/types';
+import type { BodyMeasurement, MeasurementKind, TrainingObjective } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
-import { formatDecimal, formatInt } from '@/lib/format';
+import { formatDecimal, formatInt, formatRelativeDays } from '@/lib/format';
 import { MEASUREMENT_LIMITS } from '@/services/measurementService';
-import { AtlasTip, HeroGlow, IconButton, PageSkeleton } from '@/ui';
+import { Button, HeroGlow, IconButton, PageSkeleton } from '@/ui';
 import { Avatar } from '@/ui/Avatar';
 import { useAchievements, useStreak, useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AchievementsStrip } from '@/features/home/components/AchievementsStrip';
 import { WeekRings } from '@/features/home/components/WeekRings';
 import { useWeekRings } from '@/features/home/hooks/useHome';
 import { useWeekSessions } from '@/features/planner/hooks/usePlanner';
+import { AddMeasurementSheet } from '@/features/measurements/AddMeasurementSheet';
+import { MiniSpark } from '@/features/measurements/MiniSpark';
+import { AtlasVerdictRow } from '@/features/measurements/AtlasVerdict';
+import { useBodyAnalysis } from '@/features/measurements/hooks/useBodyAnalysis';
 import { AvatarSheet } from './components/AvatarSheet';
 import { InstallGuide } from './InstallGuide';
 import { usePreferences, useUpdatePreferences } from './hooks/usePreferences';
 
 /** Medidas que se enseñan primero, si las tienes. */
 const BODY_ORDER: MeasurementKind[] = ['weight', 'body_fat', 'waist', 'arm', 'chest', 'hips', 'thigh'];
+const TONE_TEXT: Record<TrendTone, string> = { good: 'text-success', bad: 'text-warning', neutral: 'text-text-2' };
 
 function SectionHead({ title, to, action }: { title: string; to: string; action: string }) {
   return (
@@ -65,50 +72,70 @@ function ThemeToggle() {
   );
 }
 
-/** Tu cuerpo: la última medida de cada tipo y cuánto ha cambiado desde la primera. */
-function BodyCard({ all, unit }: { all: BodyMeasurement[]; unit: 'kg' | 'lb' }) {
+/**
+ * Tu cuerpo: tus tres medidas principales con su cambio desde la primera y su mini tendencia, y
+ * cuándo te mediste. Toda la tarjeta abre tus medidas; «Medir» abre la medición directamente.
+ */
+function BodyCard({ all, unit, objectives, verdict, onMeasure }: { all: BodyMeasurement[]; unit: 'kg' | 'lb'; objectives: TrainingObjective[]; verdict: BodyAnalysis | null | undefined; onMeasure: () => void }) {
   const kinds = BODY_ORDER.filter((k) => all.some((m) => m.kind === k)).slice(0, 3);
   if (!kinds.length) {
     return (
-      <Link to="/perfil/medidas" className="flex items-center gap-3 rounded-[24px] border-2 border-dashed border-border px-4 py-5 active:bg-surface-2">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-          <Plus className="size-5" aria-hidden />
+      <div className="flex items-center gap-3.5 rounded-[24px] border border-border bg-surface/70 p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+          <Ruler className="size-5" aria-hidden />
         </span>
-        <span className="min-w-0">
-          <span className="block font-semibold text-text">Apunta tu primera medida</span>
-          <span className="block text-caption text-text-2">Peso, cintura, brazo… y verás cómo cambias.</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-text">Peso y medidas</span>
+          <span className="block text-caption text-text-2">Apúntalas y verás cómo cambias.</span>
         </span>
-      </Link>
+        <Button size="sm" icon={<Plus className="size-4" />} onClick={onMeasure}>
+          Medir
+        </Button>
+      </div>
     );
   }
+  const latestDate = all.reduce((d, m) => (m.date > d ? m.date : d), all[0]!.date);
   return (
-    <Link to="/perfil/medidas" className={cn('grid divide-x divide-border rounded-[24px] border border-border bg-surface/70 py-4 active:bg-surface-2', kinds.length === 1 ? 'grid-cols-1' : kinds.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
-      {kinds.map((k) => {
-        const series = all.filter((m) => m.kind === k).sort((a, b) => a.date.localeCompare(b.date));
-        const show = (v: number) => (k === 'weight' ? kgToUnit(v, unit) : v);
-        const last = show(series[series.length - 1]!.value);
-        const diff = series.length > 1 ? last - show(series[0]!.value) : null;
-        const u = k === 'weight' ? unit : MEASUREMENT_LIMITS[k].unit;
-        return (
-          <div key={k} className="min-w-0 px-2 text-center">
-            <p className="truncate text-micro font-semibold tracking-[0.08em] text-text-3 uppercase">{t.measurements[k]}</p>
-            <p className="mt-1 text-[1.375rem] leading-none font-bold tracking-[-0.03em] text-text tabular">
-              {formatDecimal(last)}
-              <span className="ml-0.5 text-caption font-semibold text-text-3">{u}</span>
-            </p>
-            {diff !== null && Math.abs(diff) >= 0.05 ? (
-              <p className="mt-1 flex items-center justify-center gap-0.5 text-micro font-semibold text-text-2 tabular">
-                {diff > 0 ? <ArrowUpRight className="size-3" aria-hidden /> : <ArrowDownRight className="size-3" aria-hidden />}
-                {diff > 0 ? '+' : ''}
-                {formatDecimal(diff)}
-              </p>
-            ) : (
-              <p className="mt-1 text-micro text-text-3">{series.length > 1 ? 'igual' : 'primera'}</p>
-            )}
-          </div>
-        );
-      })}
-    </Link>
+    <div className="overflow-hidden rounded-[24px] border border-border bg-surface/70">
+      <Link to="/perfil/medidas" aria-label="Tus medidas" className={cn('grid divide-x divide-border/70 py-3.5 active:bg-surface-2', kinds.length === 1 ? 'grid-cols-1' : kinds.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+        {kinds.map((k) => {
+          const series = all.filter((m) => m.kind === k).sort((a, b) => a.date.localeCompare(b.date));
+          const sum = summarize(series, objectives, todayKey())!;
+          const show = (v: number) => (k === 'weight' ? kgToUnit(v, unit) : v);
+          const u = k === 'weight' ? unit : MEASUREMENT_LIMITS[k].unit;
+          const diff = sum.sinceFirst === null ? null : show(sum.sinceFirst);
+          return (
+            <span key={k} className="min-w-0 px-3.5">
+              <span className="block truncate text-micro font-semibold tracking-[0.08em] text-text-3 uppercase">{k === 'weight' ? 'Peso' : k === 'body_fat' ? 'Grasa' : t.measurements[k]}</span>
+              <span className="mt-1 block truncate text-[1.375rem] leading-none font-bold tracking-[-0.03em] text-text tabular">
+                {formatDecimal(show(sum.latest.value))}
+                <span className="ml-0.5 text-caption font-semibold text-text-3">{u}</span>
+              </span>
+              <span className="mt-2 flex h-4 items-center justify-between gap-1">
+                {diff !== null && Math.abs(diff) >= 0.05 ? (
+                  <span className={cn('flex items-center gap-0.5 text-micro font-semibold tabular', TONE_TEXT[sum.tone])}>
+                    {diff > 0 ? <ArrowUpRight className="size-3" aria-hidden /> : <ArrowDownRight className="size-3" aria-hidden />}
+                    {diff > 0 ? '+' : ''}
+                    {formatDecimal(diff)}
+                  </span>
+                ) : (
+                  <span className="text-micro text-text-3">{series.length > 1 ? 'Igual' : 'Primera'}</span>
+                )}
+                <MiniSpark values={series.slice(-8).map((m) => m.value)} className="h-4 w-10 shrink-0" />
+              </span>
+            </span>
+          );
+        })}
+      </Link>
+      {verdict ? (
+        <AtlasVerdictRow analysis={verdict} />
+      ) : (
+        <Link to="/perfil/medidas" className="flex items-center justify-between border-t border-border/70 px-3.5 py-2.5 text-caption text-text-2 active:bg-surface-2">
+          Última medición {formatRelativeDays(daysBetween(latestDate, todayKey()))}
+          <ChevronRight className="size-4 text-text-3" aria-hidden />
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -127,6 +154,8 @@ export default function ProfilePage() {
   const rings = useWeekRings(prefs, weekStart, sessions);
   const [install, setInstall] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [measuring, setMeasuring] = useState(false);
+  const verdict = useBodyAnalysis(measures, prefs);
   if (!prefs || !measures) return <PageSkeleton />;
 
   const workouts = data?.workouts.filter((w) => w.status === 'completed').length ?? 0;
@@ -183,9 +212,15 @@ export default function ProfilePage() {
           </div>
 
           <section aria-label="Tu cuerpo">
-            <SectionHead title="Tu cuerpo" to="/perfil/medidas" action={measures.length ? 'Medidas' : 'Empezar'} />
-            <BodyCard all={measures} unit={prefs.weightUnit} />
-            {measures.length ? null : <AtlasTip className="mt-3">Mídete cada dos o cuatro semanas, siempre en las mismas condiciones: así se ve el cambio de verdad.</AtlasTip>}
+            <div className="mb-2 flex items-center justify-between px-1">
+              <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu cuerpo</h2>
+              {measures.length ? (
+                <button type="button" onClick={() => setMeasuring(true)} className="-mr-1 flex min-h-9 items-center gap-1 px-1 text-caption font-semibold text-accent">
+                  <Plus className="size-3.5" aria-hidden /> Medir
+                </button>
+              ) : null}
+            </div>
+            <BodyCard all={measures} unit={prefs.weightUnit} objectives={prefs.objectives} verdict={verdict} onMeasure={() => setMeasuring(true)} />
           </section>
 
           {rings ? (
@@ -201,6 +236,14 @@ export default function ProfilePage() {
         </div>
       </div>
       <InstallGuide open={install} onClose={() => setInstall(false)} />
+      <AddMeasurementSheet
+        open={measuring}
+        onClose={() => setMeasuring(false)}
+        all={measures}
+        customLabels={[...new Set(measures.filter((m) => m.kind === 'custom').map((m) => m.customLabel ?? ''))].filter(Boolean)}
+        unit={prefs.weightUnit}
+        objectives={prefs.objectives}
+      />
       <AvatarSheet open={avatarOpen} onClose={() => setAvatarOpen(false)} avatar={prefs.avatar} name={prefs.displayName} />
     </div>
   );

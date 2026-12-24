@@ -16,8 +16,10 @@ const SCREENS = {
   'plan-duplicate-sheet': ['Duplicar sesión', 'Elegir otro día para una copia de la sesión.'],
   'exercise-progress': ['Progreso por ejercicio', 'Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.'],
   'active-set-detail': ['Detalles de la serie', 'Tipo de serie, RIR y notas sin salir del entreno.'],
-  'profile-measurements': ['Tu cuerpo', 'Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.'],
-  'profile-measurement-sheet': ['Apuntar medida', 'El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.'],
+  'profile-measurements': ['Tu cuerpo', 'Sin scroll. Atlas cruza peso, % de grasa (masa magra estimada), cintura y perímetros por zona con tus series reales: aquí detecta que el tren superior crece, el muslo baja y apenas entrenas pierna, y propone cómo corregirlo. Debajo, tus medidas y «Nueva medición» a mano.'],
+  'profile-measure-detail': ['Tu cuerpo · Una medida', 'Al tocar una casilla: valor, cambio, evolución y cada registro (con borrar), en una hoja.'],
+  'profile-measurement-sheet': ['Nueva medición', 'Todas tus medidas en filas con la última en gris como referencia: rellenas solo lo que mediste y se guarda de una vez. Al tocar una fila te dice cómo medirla; al escribir, cuánto cambió.'],
+  'profile-body': ['Perfil · Tu cuerpo', 'Tus tres medidas principales con su cambio y su mini tendencia, el veredicto de Atlas en una línea y «Medir» a un toque.'],
   'profile-data': ['Datos', 'Copia de seguridad, restauración y almacenamiento local.'],
   'profile-install-guide': ['Descarga ATHÉRA', 'Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.'],
   'profile-about': ['Acerca de ATHÉRA', 'Versión, filosofía local-first y privacidad de los datos.'],
@@ -59,33 +61,42 @@ await btn('Duplicar en otro día').click();
 await shot('plan-duplicate-sheet');
 await page.keyboard.press('Escape');
 
-// Tu cuerpo: peso, cintura y brazo con varias medidas, para que haya tendencia y lectura de Atlas.
+// Tu cuerpo: el gymbro que se salta pierna. Objetivo ganar músculo, entrenos de tren superior y
+// medidas donde suben peso, brazo y pecho mientras el muslo baja: Atlas lo cruza y lo dice.
+await logYesterday(['Press militar con barra', 'Remo con barra', 'Curl con barra'], { daysAgo: 2 });
+await page.goto(`${BASE}/perfil/ajustes`);
+await page.getByRole('button', { name: /Mario/ }).first().click();
+const gain = page.getByRole('dialog').getByRole('button', { name: 'Ganar masa muscular' });
+if ((await gain.getAttribute('aria-pressed')) !== 'true') await gain.click();
+await page.keyboard.press('Escape');
 await page.goto(`${BASE}/perfil/medidas`);
-const ENTRIES = [
-  ['Cintura', '2026-11-01', '82'],
-  ['Cintura', '2026-12-01', '81,5'],
-  ['Brazo', '2026-11-01', '35'],
-  ['Brazo', '2026-12-01', '35,5'],
-  ['Peso corporal', '2026-11-01', '76,2'],
-  ['Peso corporal', '2026-11-15', '76,6'],
-  ['Peso corporal', null, '77'],
+const SESSIONS = [
+  ['2026-11-01', { 'Peso corporal (kg)': '75', 'Brazo (cm)': '36', 'Muslo (cm)': '58', 'Pecho (cm)': '100', 'Cintura (cm)': '81' }],
+  ['2026-11-22', { 'Peso corporal (kg)': '75,6', 'Brazo (cm)': '36,8', 'Muslo (cm)': '56,5' }],
+  [null, { 'Peso corporal (kg)': '76,2', 'Brazo (cm)': '37,5', 'Muslo (cm)': '54,7', 'Pecho (cm)': '101,5', 'Cintura (cm)': '81' }],
 ];
-for (const [kind, date, value] of ENTRIES) {
-  await page.getByRole('button', { name: /^Apuntar / }).click();
+for (const [date, values] of SESSIONS) {
+  await page.getByRole('button', { name: /^(Medirme|Nueva medición)$/ }).first().click();
   const sheet = page.getByRole('dialog');
-  await sheet.getByRole('button', { name: kind, exact: true }).click();
-  await page.locator('#m-value').fill(value);
   if (date) {
     await sheet.getByRole('button', { name: 'Otro día' }).click();
-    await page.locator('#m-date').fill(date);
-  } else {
+    await sheet.getByLabel('Fecha').fill(date);
+  }
+  for (const [label, value] of Object.entries(values)) await sheet.getByLabel(label, { exact: true }).fill(value);
+  if (!date) {
+    await sheet.getByLabel('Grasa corporal (%)', { exact: true }).focus();
     await shot('profile-measurement-sheet');
   }
-  await btn('Guardar').click();
-  await page.waitForTimeout(500);
+  await sheet.getByRole('button', { name: /^Guardar/ }).click();
+  await page.waitForTimeout(600);
 }
 await page.waitForTimeout(1500);
 await shot('profile-measurements');
+await page.getByRole('button', { name: /^Muslo/ }).click();
+await shot('profile-measure-detail');
+await page.keyboard.press('Escape');
+await page.goto(`${BASE}/perfil`);
+await shot('profile-body');
 
 await page.goto(`${BASE}/perfil/datos`);
 await shot('profile-data');
@@ -106,4 +117,4 @@ updateManifest('Inicio', flow(['home-done']), SCREENS);
 updateManifest('Plan semanal · Tu semana', flow(['plan-day', 'plan-move-sheet', 'plan-duplicate-sheet']), SCREENS);
 updateManifest('Progreso', flow(['exercise-progress']), SCREENS);
 updateManifest('Entrenar', flow(['active-set-detail']), SCREENS);
-updateManifest('Perfil', flow(['profile-measurements', 'profile-measurement-sheet', 'profile-data', 'profile-install-guide', 'profile-about']), SCREENS);
+updateManifest('Perfil', flow(['profile-measurements', 'profile-measure-detail', 'profile-measurement-sheet', 'profile-body', 'profile-data', 'profile-install-guide', 'profile-about']), SCREENS);

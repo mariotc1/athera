@@ -93,7 +93,7 @@ export function bodyInsight(series: readonly BodyMeasurement[], objectives: read
     return { tone: 'neutral', text: `Hace ${Math.round(s.daysSinceLast / 7)} semanas de tu última medida de ${lower}. Toca medirse para ver cómo vas.` };
   }
   if (s.sinceFirst === null) {
-    return { tone: 'neutral', text: 'Primera medida apuntada. Repite en dos o cuatro semanas, en las mismas condiciones, y te enseño la tendencia.' };
+    return { tone: 'neutral', text: 'Primera medida apuntada. Repite en dos o cuatro semanas, en las mismas condiciones, y verás la tendencia.' };
   }
   const span = daysBetween(s.first.date, s.latest.date);
   if (span < TREND_MIN_DAYS) {

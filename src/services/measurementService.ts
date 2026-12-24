@@ -43,6 +43,37 @@ export const measurementService = {
     await measurementRepository.put(m);
     return { ok: true, measurement: m };
   },
+  /**
+   * Una medición con varias medidas a la vez (peso, cintura…), todas del mismo día. Valida todas
+   * antes de guardar nada; los errores vuelven por medida (`kind`, o `custom:<nombre>`). Si ese día
+   * ya había una medida del mismo tipo, se sustituye: un valor por medida y día.
+   */
+  async addMany(
+    date: string,
+    entries: readonly { kind: MeasurementKind; value: number; customLabel?: string }[],
+    notes?: string,
+  ): Promise<{ ok: true; saved: BodyMeasurement[] } | { ok: false; errors: Record<string, string> }> {
+    const errors: Record<string, string> = {};
+    const parsed = entries.map((e) => {
+      const key = e.kind === 'custom' ? `custom:${e.customLabel?.trim() ?? ''}` : e.kind;
+      const r = input.safeParse({ date, ...e, notes });
+      if (!r.success) errors[key] = r.error.issues.find((i) => i.path[0] !== 'date')?.message ?? r.error.issues[0]!.message;
+      return r.success ? r.data : null;
+    });
+    if (!entries.length) errors.form = 'Apunta al menos una medida';
+    if (Object.keys(errors).length) return { ok: false, errors };
+    const existing = await measurementRepository.listAll();
+    const now = nowIso();
+    const saved = parsed.map((d): BodyMeasurement => {
+      const v = d!;
+      const label = v.customLabel || undefined;
+      const same = existing.find((m) => m.date === v.date && m.kind === v.kind && (v.kind !== 'custom' || m.customLabel === label));
+      return { id: same?.id ?? createId(), ...v, customLabel: label, notes: v.notes || undefined, createdAt: same?.createdAt ?? now };
+    });
+    for (const m of saved) await measurementRepository.put(m);
+    return { ok: true, saved };
+  },
+
   delete(id: string): Promise<void> {
     return measurementRepository.delete(id);
   },
