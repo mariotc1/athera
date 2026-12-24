@@ -210,6 +210,20 @@
     }
   },
   {
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
+    "flow": "Inicio",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
     "flow": "Inicio",
@@ -298,20 +312,6 @@
     "title": "Sesión de otro día",
     "flow": "Inicio",
     "description": "Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
-    "flow": "Inicio",
-    "description": "Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -490,6 +490,20 @@
     }
   },
   {
+    "id": "exercise-progress",
+    "title": "Progreso por ejercicio",
+    "flow": "Progreso",
+    "description": "Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "progress-empty",
     "title": "Progreso · Cuerpo sin datos",
     "flow": "Progreso",
@@ -602,10 +616,94 @@
     }
   },
   {
-    "id": "exercise-progress",
-    "title": "Progreso por ejercicio",
-    "flow": "Progreso",
-    "description": "Arriba lo que toca superar la próxima vez; tres cifras (mejor serie real, sesiones, 1RM estimado en segundo plano); la gráfica; y cada sesión con sus series en una línea. La técnica, a un toque.",
+    "id": "profile-measurement-sheet",
+    "title": "Nueva medición",
+    "flow": "Perfil",
+    "description": "Todas tus medidas en filas con la última en gris como referencia: rellenas solo lo que mediste y se guarda de una vez. Al tocar una fila te dice cómo medirla; al escribir, cuánto cambió.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-measurements",
+    "title": "Tu cuerpo",
+    "flow": "Perfil",
+    "description": "Sin scroll. Atlas cruza peso, % de grasa (masa magra estimada), cintura y perímetros por zona con tus series reales: aquí detecta que el tren superior crece, el muslo baja y apenas entrenas pierna, y propone cómo corregirlo. Debajo, tus medidas y «Nueva medición» a mano.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-measure-detail",
+    "title": "Tu cuerpo · Una medida",
+    "flow": "Perfil",
+    "description": "Al tocar una casilla: valor, cambio, evolución y cada registro (con borrar), en una hoja.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-body",
+    "title": "Perfil · Tu cuerpo",
+    "flow": "Perfil",
+    "description": "Tus tres medidas principales con su cambio y su mini tendencia, el veredicto de Atlas en una línea y «Medir» a un toque.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-data",
+    "title": "Datos",
+    "flow": "Perfil",
+    "description": "Copia de seguridad, restauración y almacenamiento local.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-install-guide",
+    "title": "Descarga ATHÉRA",
+    "flow": "Perfil",
+    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "profile-about",
+    "title": "Acerca de ATHÉRA",
+    "flow": "Perfil",
+    "description": "Versión, filosofía local-first y privacidad de los datos.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -784,66 +882,10 @@
     }
   },
   {
-    "id": "profile-measurement-sheet",
-    "title": "Apuntar medida",
-    "flow": "Perfil",
-    "description": "El número grande parte de tu última medida: se ajusta con − / +, se ve al momento cuánto cambia; hoy, ayer u otro día, y cómo medirse bien.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-measurements",
-    "title": "Tu cuerpo",
-    "flow": "Perfil",
-    "description": "Todas tus medidas de un vistazo, en verde si van a favor de tu objetivo y en ámbar si van en contra; la evolución de la elegida, la lectura de Atlas y un único botón para apuntar.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-data",
-    "title": "Datos",
-    "flow": "Perfil",
-    "description": "Copia de seguridad, restauración y almacenamiento local.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-install-guide",
-    "title": "Descarga ATHÉRA",
-    "flow": "Perfil",
-    "description": "Desde el botón de descarga del perfil (solo en la web): eliges el icono y un mini vídeo enseña el paso a paso de Safari en iPhone.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "profile-about",
-    "title": "Acerca de ATHÉRA",
-    "flow": "Perfil",
-    "description": "Versión, filosofía local-first y privacidad de los datos.",
+    "id": "active-set-detail",
+    "title": "Detalles de la serie",
+    "flow": "Entrenar",
+    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
     "viewport": {
       "width": 786,
       "height": 1704
@@ -998,20 +1040,6 @@
     "title": "Entreno · Cambiar ejercicio",
     "flow": "Entrenar",
     "description": "Máquina ocupada: desde el menú del ejercicio, alternativas para el mismo músculo, primero las que ya conoces y las que trabajan igual. Con buscador y deshacer.",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "active-set-detail",
-    "title": "Detalles de la serie",
-    "flow": "Entrenar",
-    "description": "Tipo de serie, RIR y notas sin salir del entreno.",
     "viewport": {
       "width": 786,
       "height": 1704
