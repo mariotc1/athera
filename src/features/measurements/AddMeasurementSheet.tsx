@@ -1,31 +1,32 @@
 import { useState } from 'react';
-import { Info, Minus, Plus } from 'lucide-react';
-import { HOW_TO_MEASURE, MEASURE_STEP, toneOf } from '@/domain/bodyTrend';
+import { Plus } from 'lucide-react';
+import { HOW_TO_MEASURE, toneOf } from '@/domain/bodyTrend';
 import { addDaysKey, todayKey } from '@/domain/dates';
 import { kgToUnit, unitToKg } from '@/domain/units';
 import type { BodyMeasurement, MeasurementKind, TrainingObjective, WeightUnit } from '@/domain/types';
 import { t } from '@/i18n/es';
 import { cn } from '@/lib/cn';
-import { haptic } from '@/lib/haptics';
 import { formatDateKey, formatDecimal } from '@/lib/format';
 import { MEASUREMENT_LIMITS, measurementService } from '@/services/measurementService';
 import { toast } from '@/stores/uiStore';
-import { Button, Chip, Field, Sheet, TextInput } from '@/ui';
+import { Button, Chip, Sheet, TextInput } from '@/ui';
 
-const KINDS: MeasurementKind[] = ['weight', 'body_fat', 'waist', 'chest', 'arm', 'thigh', 'hips', 'custom'];
+const KINDS: Exclude<MeasurementKind, 'custom'>[] = ['weight', 'body_fat', 'waist', 'chest', 'arm', 'thigh', 'hips'];
 type When = 'today' | 'yesterday' | 'other';
+/** Una fila: medida fija o personalizada (por su nombre). */
+type Row = { kind: MeasurementKind; label?: string };
+const keyOf = (r: Row) => (r.kind === 'custom' ? `custom:${r.label ?? ''}` : r.kind);
 
 const TONE_TEXT = { good: 'text-success', bad: 'text-warning', neutral: 'text-text-2' } as const;
 
 /**
- * Apuntar una medida: eliges cuál, el número grande parte de tu última medida (solo hay que
- * ajustarlo con − / + o escribirlo), ves al momento cuánto cambia, cuándo (hoy, ayer u otro día)
- * y cómo medirse bien para que se pueda comparar.
+ * Nueva medición: todas tus medidas en filas, con la última en gris como referencia. Rellenas
+ * solo lo que hayas medido (peso y cintura, por ejemplo) y se guarda todo de una vez, en el día
+ * elegido. Debajo, cómo medir la que estás escribiendo; en cada fila, cuánto ha cambiado.
  */
 export function AddMeasurementSheet({
   open,
   onClose,
-  initial,
   all,
   customLabels,
   unit,
@@ -34,66 +35,53 @@ export function AddMeasurementSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  initial: { kind: MeasurementKind; label?: string };
   all: readonly BodyMeasurement[];
   customLabels: readonly string[];
   unit: WeightUnit;
   objectives: readonly TrainingObjective[];
-  onSaved: (s: { kind: MeasurementKind; label?: string }) => void;
+  /** La medida que conviene enseñar después (la primera guardada). */
+  onSaved?: (r: Row) => void;
 }) {
   const today = todayKey();
-  const show = (k: MeasurementKind, v: number) => (k === 'weight' ? kgToUnit(v, unit) : v);
-  const lastOf = (k: MeasurementKind, label?: string) =>
-    all
-      .filter((m) => m.kind === k && (k !== 'custom' || m.customLabel === label))
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .at(-1) ?? null;
-  const startValue = (k: MeasurementKind, label?: string) => {
-    const last = lastOf(k, label);
-    return last ? formatDecimal(Math.round(show(k, last.value) * 10) / 10) : '';
-  };
-
-  const [kind, setKind] = useState<MeasurementKind>(initial.kind);
-  const [label, setLabel] = useState(initial.label ?? '');
-  const [value, setValue] = useState(() => startValue(initial.kind, initial.label));
+  const [values, setValues] = useState<Record<string, string>>({});
   const [when, setWhen] = useState<When>('today');
   const [date, setDate] = useState(today);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState<string | null>(null);
+  const [extra, setExtra] = useState<{ label: string; value: string } | null>(null);
+  const [focused, setFocused] = useState<MeasurementKind | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  // Cada vez que se abre, empieza de cero con la medida que estabas mirando.
+  // Cada vez que se abre, empieza de cero.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setKind(initial.kind);
-      setLabel(initial.label ?? '');
-      setValue(startValue(initial.kind, initial.label));
+      setValues({});
       setWhen('today');
       setDate(today);
-      setNotes('');
+      setNotes(null);
+      setExtra(null);
       setErrors({});
     }
   }
 
-  const u = kind === 'weight' ? unit : MEASUREMENT_LIMITS[kind].unit;
-  const last = lastOf(kind, kind === 'custom' ? label.trim() : undefined);
-  const num = Number(value.replace(',', '.'));
-  const valid = value.trim() !== '' && Number.isFinite(num);
-  const diff = valid && last ? num - show(kind, last.value) : null;
-  const tone = toneOf(kind, diff === null ? null : kind === 'weight' ? unitToKg(diff, unit) : diff, objectives);
-  const name = kind === 'custom' ? label.trim() || 'medida personalizada' : t.measurements[kind].toLowerCase();
+  const rows: Row[] = [...KINDS.map((kind) => ({ kind })), ...customLabels.map((label) => ({ kind: 'custom' as const, label }))];
+  const show = (k: MeasurementKind, v: number) => (k === 'weight' ? kgToUnit(v, unit) : v);
+  const unitOf = (k: MeasurementKind) => (k === 'weight' ? unit : MEASUREMENT_LIMITS[k].unit);
+  const lastOf = (r: Row) =>
+    all
+      .filter((m) => m.kind === r.kind && (r.kind !== 'custom' || m.customLabel === r.label) && m.date <= date)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .at(-1) ?? null;
+  const parse = (s: string | undefined) => (s && s.trim() ? Number(s.replace(',', '.')) : null);
 
-  const pickKind = (k: MeasurementKind) => {
-    setKind(k);
-    setValue(startValue(k, k === 'custom' ? label.trim() : undefined));
-    setErrors({});
-  };
-  const step = (d: number) => {
-    const base = valid ? num : last ? show(kind, last.value) : 0;
-    const next = Math.max(0, Math.round((base + d * MEASURE_STEP[kind]) * 10) / 10);
-    haptic('light');
-    setValue(formatDecimal(next));
-  };
+  const entries = [
+    ...rows.flatMap((r) => {
+      const v = parse(values[keyOf(r)]);
+      return v === null ? [] : [{ row: r, value: v }];
+    }),
+    ...(extra && extra.label.trim() && parse(extra.value) !== null ? [{ row: { kind: 'custom' as const, label: extra.label.trim() }, value: parse(extra.value)! }] : []),
+  ];
+
   const pickWhen = (w: When) => {
     setWhen(w);
     if (w === 'today') setDate(today);
@@ -101,120 +89,136 @@ export function AddMeasurementSheet({
   };
 
   const save = async () => {
-    const stored = kind === 'weight' ? unitToKg(num, unit) : num;
-    const res = await measurementService.add({ date, kind, value: valid ? stored : NaN, customLabel: kind === 'custom' ? label : undefined, notes });
+    const res = await measurementService.addMany(
+      date,
+      entries.map((e) => ({ kind: e.row.kind, value: e.row.kind === 'weight' ? unitToKg(e.value, unit) : e.value, customLabel: e.row.label })),
+      notes ?? undefined,
+    );
     if (!res.ok) return setErrors(res.errors);
-    toast.success('Medida guardada');
-    onSaved({ kind, label: kind === 'custom' ? label.trim() : undefined });
+    toast.success(entries.length === 1 ? 'Medida guardada' : `${entries.length} medidas guardadas`);
+    onSaved?.(entries[0]!.row);
     onClose();
   };
 
-  const roundBtn = 'flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-2 transition-transform active:scale-90 active:text-text';
+  const field = 'h-11 w-[5.5rem] rounded-[13px] border border-border bg-surface-2/60 px-3 text-right text-[1.125rem] font-bold text-text tabular placeholder:font-semibold placeholder:text-text-3/70 focus:border-accent focus:outline-none';
+
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title="Apuntar medida"
+      title="Nueva medición"
       footer={
-        <Button block size="lg" onClick={() => void save()}>
-          Guardar
+        <Button block size="lg" disabled={!entries.length} onClick={() => void save()}>
+          {entries.length > 1 ? `Guardar ${entries.length} medidas` : 'Guardar'}
         </Button>
       }
     >
-      <div className="space-y-5">
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Qué mides">
-          {KINDS.map((k) => (
-            <Chip key={k} selected={kind === k} onClick={() => pickKind(k)} className="shrink-0">
-              {k === 'custom' ? 'Otra' : t.measurements[k]}
-            </Chip>
-          ))}
-        </div>
-
-        {kind === 'custom' ? (
-          <Field label="Qué mides" htmlFor="m-label" error={errors.customLabel}>
-            <TextInput
-              id="m-label"
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              onBlur={() => {
-                if (!value) setValue(startValue('custom', label.trim()));
-              }}
-              placeholder="Ej. Gemelo, cuello"
-              list="m-labels"
-            />
-            <datalist id="m-labels">
-              {customLabels.map((l) => (
-                <option key={l} value={l} />
-              ))}
-            </datalist>
-          </Field>
-        ) : null}
-
-        <div className="rounded-[24px] border border-border bg-surface/70 px-3 py-4">
-          <div className="flex items-center justify-between gap-2">
-            <button type="button" className={roundBtn} onClick={() => step(-1)} aria-label={`Restar ${formatDecimal(MEASURE_STEP[kind])}`}>
-              <Minus className="size-5" strokeWidth={2.5} />
-            </button>
-            <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
-              <span className="sr-only">Valor ({u || 'unidad'})</span>
-              <input
-                id="m-value"
-                inputMode="decimal"
-                value={value}
-                placeholder="0"
-                onChange={(e) => setValue(e.target.value)}
-                style={{ width: `${Math.max(2, value.length) + 0.5}ch` }}
-                className="max-w-[6ch] min-w-0 bg-transparent text-center text-[3rem] leading-none font-bold tracking-[-0.04em] text-text tabular outline-none placeholder:text-text-3"
-                aria-invalid={!!errors.value}
-              />
-              {u ? <span className="text-body font-semibold text-text-3">{u}</span> : null}
-            </label>
-            <button type="button" className={roundBtn} onClick={() => step(1)} aria-label={`Sumar ${formatDecimal(MEASURE_STEP[kind])}`}>
-              <Plus className="size-5" strokeWidth={2.5} />
-            </button>
-          </div>
-          <p className={cn('mt-2 text-center text-caption', errors.value ? 'text-danger' : TONE_TEXT[tone])}>
-            {errors.value
-              ? errors.value
-              : last
-                ? diff !== null && Math.abs(diff) >= 0.05
-                  ? `${diff > 0 ? '+' : ''}${formatDecimal(diff)} ${u} respecto a la última (${formatDateKey(last.date, "d 'de' MMM")})`
-                  : `Igual que la última (${formatDateKey(last.date, "d 'de' MMM")})`
-                : `Tu primera medida de ${name}`}
-          </p>
-        </div>
-
-        <div>
-          <p className="mb-2 px-1 text-caption font-semibold text-text-2">Cuándo</p>
-          <div className="flex gap-2">
-            <Chip selected={when === 'today'} onClick={() => pickWhen('today')}>
-              Hoy
-            </Chip>
-            <Chip selected={when === 'yesterday'} onClick={() => pickWhen('yesterday')}>
-              Ayer
-            </Chip>
-            <Chip selected={when === 'other'} onClick={() => pickWhen('other')}>
-              {when === 'other' && date !== today ? formatDateKey(date, "d 'de' MMM") : 'Otro día'}
-            </Chip>
-          </div>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cuándo">
+          <Chip selected={when === 'today'} onClick={() => pickWhen('today')}>
+            Hoy
+          </Chip>
+          <Chip selected={when === 'yesterday'} onClick={() => pickWhen('yesterday')}>
+            Ayer
+          </Chip>
           {when === 'other' ? (
-            <Field label="Fecha" htmlFor="m-date" error={errors.date} className="mt-3">
-              <TextInput id="m-date" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
-            </Field>
-          ) : null}
+            <TextInput aria-label="Fecha" type="date" max={today} value={date} onChange={(e) => setDate(e.target.value || today)} className="h-10 w-auto rounded-full px-3.5 text-caption font-semibold" />
+          ) : (
+            <Chip onClick={() => pickWhen('other')}>Otro día</Chip>
+          )}
         </div>
 
-        <div className="flex gap-2.5 rounded-[18px] bg-surface-2/70 p-3">
-          <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-          <p className="text-caption text-text-2">
-            <span className="font-semibold text-text">Cómo medirte. </span>
-            {HOW_TO_MEASURE[kind]}
-          </p>
-        </div>
+        <ul className="divide-y divide-border/70 overflow-hidden rounded-[22px] border border-border bg-surface/70" aria-label="Medidas">
+          {rows.map((r) => {
+            const key = keyOf(r);
+            const last = lastOf(r);
+            const u = unitOf(r.kind);
+            const name = r.kind === 'custom' ? r.label! : t.measurements[r.kind];
+            const typed = parse(values[key]);
+            const diff = typed !== null && last && Number.isFinite(typed) ? typed - show(r.kind, last.value) : null;
+            const tone = toneOf(r.kind, diff === null ? null : r.kind === 'weight' ? unitToKg(diff, unit) : diff, objectives);
+            // Una sola línea fija bajo el nombre: la fila nunca cambia de alto mientras escribes.
+            const sub = errors[key]
+              ? { text: errors[key], cls: 'text-danger' }
+              : diff !== null
+                ? { text: Math.abs(diff) < 0.05 ? 'Igual que la última' : `${diff > 0 ? '+' : ''}${formatDecimal(diff)} ${u} desde el ${formatDateKey(last!.date, "d 'de' MMM")}`, cls: TONE_TEXT[tone] }
+                : last
+                  ? { text: `Última: ${formatDateKey(last.date, "d 'de' MMM")}`, cls: 'text-text-3' }
+                  : { text: 'Sin medir', cls: 'text-text-3' };
+            const id = `m-${key}`;
+            return (
+              <li key={key} className="flex h-[3.75rem] items-center gap-3 pr-2 pl-4">
+                <label htmlFor={id} className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-text">{name}</span>
+                  <span className={cn('block truncate text-micro', sub.cls)}>{sub.text}</span>
+                </label>
+                <input
+                  id={id}
+                  type="text"
+                  inputMode="decimal"
+                  enterKeyHint="next"
+                  autoComplete="off"
+                  aria-label={`${name}${u ? ` (${u})` : ''}`}
+                  value={values[key] ?? ''}
+                  placeholder={last ? formatDecimal(Math.round(show(r.kind, last.value) * 10) / 10) : '—'}
+                  onFocus={() => setFocused(r.kind)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setValues((v) => ({ ...v, [key]: raw }));
+                    if (errors[key])
+                      setErrors((prev) => {
+                        const next = { ...prev };
+                        delete next[key];
+                        return next;
+                      });
+                  }}
+                  className={cn(field, errors[key] && 'border-danger')}
+                />
+                <span className="w-6 text-caption font-semibold text-text-3">{u}</span>
+              </li>
+            );
+          })}
+          {extra ? (
+            <li className="flex items-center gap-3 py-2 pr-2 pl-4">
+              <span className="min-w-0 flex-1">
+                <input
+                  aria-label="Qué mides"
+                  value={extra.label}
+                  autoFocus
+                  placeholder="Qué mides (gemelo…)"
+                  onFocus={() => setFocused('custom')}
+                  onChange={(e) => setExtra({ ...extra, label: e.target.value })}
+                  className="w-full bg-transparent font-semibold text-text placeholder:font-medium placeholder:text-text-3 focus:outline-none"
+                />
+                {errors[`custom:${extra.label.trim()}`] ? <span className="block text-micro text-danger">{errors[`custom:${extra.label.trim()}`]}</span> : null}
+              </span>
+              <input type="text" inputMode="decimal" autoComplete="off" aria-label="Valor" onFocus={() => setFocused('custom')} value={extra.value} placeholder="—" onChange={(e) => setExtra({ ...extra, value: e.target.value })} className={field} />
+              <span className="w-6" />
+            </li>
+          ) : (
+            <li>
+              <button type="button" onClick={() => setExtra({ label: '', value: '' })} className="flex min-h-12 w-full items-center gap-2 px-4 text-caption font-semibold text-accent active:bg-surface-2">
+                <Plus className="size-4" aria-hidden />
+                Otra medida
+              </button>
+            </li>
+          )}
+        </ul>
 
-        <Field label="Notas" htmlFor="m-notes">
-          <TextInput id="m-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Opcional: báscula del gimnasio, tras entrenar…" />
-        </Field>
+        {/* Cómo medir la medida que estás escribiendo, siempre en el mismo hueco (sin saltos). */}
+        <p className="min-h-[2.5rem] px-1 text-caption leading-snug text-text-2">
+          <span className="font-semibold text-text">{focused ? `Cómo medir ${focused === 'custom' ? 'esta medida' : t.measurements[focused].toLowerCase()}: ` : 'Rellena solo lo que hayas medido. '}</span>
+          {focused ? HOW_TO_MEASURE[focused] : 'Lo vacío no se guarda; en gris tienes tu última medida.'}
+        </p>
+
+        {notes === null ? (
+          <button type="button" onClick={() => setNotes('')} className="px-1 text-caption font-semibold text-text-2 active:text-text">
+            + Añadir una nota
+          </button>
+        ) : (
+          <TextInput aria-label="Nota" value={notes} autoFocus onChange={(e) => setNotes(e.target.value)} placeholder="Báscula del gimnasio, tras entrenar…" />
+        )}
+        {errors.form ? <p className="text-caption text-danger">{errors.form}</p> : null}
       </div>
     </Sheet>
   );
