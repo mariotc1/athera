@@ -35,7 +35,8 @@ test('2-3. crear un plan semanal manual y añadir ejercicios', async ({ page }) 
   await page.getByRole('button', { name: 'Guardar mi semana' }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.getByRole('link', { name: /Editar mi semana tipo/ }).click();
-  await page.getByRole('link', { name: /Pierna fuerte/ }).click();
+  // La sesión de la semana tipo (si cae hoy, Plan también la enseña durante la transición).
+  await page.locator('a[href^="/plan/editor"]', { hasText: 'Pierna fuerte' }).click();
   // Se guardó con el orden cambiado: la prensa va primero.
   const rows = page.getByRole('button', { name: /^Ajustar / });
   await expect(rows).toHaveCount(2);
