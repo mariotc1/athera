@@ -23,7 +23,8 @@ const LEVELS: ExperienceLevel[] = ['beginner', 'intermediate', 'advanced'];
 const GOALS: TrainingObjective[] = ['hypertrophy', 'strength', 'fat_loss', 'health', 'endurance', 'performance'];
 const MATRIX = LEVELS.flatMap((l) => GOALS.flatMap((g) => [2, 3, 4, 5, 6].flatMap((d) => [45, 75].map((m) => ({ l, g, d, m, p: make(l, g, d, m) })))));
 
-describe('Atlas programa como un entrenador', () => {
+// Cada caso genera un plan por combinación de la matriz: con toda la batería en paralelo pasan de 5 s.
+describe('Atlas programa como un entrenador', { timeout: 20_000 }, () => {
   it('nunca se pasa de ejercicios por sesión ni del tiempo disponible', () => {
     for (const { l, m, p } of MATRIX) {
       for (const s of generatePlan(p, library).sessions) {
@@ -33,8 +34,7 @@ describe('Atlas programa como un entrenador', () => {
         expect(s.estimatedMin, `${l} ${p.objectives[0]} ${p.daysPerWeek}d ${m}min ${s.name}`).toBeLessThanOrEqual(m + 5);
       }
     }
-    // Genera un plan por cada combinación de la matriz: con toda la batería en paralelo pasa de 5 s.
-  }, 20_000);
+  });
 
   it('empuje no lleva tirones ni deltoide posterior; tirón no lleva presses', () => {
     for (const { p } of MATRIX) {

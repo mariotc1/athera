@@ -89,7 +89,7 @@ export function SetRow({
       onDragEnd={(_, info) => settle(info.offset.x < -DELETE_W / 2 || (swiped && info.offset.x < DELETE_W / 2))}
       className={cn(
         'relative grid grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px] items-center gap-1.5 rounded-2xl px-1.5 py-1.5 transition-colors',
-        set.completed ? 'bg-success-soft' : 'bg-surface',
+        set.completed ? 'bg-done-soft' : 'bg-surface',
       )}
     >
       <button
@@ -151,9 +151,9 @@ export function SetRow({
         className={cn(
           'relative flex size-11 items-center justify-center rounded-xl border transition-[background-color,transform,color,border-color] active:scale-90',
           set.completed
-            ? 'border-success bg-success text-white shadow-[0_6px_16px_-8px_rgba(74,222,128,0.6)]'
+            ? 'border-done bg-done text-done-text shadow-[0_6px_16px_-8px_var(--done-glow)]'
             : nudge
-              ? 'border-accent bg-accent text-accent-text'
+              ? 'border-nudge-border bg-nudge text-nudge-text'
               : canComplete
               ? 'border-accent/30 bg-accent-soft text-accent hover:bg-accent hover:text-accent-text'
               : 'border-border/60 bg-surface-2 text-text-3 opacity-55',
