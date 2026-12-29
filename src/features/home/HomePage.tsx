@@ -13,7 +13,6 @@ import { sessionMeta } from '@/features/planner/planText';
 import { useInProgressWorkout } from '@/features/workout/hooks/useWorkout';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
-import { AddSessionSheet } from '@/features/planner/components/AddSessionSheet';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
@@ -42,7 +41,6 @@ export default function HomePage() {
   const inProgress = useInProgressWorkout();
   const [startOpen, setStartOpen] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
-  const [planToday, setPlanToday] = useState(false);
 
   const todaySessions = useMemo(() => sessions?.filter((s) => s.date === today), [sessions, today]);
   const upcoming = useMemo(
@@ -74,7 +72,7 @@ export default function HomePage() {
       case 'today':
         return (
           <div data-tour="today">
-            <TodayPanel sessions={todaySessions} freeToday={(freeWorkouts ?? []).filter((w) => w.date === today)} hasPlan={!!active.plan} inProgress={inProgress} onStartFree={() => setStartOpen(true)} onPlanToday={() => setPlanToday(true)} />
+            <TodayPanel sessions={todaySessions} freeToday={(freeWorkouts ?? []).filter((w) => w.date === today)} hasPlan={!!active.plan} inProgress={inProgress} next={upcoming[0]} onStartFree={() => setStartOpen(true)} />
           </div>
         );
       case 'coach':
@@ -132,7 +130,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setPastOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-caption font-semibold text-text-2 active:bg-surface-2 lg:col-span-2"
+            className="-mt-2 flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-caption font-semibold text-text-2 active:bg-surface-2 lg:col-span-2 lg:mt-0"
           >
             <History className="size-4" aria-hidden />
             ¿Entrenaste sin el móvil? Regístralo
@@ -140,7 +138,6 @@ export default function HomePage() {
         </div>
       </div>
       <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
-      <AddSessionSheet date={planToday ? todayKey() : null} onClose={() => setPlanToday(false)} />
       <LogPastWorkoutSheet key={String(pastOpen)} open={pastOpen} onClose={() => setPastOpen(false)} />
     </div>
   );

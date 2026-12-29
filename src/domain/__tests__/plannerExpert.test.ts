@@ -33,7 +33,8 @@ describe('Atlas programa como un entrenador', () => {
         expect(s.estimatedMin, `${l} ${p.objectives[0]} ${p.daysPerWeek}d ${m}min ${s.name}`).toBeLessThanOrEqual(m + 5);
       }
     }
-  });
+    // Genera un plan por cada combinación de la matriz: con toda la batería en paralelo pasa de 5 s.
+  }, 20_000);
 
   it('empuje no lleva tirones ni deltoide posterior; tirón no lleva presses', () => {
     for (const { p } of MATRIX) {

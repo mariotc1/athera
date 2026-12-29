@@ -10,11 +10,11 @@ import { BASE, openPhone, updateManifest } from './capture-lib.mjs';
 
 const SCREENS = {
   'home-empty': ['Inicio · Sin plan', 'Primera visita sin plan: una sola acción principal para montar la semana en un minuto.'],
-  home: ['Inicio', 'Fondo negro con halo volt, anillos de la semana con datos reales, la sesión de hoy y Atlas con tu referencia a superar.'],
+  home: ['Inicio', 'La sesión de hoy en una sola fila: la figura con sus músculos, nombre y grupos, y un único ▶. Los ejercicios, al tocarla. Así Atlas cabe entero sin scroll.'],
   'home-week-past': ['Inicio · Semana pasada', 'La tira de la semana se desliza, sin nada a la vista que lo anuncie: los números de los días dicen qué semana es. La primera vez, un amago de deslizar lo insinúa.'],
   'home-week-next': ['Inicio · Próxima semana', 'A la derecha, lo planificado. Al volver de una sesión o de un entreno, la tira sigue en la semana que estabas viendo.'],
   'session-future': ['Sesión de otro día', 'Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».'],
-  'home-done': ['Inicio · Hecho por hoy', 'Tras entrenar: anillos avanzados, Atlas reconoce el trabajo y la semana marca el día completado.'],
+  'home-done': ['Inicio · Hecho por hoy', 'Tras entrenar: la misma fila con el check, la siguiente sesión y un + discreto para entrenar más; Atlas reconoce el trabajo.'],
   'home-light': ['Inicio · Tema claro', 'La misma jerarquía en tema claro, con el halo de marca más suave.'],
   'log-past-sheet': ['Registrar entreno pasado', 'Para quien no usa el móvil al entrenar: día, duración y qué hiciste, en una hoja.'],
   'log-past-workout': ['Registro a posteriori', 'La pantalla de entreno en modo registro: sin cronómetro ni descansos, con la fecha del día elegido.'],
