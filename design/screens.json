@@ -210,6 +210,20 @@
     }
   },
   {
+    "id": "home-done",
+    "title": "Inicio · Hecho por hoy",
+    "flow": "Inicio",
+    "description": "Tras entrenar: la semana marca el día y Atlas reconoce el trabajo.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "home-empty",
     "title": "Inicio · Sin plan",
     "flow": "Inicio",
@@ -298,20 +312,6 @@
     "title": "Sesión de otro día",
     "flow": "Inicio",
     "description": "Una sesión futura se mira, se edita o se mueve, pero no se empieza: «Podrás empezarla el lunes 28».",
-    "viewport": {
-      "width": 786,
-      "height": 1704
-    },
-    "full": {
-      "width": 786,
-      "height": 1704
-    }
-  },
-  {
-    "id": "home-done",
-    "title": "Inicio · Hecho por hoy",
-    "flow": "Inicio",
-    "description": "Tras entrenar: la misma fila con el check, la siguiente sesión y un «+» discreto para entrenar más; Atlas reconoce el trabajo.",
     "viewport": {
       "width": 786,
       "height": 1704
