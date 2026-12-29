@@ -194,6 +194,15 @@ export function paletteVars(id: AccentPalette | undefined, theme: 'light' | 'dar
     '--mascot': p.mascot[1],
     '--mascot-deep': p.mascot[2],
     '--info-soft': mix(p.accentFill, theme === 'dark' ? 10 : 22, 'var(--surface)'),
+    // Serie hecha: el color de la paleta, más claro en oscuro, con la tinta oscura de la marca.
+    '--done': theme === 'dark' ? mix(p.accentFill, 70, '#ffffff') : p.accentFill,
+    '--done-text': p.accentText,
+    '--done-soft': mix(p.accentFill, theme === 'dark' ? 14 : 30, 'var(--surface)'),
+    '--done-glow': p.accentGlow,
+    // Serie escrita sin marcar: contorno y fondo suave, así nunca se parece al relleno de «hecho».
+    '--nudge-bg': p.accentSoft,
+    '--nudge-text': p.accent,
+    '--nudge-border': p.accent,
     ...heat,
   };
 }

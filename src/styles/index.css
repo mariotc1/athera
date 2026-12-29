@@ -79,6 +79,16 @@
   --mascot: #c6f06a;
   --mascot-deep: #9fd13e;
   --level-ready: #4a7d0e;
+  /* Serie hecha en el entreno: el verde de éxito con Lima; cada paleta lo cambia por su color. */
+  --done: var(--success);
+  --done-text: #ffffff;
+  --done-soft: var(--success-soft);
+  --done-glow: rgb(74 222 128 / 0.6);
+  /* Serie escrita sin marcar (parpadea): el relleno de marca con Lima; contorno con otras paletas,
+     para que nunca se confunda con una serie hecha. */
+  --nudge-bg: var(--accent-fill);
+  --nudge-text: var(--accent-text);
+  --nudge-border: var(--accent-fill);
   --medal-locked-light: #fbfbf9;
   --medal-locked-mid: #d6dad0;
   --medal-locked-dark: #b4b9ad;
@@ -129,6 +139,16 @@
   --mascot: #c6f06a;
   --mascot-deep: #9fd13e;
   --level-ready: #c6f06a;
+  /* Serie hecha en el entreno: el verde de éxito con Lima; cada paleta lo cambia por su color. */
+  --done: var(--success);
+  --done-text: #ffffff;
+  --done-soft: var(--success-soft);
+  --done-glow: rgb(74 222 128 / 0.6);
+  /* Serie escrita sin marcar (parpadea): el relleno de marca con Lima; contorno con otras paletas,
+     para que nunca se confunda con una serie hecha. */
+  --nudge-bg: var(--accent-fill);
+  --nudge-text: var(--accent-text);
+  --nudge-border: var(--accent-fill);
   --medal-locked-light: #4a504c;
   --medal-locked-mid: #2c302d;
   --medal-locked-dark: #1a1c1b;
@@ -154,6 +174,12 @@
   --color-accent-text: var(--accent-text);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-done: var(--done);
+  --color-done-text: var(--done-text);
+  --color-done-soft: var(--done-soft);
+  --color-nudge: var(--nudge-bg);
+  --color-nudge-text: var(--nudge-text);
+  --color-nudge-border: var(--nudge-border);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);

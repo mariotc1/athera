@@ -111,7 +111,7 @@ export function ExerciseBlock({
         <button type="button" onClick={onToggleExpand} aria-expanded={expanded} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <div className="relative">
             <ExerciseVisual exercise={libraryExercise ?? we.snapshot} />
-            {done ? <CheckCircle2 className="absolute -right-1.5 -bottom-1.5 size-5 rounded-full bg-surface fill-success text-surface" aria-label="Completado" /> : null}
+            {done ? <CheckCircle2 className="absolute -right-1.5 -bottom-1.5 size-5 rounded-full bg-surface fill-done text-surface" aria-label="Completado" /> : null}
           </div>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 text-headline leading-snug font-semibold text-text">{we.snapshot.nameEs}</span>
