@@ -212,10 +212,10 @@ export default function ProfilePage() {
           </div>
 
           <section aria-label="Tu cuerpo">
-            <div className="mb-2 flex items-center justify-between px-1">
+            <div className="mb-2 flex h-6 items-center justify-between px-1">
               <h2 className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">Tu cuerpo</h2>
               {measures.length ? (
-                <button type="button" onClick={() => setMeasuring(true)} className="-mr-1 flex min-h-9 items-center gap-1 px-1 text-caption font-semibold text-accent">
+                <button type="button" onClick={() => setMeasuring(true)} className="-my-1.5 -mr-1 flex min-h-9 items-center gap-1 px-1 text-caption font-semibold text-accent">
                   <Plus className="size-3.5" aria-hidden /> Medir
                 </button>
               ) : null}
