@@ -37,6 +37,7 @@ function SessionPanel({ session, exerciseMap }: { session: ScheduledSession; exe
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-micro font-semibold tracking-[0.14em] text-text-3 uppercase">{t.sessionKinds[session.kind]}</span>
           {session.isDemo ? <Badge tone="outline">Ejemplo</Badge> : null}
+          {session.customized && session.templateId && session.status === 'planned' ? <Badge>Solo este día</Badge> : null}
           {session.status !== 'planned' || overdue ? <SessionStatusBadge status={session.status} overdue={overdue} /> : null}
         </div>
         <div className="mt-1.5 flex items-start justify-between gap-3">

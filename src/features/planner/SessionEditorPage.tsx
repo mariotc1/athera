@@ -9,10 +9,12 @@ import { formatDateKey } from '@/lib/format';
 import { planService } from '@/services/planService';
 import { scheduleService, type SessionDraft } from '@/services/scheduleService';
 import { toast } from '@/stores/uiStore';
-import { Chip, EmptyState, Field, PageHeader, PageSkeleton, Segmented, Button } from '@/ui';
+import { Chip, EmptyState, Field, PageHeader, PageSkeleton, Button } from '@/ui';
 import { useExerciseMap } from '@/features/library/hooks/useExercises';
 import { useScheduledSession, useTemplate } from './hooks/usePlanner';
 import { SessionEditor } from './components/SessionEditor';
+import { SaveScopeSheet } from './components/SaveScopeSheet';
+import { weekdayPlural } from './planText';
 
 const EMPTY: SessionDraft = { name: '', kind: 'strength', groups: [], exercises: [], estimatedMin: 45 };
 
@@ -41,7 +43,8 @@ export default function SessionEditorPage() {
   const exerciseMap = useExerciseMap();
   const session = useScheduledSession(mode?.kind === 'session' ? mode.id : undefined);
   const template = useTemplate(mode?.kind === 'template' ? mode.id : undefined);
-  const [scope, setScope] = useState<'this' | 'plan'>('this');
+  // Cambios de una sesión del plan pendientes de decidir si son solo de ese día o de todo el plan.
+  const [pending, setPending] = useState<SessionDraft | null>(null);
   const [weekday, setWeekday] = useState<Weekday | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -97,17 +100,18 @@ export default function SessionEditorPage() {
           ? `cada ${t.weekdays[mode.weekday]?.toLowerCase()}`
           : `cada ${t.weekdays[templateWeekday ?? 0]?.toLowerCase()}`;
 
-  const save = async (draft: SessionDraft) => {
+  const save = async (draft: SessionDraft, scope: 'this' | 'plan' = 'this') => {
+    setPending(null);
     setSaving(true);
     try {
       switch (mode.kind) {
         case 'session':
           if (scope === 'plan' && session?.templateId) {
             await planService.updateTemplate(session.templateId, draft);
-            toast.success(`Plan actualizado: cada ${t.weekdays[weekdayOf(session.date)]?.toLowerCase()}`);
+            toast.success(`Plan actualizado: todos los ${weekdayPlural(t.weekdays[weekdayOf(session.date)] ?? '')}`);
           } else {
             await scheduleService.updateSession(mode.id, draft);
-            toast.success('Sesión actualizada');
+            toast.success(session?.templateId ? 'Guardado solo para ese día' : 'Sesión actualizada');
           }
           navigate(`/plan/sesion/${mode.id}`, { replace: true });
           break;
@@ -147,22 +151,10 @@ export default function SessionEditorPage() {
           initial={initial}
           initialAutoDuration={initialAuto}
           saving={saving}
-          onSave={(d) => void save(d)}
+          // Una sesión que viene del plan pregunta al guardar si el cambio es puntual o del plan entero.
+          onSave={(d) => (canEditPlan ? setPending(d) : void save(d))}
           header={
             <>
-              {canEditPlan && session ? (
-                <Field label="Aplicar cambios a" hint={scope === 'plan' ? 'Se actualizará la plantilla y todas las sesiones futuras no modificadas.' : 'Solo cambia esta fecha; tu plan semanal no se modifica.'}>
-                  <Segmented
-                    options={[
-                      { value: 'this', label: 'Solo esta sesión' },
-                      { value: 'plan', label: `Cada ${t.weekdaysShort[weekdayOf(session.date)]?.toLowerCase()}` },
-                    ]}
-                    value={scope}
-                    onChange={setScope}
-                    ariaLabel="Alcance de los cambios"
-                  />
-                </Field>
-              ) : null}
               {templateWeekday !== null ? (
                 <Field label="Día de la semana">
                   <div className="flex flex-wrap gap-2">
@@ -178,6 +170,7 @@ export default function SessionEditorPage() {
           }
         />
       </div>
+      {canEditPlan && session ? <SaveScopeSheet open={!!pending} date={session.date} onClose={() => setPending(null)} onPick={(scope) => pending && void save(pending, scope)} /> : null}
     </div>
   );
 }

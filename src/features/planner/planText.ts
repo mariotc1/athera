@@ -30,3 +30,9 @@ export function weekLabel(weekStart: DateKey): string {
 export function shortSessionName(name: string): string {
   return name.split(/[\s/]+/)[0] ?? name;
 }
+
+/** «los lunes», «los sábados»: lunes a viernes no cambian en plural; sábado y domingo, sí. */
+export function weekdayPlural(weekdayName: string): string {
+  const w = weekdayName.toLowerCase();
+  return w.endsWith('s') ? w : `${w}s`;
+}
