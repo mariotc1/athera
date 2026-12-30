@@ -104,3 +104,23 @@ test('al eliminar el plan activo se vuelve a Plan semanal con las opciones para 
   await expect(page.getByRole('heading', { level: 1, name: 'Plan semanal' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Crear mi plan con Atlas/ })).toBeVisible();
 });
+
+test('editar una sesión del plan pregunta si es solo ese día o todo el plan, y el cambio puntual se deshace', async ({ page }) => {
+  await onboard(page, 'demo');
+  await page.goto('/plan?semana=' + (await page.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })));
+  await page.locator('a[href^="/plan/sesion/"]').first().click();
+  await page.getByRole('link', { name: 'Editar sesión' }).click();
+  await page.getByLabel('Nombre', { exact: true }).fill('Sesión corta');
+  await page.getByRole('button', { name: 'Guardar sesión' }).click();
+  await expect(page.getByRole('dialog', { name: '¿Dónde guardas los cambios?' })).toBeVisible();
+  await page.getByRole('button', { name: /^Solo el/ }).click();
+  await expect(page.getByText('Cambiada solo este día')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sesión corta' })).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a la del plan' }).click();
+  await expect(page.getByText('Cambiada solo este día')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sesión corta' })).toHaveCount(0);
+});

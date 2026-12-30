@@ -1,6 +1,8 @@
 import { db } from '@/db/database';
 import { planRepository, scheduleRepository } from '@/db/repositories';
 import { addDaysKey, dateForWeekday, todayKey, weekStartOf } from '@/domain/dates';
+import { deloadExercises, deloadMinutes, isDeloadDay, type DeloadRecord } from '@/domain/deload';
+import { APP_STATE_KEYS } from '@/db/repositories/appStateRepository';
 import type { DateKey, PlannedExercise, ScheduledSession, SessionKind, SessionTemplate, TrainingGroup, TrainingPlan } from '@/domain/types';
 import { createId, nowIso } from '@/lib/id';
 
@@ -14,7 +16,12 @@ export interface SessionDraft {
   notes?: string;
 }
 
-function fromTemplate(t: SessionTemplate, plan: TrainingPlan, date: DateKey): ScheduledSession {
+/** Ejercicios y duración de una plantilla para una fecha: en una semana de descarga, aligerados. */
+function contentFor(t: SessionTemplate, date: DateKey, deloads: readonly DeloadRecord[]): Pick<ScheduledSession, 'exercises' | 'estimatedMin'> {
+  return isDeloadDay(deloads, date) ? { exercises: deloadExercises(t.exercises), estimatedMin: deloadMinutes(t.estimatedMin) } : { exercises: t.exercises.map((e) => ({ ...e })), estimatedMin: t.estimatedMin };
+}
+
+function fromTemplate(t: SessionTemplate, plan: TrainingPlan, date: DateKey, deloads: readonly DeloadRecord[]): ScheduledSession {
   const now = nowIso();
   return {
     id: createId(),
@@ -26,8 +33,7 @@ function fromTemplate(t: SessionTemplate, plan: TrainingPlan, date: DateKey): Sc
     kind: t.kind,
     groups: [...t.groups],
     customActivity: t.customActivity,
-    exercises: t.exercises.map((e) => ({ ...e })),
-    estimatedMin: t.estimatedMin,
+    ...contentFor(t, date, deloads),
     notes: t.notes,
     status: 'planned',
     customized: false,
@@ -49,6 +55,8 @@ async function syncWeek(weekStart: DateKey, today: DateKey): Promise<void> {
   const templates = plan ? await planRepository.listTemplates(plan.id) : [];
   const byId = new Map(templates.map((t) => [t.id, t]));
   const sessions = await scheduleRepository.listByWeek(weekStart);
+  // La descarga aligera solo las sesiones de sus fechas; el plan no se toca y vuelve solo al acabar.
+  const deloads = ((await db.appState.get(APP_STATE_KEYS.deloads))?.value as DeloadRecord[] | undefined) ?? [];
   const now = nowIso();
 
   const toDelete: string[] = [];
@@ -68,8 +76,7 @@ async function syncWeek(weekStart: DateKey, today: DateKey): Promise<void> {
       kind: tpl.kind,
       groups: [...tpl.groups],
       customActivity: tpl.customActivity,
-      exercises: tpl.exercises.map((e) => ({ ...e })),
-      estimatedMin: tpl.estimatedMin,
+      ...contentFor(tpl, s.date, deloads),
       notes: tpl.notes,
       isDemo: plan.isDemo,
       updatedAt: now,
@@ -83,7 +90,7 @@ async function syncWeek(weekStart: DateKey, today: DateKey): Promise<void> {
       if (date < today) continue;
       // Una sesión movida, cancelada o editada conserva su fila en la fecha original, así que no se recrea.
       const exists = sessions.some((s) => s.templateId === tpl.id && !deleted.has(s.id) && s.date === date);
-      if (!exists) toPut.push(fromTemplate(tpl, plan, date));
+      if (!exists) toPut.push(fromTemplate(tpl, plan, date, deloads));
     }
   }
 
@@ -96,13 +103,13 @@ export const scheduleService = {
   /** Garantiza que la semana está materializada y al día con el plan activo. */
   async ensureWeek(weekStart: DateKey, today = todayKey()): Promise<void> {
     if (addDaysKey(weekStart, 6) < today) return; // semanas pasadas: no se inventan sesiones
-    await db.transaction('rw', [db.plans, db.sessionTemplates, db.scheduledSessions, db.weeklySchedules], () => syncWeek(weekStart, today));
+    await db.transaction('rw', [db.plans, db.sessionTemplates, db.scheduledSessions, db.weeklySchedules, db.appState], () => syncWeek(weekStart, today));
   },
 
   /** Propaga cambios del plan a las semanas ya materializadas (desde la actual). */
   async resyncFromToday(today = todayKey()): Promise<void> {
     const current = weekStartOf(today);
-    await db.transaction('rw', [db.plans, db.sessionTemplates, db.scheduledSessions, db.weeklySchedules], async () => {
+    await db.transaction('rw', [db.plans, db.sessionTemplates, db.scheduledSessions, db.weeklySchedules, db.appState], async () => {
       const weeks = (await scheduleRepository.listWeeks()).map((w) => w.weekStart).filter((w) => w >= current);
       if (!weeks.includes(current)) weeks.push(current);
       for (const w of weeks) await syncWeek(w, today);
@@ -132,6 +139,14 @@ export const scheduleService = {
   /** Edita solo esta sesión; deja de sincronizarse con el plan. */
   async updateSession(id: string, draft: SessionDraft): Promise<void> {
     await scheduleRepository.update(id, { ...draft, customized: true });
+  },
+
+  /** Deshace un cambio puntual: la sesión vuelve a ser la de tu plan (y a seguirlo). */
+  async revertToPlan(id: string): Promise<void> {
+    const s = await scheduleRepository.get(id);
+    if (!s?.templateId || s.status !== 'planned') return;
+    await scheduleRepository.update(id, { customized: false });
+    await scheduleService.ensureWeek(s.weekStart);
   },
 
   /** Duplica una sesión en otra fecha como sesión puntual. */

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowRightLeft, Ban, CalendarClock, Copy, History, Pencil, Play, RotateCcw, SkipForward, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Ban, CalendarClock, Copy, History, Pencil, Play, RotateCcw, SkipForward, StickyNote, Trash2, Undo2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
 import { t } from '@/i18n/es';
@@ -97,6 +97,19 @@ export default function SessionDetailPage() {
             {!planned || overdue ? <SessionStatusBadge status={session.status} overdue={overdue} /> : null}
             {session.isDemo ? <Badge tone="outline">Ejemplo</Badge> : null}
             {session.customized && session.templateId ? <Badge>Cambiada solo este día</Badge> : null}
+            {session.customized && session.templateId && planned ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  await scheduleService.revertToPlan(session.id);
+                  toast.success('Vuelve a ser la de tu plan');
+                }}
+                className="flex min-h-9 items-center gap-1 px-1 text-caption font-semibold text-accent active:opacity-70"
+              >
+                <Undo2 className="size-3.5" aria-hidden />
+                Volver a la del plan
+              </button>
+            ) : null}
           </div>
         ) : null}
 

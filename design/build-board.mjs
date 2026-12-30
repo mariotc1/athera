@@ -43,6 +43,8 @@ const flowNotes = {
   'Compartir': 'Tarjetas en formato historia generadas en el móvil: logo, qué es de un vistazo (entreno de hoy, resumen semanal o del mes), músculos por carga, tres cifras centradas y medallas. Se comparten con el enlace a la app. Imágenes a tamaño real en design/share-cards/.',
   'Coach': 'Atlas responde a tres preguntas con tus datos: qué hago hoy, cómo voy y qué mejoro. Cada respuesta, en su bocadillo; los datos, al tocar.',
   'Perfil': 'Identidad, objetivos, medidas y control total de los datos.',
+  'Color de la app': 'Ocho paletas cerradas, ajustadas para claro y oscuro: botones, anillos, halo y Atlas cambian; el código de colores del cuerpo, las medallas y el logo, no.',
+  'Semana de descarga': 'Atlas la propone solo cuando toca, explica por qué y qué cambia, y aligera las sesiones de esa semana sin tocar el plan, que vuelve solo al acabar.',
 };
 
 const coverIds = ['home', 'active-sets', 'progress'];

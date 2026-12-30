@@ -13,6 +13,13 @@ import pkg from './package.json' with { type: 'json' };
  */
 const ICON_VERSION = 2;
 
+/** Atajos del icono de la app; también en `public/manifest-light.webmanifest`. */
+const SHORTCUTS = [
+  { name: 'Entrenar', short_name: 'Entrenar', description: 'Empieza el entreno de hoy o uno libre', url: '/?empezar=1' },
+  { name: 'Mi plan', short_name: 'Plan', description: 'Tu semana de entrenamiento', url: '/plan' },
+  { name: 'Tu cuerpo', short_name: 'Medidas', description: 'Tus medidas y lo que dice Atlas', url: '/perfil/medidas' },
+];
+
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
@@ -49,6 +56,8 @@ export default defineConfig({
           { src: `pwa-512.png?v=${ICON_VERSION}`, sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: `pwa-maskable-512.png?v=${ICON_VERSION}`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Pulsación larga sobre el icono (Android y escritorio; iOS no los muestra en apps web).
+        shortcuts: SHORTCUTS.map((sc) => ({ ...sc, icons: [{ src: `pwa-192.png?v=${ICON_VERSION}`, sizes: '192x192', type: 'image/png' }] })),
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],

@@ -350,6 +350,48 @@
     }
   },
   {
+    "id": "plan-scope-sheet",
+    "title": "Guardar · ¿Dónde?",
+    "flow": "Plan semanal · Tu semana",
+    "description": "Al guardar una sesión que viene del plan: solo ese día (tu plan sigue igual) o todos esos días (cambia tu plan). Dos opciones grandes que dicen qué pasa.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-scope-session",
+    "title": "Sesión cambiada solo ese día",
+    "flow": "Plan semanal · Tu semana",
+    "description": "La excepción se ve y se deshace de un toque: «Volver a la del plan».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "plan-scope-list",
+    "title": "Plan · Cambio puntual",
+    "flow": "Plan semanal · Tu semana",
+    "description": "En la semana, la sesión cambiada lleva «Solo este día».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
     "id": "plan-day",
     "title": "Plan · Otro día",
     "flow": "Plan semanal · Tu semana",
@@ -1880,6 +1922,62 @@
     "title": "Color · Menta en claro",
     "flow": "Color de la app",
     "description": "Los fondos pierden el matiz verdoso de Lima para no teñir la paleta elegida.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "deload-proposal",
+    "title": "Descarga · Propuesta",
+    "flow": "Semana de descarga",
+    "description": "Solo cuando toca (bloque constante y una segunda señal de fatiga): Atlas la propone en el sitio de sus consejos, con los motivos en píldoras y las fechas.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "deload-sheet",
+    "title": "Descarga · La propuesta",
+    "flow": "Semana de descarga",
+    "description": "Por qué ahora (con sus pruebas), qué cambia esa semana y que al acabar vuelve tu plan solo. Aceptar o «ahora no».",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "deload-accepted",
+    "title": "Descarga · Aceptada",
+    "flow": "Semana de descarga",
+    "description": "Atlas recuerda cuándo empieza y cuándo vuelve tu plan; su hoja permite terminarla antes.",
+    "viewport": {
+      "width": 786,
+      "height": 1704
+    },
+    "full": {
+      "width": 786,
+      "height": 1704
+    }
+  },
+  {
+    "id": "deload-plan",
+    "title": "Descarga · Plan",
+    "flow": "Semana de descarga",
+    "description": "Las sesiones de esa semana se aligeran solas (menos series, menos minutos); la semana tipo no cambia.",
     "viewport": {
       "width": 786,
       "height": 1704
