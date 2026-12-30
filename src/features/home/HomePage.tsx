@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, History } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { inRange } from '@/domain/analytics';
 import { addDaysKey, todayKey, weekStartOf } from '@/domain/dates';
 import { workoutTotals } from '@/domain/workoutMetrics';
 import type { HomeWidget, ScheduledSession } from '@/domain/types';
+import { isDeloadDay } from '@/domain/deload';
+import type { AtlasBrief } from '@/domain/atlasBrief';
 import { capitalize, formatDateKey, formatInt, formatVolume } from '@/lib/format';
 import { HeroGlow, Metric, PageSkeleton, SectionTitle } from '@/ui';
 import { usePreferences } from '@/features/profile/hooks/usePreferences';
@@ -14,6 +16,9 @@ import { useInProgressWorkout } from '@/features/workout/hooks/useWorkout';
 import { StartWorkoutSheet } from '@/features/workout/components/StartWorkoutSheet';
 import { LogPastWorkoutSheet } from '@/features/workout/components/LogPastWorkoutSheet';
 import { useTrainingData } from '@/features/coach/hooks/useCoach';
+import { useDeload } from '@/features/coach/hooks/useDeload';
+import { DeloadCard } from '@/features/deload/DeloadCard';
+import { DeloadSheet } from '@/features/deload/DeloadSheet';
 import { AtlasCard } from './components/AtlasCard';
 import { TodayPanel } from './components/TodayPanel';
 import { OfflineButton } from './components/OfflineButton';
@@ -39,7 +44,7 @@ export default function HomePage() {
   const nextWeek = useWeekSessions(addDaysKey(weekStart, 7));
   const active = useActivePlan();
   const inProgress = useInProgressWorkout();
-  const [startOpen, setStartOpen] = useState(false);
+  const [startRequested, setStartOpen] = useState(false);
   const [pastOpen, setPastOpen] = useState(false);
 
   const todaySessions = useMemo(() => sessions?.filter((s) => s.date === today), [sessions, today]);
@@ -48,7 +53,25 @@ export default function HomePage() {
     [sessions, nextWeek, today],
   );
   const rings = useWeekRings(prefs, weekStart, sessions);
-  const briefs = useAtlasBriefs(prefs, todaySessions, upcoming[0]);
+  const atlasBriefs = useAtlasBriefs(prefs, todaySessions, upcoming[0]);
+  const deload = useDeload();
+  const [params, setParams] = useSearchParams();
+  const deloadOpen = params.get('descarga') === '1';
+  // Atajo «Entrenar» del icono de la app (?empezar=1): abre la hoja de empezar; al cerrarla se limpia.
+  const startOpen = startRequested || params.get('empezar') === '1';
+  const closeStart = () => {
+    setStartOpen(false);
+    if (params.has('empezar')) setParams({}, { replace: true });
+  };
+  const setDeloadOpen = (open: boolean) => setParams(open ? { descarga: '1' } : {}, { replace: !open });
+  // Con una descarga en marcha (o aceptada), Atlas lo dice lo primero y su hoja permite terminarla.
+  const briefs = useMemo((): AtlasBrief[] | undefined => {
+    const d = deload?.active;
+    if (!atlasBriefs || !d) return atlasBriefs;
+    const back = formatDateKey(addDaysKey(d.to, 1), "EEEE d");
+    const text = d.from > today ? `Tu semana de descarga empieza el ${formatDateKey(d.from, "EEEE d")}. El ${back} vuelve tu plan.` : `Semana de descarga hasta el ${formatDateKey(d.to, "EEEE d")}: menos series, mismo peso. El ${back} vuelve tu plan.`;
+    return [{ mood: 'happy', text, to: '/?descarga=1' }, ...atlasBriefs];
+  }, [atlasBriefs, deload?.active, today]);
 
   if (!prefs || !sessions || !todaySessions || !active || inProgress === undefined) return <PageSkeleton />;
 
@@ -72,10 +95,17 @@ export default function HomePage() {
       case 'today':
         return (
           <div data-tour="today">
-            <TodayPanel sessions={todaySessions} freeToday={(freeWorkouts ?? []).filter((w) => w.date === today)} hasPlan={!!active.plan} inProgress={inProgress} next={upcoming[0]} onStartFree={() => setStartOpen(true)} />
+            <TodayPanel sessions={todaySessions} freeToday={(freeWorkouts ?? []).filter((w) => w.date === today)} hasPlan={!!active.plan} inProgress={inProgress} next={upcoming[0]} deload={isDeloadDay(deload?.history, today)} onStartFree={() => setStartOpen(true)} />
           </div>
         );
       case 'coach':
+        // La propuesta de descarga ocupa el sitio de los consejos: es lo más importante que tiene que decir.
+        if (deload?.proposal)
+          return (
+            <div data-tour="atlas">
+              <DeloadCard proposal={deload.proposal} onOpen={() => setDeloadOpen(true)} />
+            </div>
+          );
         return briefs?.length ? (
           <div data-tour="atlas">
             <AtlasCard briefs={briefs} />
@@ -137,7 +167,8 @@ export default function HomePage() {
           </button>
         </div>
       </div>
-      <StartWorkoutSheet open={startOpen} onClose={() => setStartOpen(false)} />
+      <StartWorkoutSheet open={startOpen} onClose={closeStart} />
+      <DeloadSheet open={deloadOpen} onClose={() => setDeloadOpen(false)} proposal={deload?.proposal} active={deload?.active} />
       <LogPastWorkoutSheet key={String(pastOpen)} open={pastOpen} onClose={() => setPastOpen(false)} />
     </div>
   );

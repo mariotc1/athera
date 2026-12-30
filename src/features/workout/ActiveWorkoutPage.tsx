@@ -3,7 +3,10 @@ import { motion } from 'motion/react';
 import { ChevronDown, Dumbbell, Plus, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { todayKey } from '@/domain/dates';
-import { loadIncrementKg, nextTargets, type NextTarget } from '@/domain/nextTargets';
+import { deloadTarget, loadIncrementKg, nextTargets, type NextTarget } from '@/domain/nextTargets';
+import { isDeloadDay } from '@/domain/deload';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { deloadService } from '@/services/deloadService';
 import { MUSCULAR_GROUPS } from '@/domain/muscles';
 import type { TrainingGroup } from '@/domain/types';
 import type { Exercise } from '@/domain/types';
@@ -76,6 +79,7 @@ export default function ActiveWorkoutPage() {
   const [reordering, setReordering] = useState(false);
   const now = useNow(1000, !!bundle);
   const history = useTrainingData();
+  const deloads = useLiveQuery(() => deloadService.history(), []);
   // Objetivo de hoy por ejercicio: la misma doble progresión que propone el coach.
   const targets = useMemo(() => {
     if (!history || !prefs) return new Map<string, NextTarget>();
@@ -84,8 +88,10 @@ export default function ActiveWorkoutPage() {
       limit: 200,
       increment: (we, w) => loadIncrementKg(we.snapshot, w, prefs.weightUnit),
     });
-    return new Map(list.map((tg) => [tg.exerciseId, tg]));
-  }, [history, prefs]);
+    // En una semana de descarga, el objetivo es mantener: mismo peso, sin buscar más.
+    const deload = isDeloadDay(deloads, todayKey());
+    return new Map(list.map((tg) => [tg.exerciseId, deload ? deloadTarget(tg) : tg]));
+  }, [history, prefs, deloads]);
 
   if (bundle === undefined || (bundle === null && starting)) {
     return (

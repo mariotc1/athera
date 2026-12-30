@@ -27,4 +27,6 @@ export const APP_STATE_KEYS = {
   notifyAsked: 'notifyAsked',
   /** Ya se completó alguna serie: deja de mostrarse la pista «toca ✓ para guardarla». */
   tickHintSeen: 'tickHintSeen',
+  /** Semanas de descarga aceptadas, rechazadas o terminadas antes (ver `domain/deload.ts`). */
+  deloads: 'deloads',
 } as const;

@@ -14,6 +14,7 @@ import { AddSessionSheet } from './components/AddSessionSheet';
 import { PlanStart } from './components/PlanStart';
 import { WeekTemplateCard } from './components/WeekTemplateCard';
 import { DemoPlanBanner } from './components/DemoPlanBanner';
+import { DeloadBanner } from '@/features/deload/DeloadBanner';
 
 /** Día que se abre al entrar en una semana: hoy si cae dentro; si no, el primero con sesión. */
 function defaultDay(weekStart: DateKey, sessions: readonly ScheduledSession[] | undefined): DateKey {
@@ -86,6 +87,7 @@ export default function PlannerPage() {
           <div className="space-y-5 px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:space-y-0 lg:px-0">
             <div className="space-y-5">
               {plan.isDemo ? <DemoPlanBanner plan={plan} /> : null}
+              <DeloadBanner />
               {week}
             </div>
             <aside className="space-y-3 lg:sticky lg:top-8">

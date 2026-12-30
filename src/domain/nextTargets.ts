@@ -19,7 +19,7 @@ export interface NextTarget {
   name: string;
   last: { weightKg: number | null; reps: number; date: DateKey };
   next: { weightKg: number | null; reps: number };
-  reason: 'more_reps' | 'more_weight' | 'all_sets';
+  reason: 'more_reps' | 'more_weight' | 'all_sets' | 'deload';
   /** Sesiones seguidas sin mejorar la serie top (para avisar de estancamiento). */
   flatSessions: number;
 }
@@ -93,7 +93,13 @@ export const TARGET_HINT: Record<NextTarget['reason'], string> = {
   more_reps: '+1 repetición',
   more_weight: 'sube peso',
   all_sets: 'todas las series',
+  deload: 'descarga: sin forzar',
 };
+
+/** En una semana de descarga no se progresa: el mismo peso y las mismas repeticiones que la última vez. */
+export function deloadTarget(t: NextTarget): NextTarget {
+  return { ...t, next: { weightKg: t.last.weightKg, reps: t.last.reps }, reason: 'deload' };
+}
 
 const LB = 0.45359237;
 

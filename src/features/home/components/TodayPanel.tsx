@@ -104,6 +104,7 @@ export function TodayPanel({
   inProgress,
   onStartFree,
   next,
+  deload,
   freeToday = [],
 }: {
   sessions: ScheduledSession[];
@@ -114,6 +115,8 @@ export function TodayPanel({
   next?: ScheduledSession;
   /** Entrenos de hoy fuera del plan (libres o registrados): también cuentan como hecho. */
   freeToday?: Workout[];
+  /** Hoy cae en una semana de descarga. */
+  deload?: boolean;
 }) {
   const navigate = useNavigate();
   const exerciseMap = useExerciseMap();
@@ -159,7 +162,7 @@ export function TodayPanel({
         tile={<Tile>{muscles.length ? <MuscleThumb primary={muscles} secondary={[]} /> : <Play className="size-6" />}</Tile>}
         eyebrow={
           <>
-            <span className="text-accent">Hoy</span>
+            <span className="text-accent">{deload ? 'Descarga' : 'Hoy'}</span>
             <span className="whitespace-nowrap">· {main.estimatedMin} min</span>
             {main.isDemo ? <span className="whitespace-nowrap">· Ejemplo</span> : pending.length > 1 ? <span className="whitespace-nowrap">· +{pending.length - 1} más</span> : null}
           </>
